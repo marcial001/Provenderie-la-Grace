@@ -1,7 +1,7 @@
-/// Lightweight date helpers.
-///
-/// Kept dependency-free (no `intl`) so the app builds and runs offline without
-/// extra packages.
+// Lightweight date helpers.
+//
+// Kept dependency-free (no `intl`) so the app builds and runs offline without
+// extra packages.
 
 const List<String> _weekdays = <String>[
   'Monday',
