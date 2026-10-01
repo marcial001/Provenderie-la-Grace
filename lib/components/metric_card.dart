@@ -58,7 +58,7 @@ class MetricCard extends StatelessWidget {
                 child: Icon(icon, size: 19, color: iconColor),
               ),
               const Spacer(),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
