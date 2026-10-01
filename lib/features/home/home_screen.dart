@@ -4,7 +4,6 @@ import '../../components/section_header.dart';
 import '../../data/mock_data.dart';
 import '../../models/dashboard_metrics.dart';
 import '../../models/operator_profile.dart';
-import '../../models/product.dart';
 import '../../navigation/app_section.dart';
 import '../../theme/app_spacing.dart';
 import 'widgets/home_header.dart';
