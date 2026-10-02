@@ -54,31 +54,32 @@ class ProductCard extends StatelessWidget {
                       style: AppText.bodyStrong,
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: <Widget>[
-                        Text(
-                          '${formatXaf(product.pricePerKgXaf)} / KG',
-                          style: AppText.caption.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const Spacer(),
-                        StatusBadge(
-                          compact: true,
-                          icon: isCritical
-                              ? Icons.warning_amber_rounded
-                              : Icons.check_circle_outline,
-                          label: isCritical
-                              ? '${formatKg(product.stockKg)} left'
-                              : '${formatKg(product.stockKg)} available',
-                          foreground:
-                              isCritical ? AppColors.alert : AppColors.success,
-                          background: isCritical
-                              ? AppColors.surface
-                              : AppColors.successTint,
-                        ),
-                      ],
+                    Text(
+                      '${formatXaf(product.pricePerKgXaf)} / KG',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: StatusBadge(
+                        compact: true,
+                        icon: isCritical
+                            ? Icons.warning_amber_rounded
+                            : Icons.check_circle_outline,
+                        label: isCritical
+                            ? '${formatKg(product.stockKg)} left'
+                            : '${formatKg(product.stockKg)} available',
+                        foreground:
+                            isCritical ? AppColors.alert : AppColors.success,
+                        background: isCritical
+                            ? AppColors.surface
+                            : AppColors.successTint,
+                      ),
                     ),
                   ],
                 ),
