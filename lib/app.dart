@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'components/app_scaffold.dart';
-import 'data/mock_data.dart';
 import 'features/home/home_screen.dart';
 import 'features/inventory/inventory_screen.dart';
 import 'features/pos/pos_screen.dart';
@@ -40,7 +39,7 @@ class _ProvenderieAppState extends State<ProvenderieApp> {
           children: <Widget>[
             HomeScreen(onNavigate: _select),
             const InventoryScreen(),
-            PosScreen(products: MockData.products.sublist(0, 3)),
+            const PosScreen(),
             const ReportsScreen(),
             const ProfileScreen(),
           ],
