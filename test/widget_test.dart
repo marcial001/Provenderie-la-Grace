@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:provenderie_la_grace/app.dart';
+import 'package:provenderie_la_grace/components/bottom_nav_bar.dart';
 import 'package:provenderie_la_grace/features/home/home_screen.dart';
 import 'package:provenderie_la_grace/features/inventory/inventory_screen.dart';
 import 'package:provenderie_la_grace/features/pos/pos_screen.dart';
@@ -45,7 +46,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // The centre "New Sale" label sits under the raised circular button.
-    await tester.tap(find.text('New Sale'));
+    // Scoped to the nav bar, since the POS screen title uses the same text.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppBottomNavBar),
+        matching: find.text('New Sale'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Point of Sale · Checkout'), findsOneWidget);
