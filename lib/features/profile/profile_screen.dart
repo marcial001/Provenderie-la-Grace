@@ -24,7 +24,6 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   late int _avatarIndex = widget.profile.avatarIndex;
-  late bool _isOnline = widget.profile.isOnline;
 
   AvatarPreset get _preset =>
       kAvatarPresets[_avatarIndex % kAvatarPresets.length];
@@ -90,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               preset: _preset,
               name: widget.profile.name,
               role: widget.profile.role,
-              isOnline: _isOnline,
+              isOnline: widget.profile.isOnline,
               onEditAvatar: _changeAvatar,
             ),
             const SizedBox(height: AppSpacing.xxl),
@@ -100,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ProfileDetailsCard(
               role: widget.profile.role,
               phone: widget.profile.phone,
-              isOnline: _isOnline,
+              isOnline: widget.profile.isOnline,
             ),
             const SizedBox(height: AppSpacing.xxl),
             SizedBox(
