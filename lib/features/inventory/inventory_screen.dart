@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../components/section_header.dart';
 import '../../data/mock_data.dart';
 import '../../models/product.dart';
 import '../../theme/app_colors.dart';
@@ -98,7 +97,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       AppSpacing.navBarOverhang + AppSpacing.xxl,
                     ),
                     itemCount: products.length,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.md),
                     itemBuilder: (BuildContext context, int index) =>
                         ProductCard(product: products[index]),
