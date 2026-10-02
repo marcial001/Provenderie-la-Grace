@@ -150,12 +150,14 @@ class _CentreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
+    // The circle and its label are both part of the tap target.
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
             width: size,
             height: size,
             decoration: BoxDecoration(
@@ -172,16 +174,16 @@ class _CentreButton extends StatelessWidget {
             ),
             child: const Icon(Icons.add, color: Colors.white, size: 30),
           ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          AppSection.sale.label,
-          style: AppText.label.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w700,
+          const SizedBox(height: 5),
+          Text(
+            AppSection.sale.label,
+            style: AppText.label.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
