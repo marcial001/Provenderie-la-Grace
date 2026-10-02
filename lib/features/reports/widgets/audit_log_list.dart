@@ -39,7 +39,14 @@ class AuditLogList extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text('Recent transactions', style: AppText.sectionTitle),
+              Expanded(
+                child: Text(
+                  'Recent transactions',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.sectionTitle,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
