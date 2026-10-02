@@ -47,10 +47,18 @@ class RevenueBarChart extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Text('Revenue trend', style: AppText.sectionTitle),
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  'Revenue trend',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.sectionTitle,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 formatXaf(total),
+                maxLines: 1,
                 style: AppText.bodyStrong.copyWith(color: AppColors.primary),
               ),
             ],
