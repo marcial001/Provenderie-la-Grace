@@ -14,7 +14,7 @@ class MetricsGrid extends StatelessWidget {
   final DashboardMetrics metrics;
 
   /// Height of a single card row.
-  static const double _rowHeight = 128;
+  static const double _rowHeight = 146;
 
   @override
   Widget build(BuildContext context) {
