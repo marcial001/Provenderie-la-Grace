@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
-import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 
 /// Rounded search field used at the top of the inventory screen.
