@@ -19,6 +19,7 @@ class MetricCard extends StatelessWidget {
     required this.iconBackground,
     this.unit,
     this.unitColor,
+    this.badge,
     this.caption,
     this.captionColor,
     this.borderColor = AppColors.border,
@@ -36,6 +37,9 @@ class MetricCard extends StatelessWidget {
 
   /// Colour of the unit suffix.
   final Color? unitColor;
+
+  /// Optional pill drawn beside the figure, e.g. "4 items".
+  final String? badge;
 
   /// Icon inside the tinted tile.
   final IconData icon;
@@ -117,6 +121,26 @@ class MetricCard extends StatelessWidget {
                   style: AppText.captionSmall.copyWith(
                     color: unitColor ?? AppColors.textSecondary,
                     fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+              if (badge != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s6,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.alertTint,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    badge!,
+                    style: AppText.captionSmall.copyWith(
+                      color: AppColors.alertDeep,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
