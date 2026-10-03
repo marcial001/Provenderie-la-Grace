@@ -5,6 +5,11 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 
 /// Builds the single [ThemeData] used by the whole app.
+///
+/// Component styles are the Flutter equivalents of the Tailwind utility
+/// classes the wireframe applies: `rounded-xl` inputs outlined in slate-300,
+/// `rounded-2xl` white cards on a slate-50 page, and forest-green filled
+/// buttons with uppercase extrabold labels.
 abstract final class AppTheme {
   static ThemeData light() {
     final ColorScheme scheme = ColorScheme.fromSeed(
@@ -19,21 +24,29 @@ abstract final class AppTheme {
       onError: Colors.white,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
+      outline: AppColors.border,
+      outlineVariant: AppColors.borderStrong,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      fontFamily: AppFonts.sans,
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkRipple.splashFactory,
       dividerColor: AppColors.border,
+      dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
+        space: 1,
+      ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.primary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        foregroundColor: AppColors.textPrimary,
+        foregroundColor: Colors.white,
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -48,65 +61,72 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        hintStyle: AppText.caption.copyWith(color: AppColors.textMuted),
+        isDense: true,
+        hintStyle: AppText.body.copyWith(color: AppColors.textMuted),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.s10,
         ),
         border: const OutlineInputBorder(
-          borderRadius: AppRadius.chipBorder,
-          borderSide: BorderSide(color: AppColors.border),
+          borderRadius: AppRadius.controlBorder,
+          borderSide: BorderSide(color: AppColors.borderStrong),
         ),
         enabledBorder: const OutlineInputBorder(
-          borderRadius: AppRadius.chipBorder,
-          borderSide: BorderSide(color: AppColors.border),
+          borderRadius: AppRadius.controlBorder,
+          borderSide: BorderSide(color: AppColors.borderStrong),
         ),
         focusedBorder: const OutlineInputBorder(
-          borderRadius: AppRadius.chipBorder,
-          borderSide: BorderSide(color: AppColors.primary, width: 1.6),
+          borderRadius: AppRadius.controlBorder,
+          borderSide: BorderSide(color: AppColors.primary, width: 1.4),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
+          disabledBackgroundColor: AppColors.chipBackground,
+          disabledForegroundColor: AppColors.textMuted,
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          minimumSize: const Size.fromHeight(44),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
-          textStyle: AppText.bodyStrong.copyWith(color: Colors.white),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.controlBorder,
+          ),
+          textStyle: AppText.button,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.textStrong,
+          backgroundColor: AppColors.surface,
           side: const BorderSide(color: AppColors.border),
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(44),
           shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+            borderRadius: AppRadius.controlBorder,
           ),
-          textStyle: AppText.bodyStrong.copyWith(color: AppColors.primary),
+          textStyle: AppText.button,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: AppText.bodyStrong.copyWith(color: AppColors.primary),
+          textStyle: AppText.button,
         ),
       ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.primaryTintStrong,
+        selectionHandleColor: AppColors.primary,
+      ),
       textTheme: const TextTheme(
-        headlineMedium: AppText.screenTitle,
-        titleMedium: AppText.sectionTitle,
-        bodyLarge: AppText.body,
+        titleMedium: AppText.titleMedium,
+        bodyLarge: AppText.bodyStrong,
         bodyMedium: AppText.body,
         bodySmall: AppText.caption,
-        labelSmall: AppText.label,
-      ),
-      snackBarTheme: const SnackBarThemeData(
-        backgroundColor: AppColors.textPrimary,
-        contentTextStyle: TextStyle(color: Colors.white, fontSize: 14),
-        behavior: SnackBarBehavior.floating,
+        labelSmall: AppText.navLabel,
       ),
     );
   }
