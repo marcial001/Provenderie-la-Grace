@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../components/app_button.dart';
 import '../../components/modal_shell.dart';
+import '../../models/app_toast.dart';
 import '../../models/product.dart';
 import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
