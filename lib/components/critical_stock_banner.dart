@@ -160,8 +160,7 @@ class _CriticalStockBannerState extends State<CriticalStockBanner>
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.xs),
+                                borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 'Only ${formatQuantityValue(product.stockKg)} KG left!',
