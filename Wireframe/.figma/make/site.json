@@ -1,0 +1,10 @@
+{
+  "description": "Manage inventory, sales, and reports for animal feed businesses with a mobile POS app offering real-time stock alerts, customizable pricing, and sales analytics.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

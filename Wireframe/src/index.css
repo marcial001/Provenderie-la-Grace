@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --color-forest: #1B4D3E;
+  --color-forest-dark: #12372B;
+  --color-forest-light: #2A6F5A;
+  --color-forest-50: #EAF4F1;
+  --color-forest-100: #CBE4DC;
+  
+  --color-amber-accent: #F59E0B;
+  --color-amber-light: #FEF3C7;
+  
+  --color-alert-red: #EF4444;
+  --color-alert-bg: #FEF2F2;
+  
+  --color-slate-bg: #F8FAFC;
+  --color-charcoal: #0F172A;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #0f172a;
+  color: #0F172A;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar styling for mobile frame */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
