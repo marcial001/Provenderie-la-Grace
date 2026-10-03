@@ -1,58 +1,71 @@
 import 'package:flutter/material.dart';
 
+import '../features/home/home_screen.dart';
+import '../features/inventory/inventory_screen.dart';
+import '../features/pos/pos_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/reports/reports_screen.dart';
 import '../navigation/app_section.dart';
+import '../state/app_state.dart';
+import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import 'app_header.dart';
 import 'bottom_nav_bar.dart';
+import 'modals_container.dart';
+import 'toast_banner.dart';
 
-/// Wraps every screen with the shared background and the global bottom nav bar.
+/// The single shell that hosts every screen.
 ///
-/// On wide viewports (for example the Flutter web preview on a desktop) the
-/// content is centred in a phone-sized column so the mobile layout stays
-/// faithful to the 390 x 844 target.
+/// Keeps the green header, the toast overlay and the flat navigation bar in
+/// place while only the body swaps as the operator moves between sections —
+/// exactly how the wireframe's root component behaves.
 class AppScaffold extends StatelessWidget {
-  const AppScaffold({
-    super.key,
-    required this.current,
-    required this.onSelect,
-    required this.child,
-  });
-
-  final AppSection current;
-  final ValueChanged<AppSection> onSelect;
-  final Widget child;
-
-  /// Width below which the layout is considered a real phone screen.
-  static const double _phoneMaxWidth = 420;
+  const AppScaffold({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final double width = MediaQuery.sizeOf(context).width;
-    final bool isWide = width > 520;
+    final AppState state = AppStateScope.of(context);
 
-    final Widget scaffold = Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.background,
-      body: child,
-      bottomNavigationBar: AppBottomNavBar(current: current, onSelect: onSelect),
-    );
-
-    if (!isWide) {
-      return scaffold;
-    }
-
-    return ColoredBox(
-      color: AppColors.chipBackground,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _phoneMaxWidth),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(color: AppColors.background),
-              child: scaffold,
-            ),
+      body: Stack(
+        children: <Widget>[
+          Column(
+            children: <Widget>[
+              const AppHeader(),
+              Expanded(child: _bodyFor(state.section)),
+              const BottomNavBar(),
+            ],
           ),
-        ),
+          if (state.toast != null)
+            Positioned(
+              top: AppSpacing.navBarHeight,
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              child: ToastBanner(
+                message: state.toast!,
+                onClose: state.dismissToast,
+              ),
+            ),
+          const ModalsContainer(),
+        ],
       ),
     );
+  }
+
+  Widget _bodyFor(AppSection section) {
+    switch (section) {
+      case AppSection.home:
+        return const HomeScreen();
+      case AppSection.inventory:
+        return const InventoryScreen();
+      case AppSection.pos:
+        return const PosScreen();
+      case AppSection.reports:
+        return const ReportsScreen();
+      case AppSection.profile:
+        return const ProfileScreen();
+    }
   }
 }
