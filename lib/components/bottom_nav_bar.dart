@@ -1,185 +1,133 @@
 import 'package:flutter/material.dart';
 
 import '../navigation/app_section.dart';
+import '../state/app_state.dart';
+import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Global bottom navigation bar.
+/// The flat, five-item navigation bar shared by every screen.
 ///
-/// Five destinations in one row: Home and Inventory on the left, Reports and
-/// Profile on the right, and a noticeably larger circular "New Sale" button in
-/// the centre that rises above the bar's top edge.
-class AppBottomNavBar extends StatelessWidget {
-  const AppBottomNavBar({
-    super.key,
-    required this.current,
-    required this.onSelect,
-  });
-
-  final AppSection current;
-  final ValueChanged<AppSection> onSelect;
-
-  /// Diameter of the raised centre button.
-  static const double _centreSize = 64;
+/// Replaces the earlier raised centre button with the wireframe's layout: five
+/// equal items in one row, the active one in forest green with a dot beneath
+/// it, and the POS item carrying the live cart-count badge.
+class BottomNavBar extends StatelessWidget {
+  const BottomNavBar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final double bottomInset = MediaQuery.of(context).padding.bottom;
+    final AppState state = AppStateScope.of(context);
 
-    return SizedBox(
-      height: AppSpacing.navBarTotalHeight + bottomInset,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: AppSpacing.navBarHeight + bottomInset,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadius.xl),
-                ),
-                border: const Border(top: BorderSide(color: AppColors.border)),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.textPrimary.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, -6),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: bottomInset,
-            height: AppSpacing.navBarHeight,
-            child: Row(
-              children: <Widget>[
-                _buildItem(AppSection.home),
-                _buildItem(AppSection.inventory),
-                const SizedBox(width: _centreSize + 20),
-                _buildItem(AppSection.reports),
-                _buildItem(AppSection.profile),
-              ],
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: _CentreButton(
-                size: _centreSize,
-                selected: current == AppSection.sale,
-                onTap: () => onSelect(AppSection.sale),
-              ),
-            ),
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: Color(0x140F172A),
+            blurRadius: 10,
+            offset: Offset(0, -2),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildItem(AppSection section) {
-    return Expanded(
-      child: _NavItem(
-        section: section,
-        selected: current == section,
-        onTap: () => onSelect(section),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: AppSpacing.navBarHeight,
+          child: Row(
+            children: AppSection.values.map((AppSection section) {
+              final bool isActive = state.section == section;
+              return Expanded(
+                child: _NavItem(
+                  section: section,
+                  isActive: isActive,
+                  badgeCount:
+                      section == AppSection.pos ? state.cartItemCount : 0,
+                  onTap: () => state.selectSection(section),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// A regular (non-centre) navigation destination.
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.section,
-    required this.selected,
+    required this.isActive,
+    required this.badgeCount,
     required this.onTap,
   });
 
   final AppSection section;
-  final bool selected;
+  final bool isActive;
+  final int badgeCount;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = selected ? AppColors.primary : AppColors.textMuted;
+    final Color color =
+        isActive ? AppColors.primary : AppColors.textSubtle;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Icon(selected ? section.activeIcon : section.icon, size: 23, color: color),
-          const SizedBox(height: 3),
+          Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              Icon(
+                isActive ? section.activeIcon : section.icon,
+                size: 20,
+                color: color,
+              ),
+              if (badgeCount > 0)
+                Positioned(
+                  top: -5,
+                  right: -7,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 15),
+                    height: 15,
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.alert,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      '$badgeCount',
+                      style: AppText.codeChip.copyWith(color: Colors.white),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             section.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.label.copyWith(
+            style: AppText.navLabel.copyWith(
               color: color,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The enlarged circular centre destination, raised above the bar.
-class _CentreButton extends StatelessWidget {
-  const _CentreButton({
-    required this.size,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final double size;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // The circle and its label are both part of the tap target.
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primary,
-              border: Border.all(color: AppColors.surface, width: 4),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.35),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
+              fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+              fontVariations: <FontVariation>[
+                FontVariation('wght', isActive ? 800 : 600),
               ],
             ),
-            child: const Icon(Icons.add, color: Colors.white, size: 30),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 5),
-          Text(
-            AppSection.sale.label,
-            style: AppText.label.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
+          // Active marker dot, mirroring the wireframe's underline dot.
+          Container(
+            width: 5,
+            height: 5,
+            margin: const EdgeInsets.only(top: AppSpacing.xxs),
+            decoration: BoxDecoration(
+              color: isActive ? AppColors.primary : Colors.transparent,
+              shape: BoxShape.circle,
             ),
           ),
         ],
