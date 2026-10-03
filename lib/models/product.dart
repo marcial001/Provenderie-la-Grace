@@ -109,5 +109,3 @@ class Product {
     );
   }
 }
-</content>
-<parameter name="task_progress">
