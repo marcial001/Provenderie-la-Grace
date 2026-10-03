@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../components/app_button.dart';
+import '../../components/modal_shell.dart';
+import '../../models/product.dart';
+import '../../state/app_state.dart';
+import '../../state/app_state_scope.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_typography.dart';
+import '../../utils/currency.dart';
+
+/// Dialog for adding stock to an existing reference.
+///
+/// Mirrors the wireframe's "Entrée de Stock" modal: a product picker, a KG
+/// field with quick presets, and a cancel / confirm pair.
+class AddStockDialog extends StatefulWidget {
+  const AddStockDialog({super.key});
+
+  /// Preset quantities offered under the field.
+  static const List<int> presets = <int>[50, 100, 250, 500];
+
+  @override
+  State<AddStockDialog> createState() => _AddStockDialogState();
+}
+
+class _AddStockDialogState extends State<AddStockDialog> {
+  late String _productId;
+  final TextEditingController _quantityController =
+      TextEditingController(text: '100');
+
+  @override
+  void initState() {
+    super.initState();
+    // The dialog opens on the product the caller selected, if any.
+    _productId = AppStateScope.of(context).stockProductId ?? '';
+  }
+
+  @override
+  void dispose() {
+    _quantityController.dispose();
+    super.dispose();
+  }
+
+  void _setQuantity(int value) {
+    _quantityController.text = '$value';
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppStateScope.of(context);
+    final List<Product> products = state.products;
+    if (products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final String selectedId = products.any((Product p) => p.id == _productId)
+        ? _productId
+        : products.first.id;
+
+    return ModalShell(
+      title: 'Stock entry (+ KG)',
+      icon: Icons.inventory_2_outlined,
+      onClose: state.closeAddStock,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const _FieldLabel('PRODUCT TO RESTOCK'),
+          DropdownButtonFormField<String>(
+            initialValue: selectedId,
+            isExpanded: true,
+            items: products
+                .map(
+                  (Product product) => DropdownMenuItem<String>(
+                    value: product.id,
+                    child: Text(
+                      '${product.name} '
+                      '(${formatQuantityValue(product.stockKg)} KG)',
+                      style: AppText.bodyStrong,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: (String? value) {
+              if (value != null) {
+                setState(() => _productId = value);
+              }
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const _FieldLabel('QUANTITY TO ADD (KG)'),
+          TextField(
+            controller: _quantityController,
+            keyboardType: TextInputType.number,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            style: AppText.money,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              suffixText: 'KG',
+              suffixStyle: AppText.caption,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: AddStockDialog.presets.map((int preset) {
+              final bool isSelected = _quantityController.text == '$preset';
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: GestureDetector(
+                    onTap: () => _setQuantity(preset),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.primaryTintStrong
+                            : AppColors.chipBackground,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '+${preset}kg',
+                        style: AppText.codeChip.copyWith(
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textStrong,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: AppButton(
+                  label: 'Cancel',
+                  variant: AppButtonVariant.secondary,
+                  onPressed: state.closeAddStock,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: AppButton(
+                  label: 'Confirm',
+                  onPressed: () {
+                    final int kg =
+                        int.tryParse(_quantityController.text) ?? 0;
+                    if (kg <= 0) {
+                      state.showToast(
+                        'Enter a quantity greater than zero.',
+                        kind: ToastKind.alert,
+                      );
+                      return;
+                    }
+                    state.addStock(selectedId, kg.toDouble());
+                    state.closeAddStock();
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small uppercase field label used inside dialogs.
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Text(
+        text,
+        style: AppText.sectionLabel.copyWith(color: AppColors.textSubtle),
+      ),
+    );
+  }
+}
