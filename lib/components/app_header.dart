@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../navigation/app_section.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
@@ -98,9 +99,7 @@ class AppHeader extends StatelessWidget {
           _HeaderIconButton(
             icon: Icons.notifications_none,
             badgeCount: criticalCount,
-            onTap: () => state.selectSection(
-              AppSectionTarget.inventory,
-            ),
+            onTap: () => state.selectSection(AppSection.inventory),
             tooltip: 'Stock alerts',
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -147,11 +146,7 @@ class _HeaderIconButton extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: <Widget>[
-              const Icon(
-                Icons.notifications_none,
-                size: 18,
-                color: AppColors.accentBright,
-              ),
+              Icon(icon, size: 18, color: AppColors.accentBright),
               if (badgeCount > 0)
                 Positioned(
                   top: -7,
