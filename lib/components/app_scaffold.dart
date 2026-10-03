@@ -5,6 +5,7 @@ import '../features/inventory/inventory_screen.dart';
 import '../features/pos/pos_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/reports/reports_screen.dart';
+import '../features/modals/modals_container.dart';
 import '../navigation/app_section.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
@@ -12,7 +13,6 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_header.dart';
 import 'bottom_nav_bar.dart';
-import 'modals_container.dart';
 import 'toast_banner.dart';
 
 /// The single shell that hosts every screen.
