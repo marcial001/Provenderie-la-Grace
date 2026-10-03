@@ -124,7 +124,9 @@ abstract final class MockData {
   );
 
   /// Opening state of the audit log, newest entry first.
-  static const List<AuditEntry> auditLog = <AuditEntry>[
+  ///
+  /// Not `const` because [DateTime] has no const constructor.
+  static final List<AuditEntry> auditLog = <AuditEntry>[
     AuditEntry(
       id: 'log-101',
       timestamp: _todayAt14h28,
