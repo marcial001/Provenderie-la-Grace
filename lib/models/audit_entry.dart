@@ -1,23 +1,43 @@
-/// A single immutable record in the operations audit log.
+/// The kind of operation recorded in the audit log.
 ///
-/// Mirrors the traceability requirement from the technical note: every stock or
-/// sales operation is recorded with its author, action and timestamp.
+/// Traceability is a hard requirement in the technical note, so every mutation
+/// the app performs writes one of these entries.
+enum AuditActionType {
+  sale('Sale'),
+  stockAdd('Stock in'),
+  priceOverride('Price override'),
+  export('Export');
+
+  const AuditActionType(this.label);
+
+  /// Short English label, used for the log row marker.
+  final String label;
+}
+
+/// A single immutable record in the operations audit log.
 class AuditEntry {
   const AuditEntry({
+    required this.id,
     required this.timestamp,
     required this.userName,
     required this.action,
-    required this.totalXaf,
+    required this.type,
+    this.totalXaf,
   });
+
+  final String id;
 
   final DateTime timestamp;
 
   /// Name of the operator who performed the action.
   final String userName;
 
-  /// Short description, e.g. "Sale · 25 KG Aliment Pondeuse".
+  /// Short description, e.g. "Sale POS #4892 (250 KG Pondeuse)".
   final String action;
 
-  /// Amount involved, in XAF. Zero for pure stock movements.
-  final int totalXaf;
+  /// What kind of operation this was.
+  final AuditActionType type;
+
+  /// Amount involved, in XAF. Null for pure stock movements and exports.
+  final int? totalXaf;
 }
