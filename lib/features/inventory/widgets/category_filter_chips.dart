@@ -5,36 +5,50 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 
-/// Horizontally scrolling category filter: All, Poultry, Cattle, Concentrates.
+/// Horizontally scrollable category filter chips for the Inventory screen.
+///
+/// A leading funnel icon, then "All" followed by every [ProductCategory]. The
+/// selected chip is filled forest green; the rest are outlined cards. Unlike the
+/// wireframe, whose POS pills dropped `Supplements`, this list always shows the
+/// complete category set.
 class CategoryFilterChips extends StatelessWidget {
   const CategoryFilterChips({
     super.key,
     required this.selected,
-    required this.onSelect,
+    required this.onSelected,
   });
 
-  /// Currently selected category, or null when "All" is active.
+  /// Currently selected category, or null for "All".
   final ProductCategory? selected;
-  final ValueChanged<ProductCategory?> onSelect;
+
+  /// Called with the new selection; null means "All".
+  final ValueChanged<ProductCategory?> onSelected;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
+      height: 34,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.zero,
         children: <Widget>[
-          _FilterPill(
+          const Padding(
+            padding: EdgeInsets.only(right: AppSpacing.xs),
+            child: Icon(
+              Icons.filter_alt_outlined,
+              size: 15,
+              color: AppColors.textMuted,
+            ),
+          ),
+          _Chip(
             label: 'All',
-            selected: selected == null,
-            onTap: () => onSelect(null),
+            isSelected: selected == null,
+            onTap: () => onSelected(null),
           ),
           for (final ProductCategory category in ProductCategory.values)
-            _FilterPill(
+            _Chip(
               label: category.label,
-              selected: selected == category,
-              onTap: () => onSelect(category),
+              isSelected: selected == category,
+              onTap: () => onSelected(category),
             ),
         ],
       ),
@@ -42,42 +56,42 @@ class CategoryFilterChips extends StatelessWidget {
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
+class _Chip extends StatelessWidget {
+  const _Chip({
     required this.label,
-    required this.selected,
+    required this.isSelected,
     required this.onTap,
   });
 
   final String label;
-  final bool selected;
+  final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      padding: const EdgeInsets.only(right: AppSpacing.s6),
       child: Material(
-        color: selected ? AppColors.primary : AppColors.surface,
-        borderRadius: AppRadius.chipBorder,
+        color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
           borderRadius: AppRadius.chipBorder,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            alignment: Alignment.center,
+          child: Ink(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.s6,
+            ),
             decoration: BoxDecoration(
+              color: isSelected ? AppColors.primary : AppColors.surface,
               borderRadius: AppRadius.chipBorder,
               border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
+                color: isSelected ? AppColors.primary : AppColors.border,
               ),
             ),
             child: Text(
               label,
-              style: AppText.label.copyWith(
-                fontSize: 12.5,
-                color: selected ? Colors.white : AppColors.textSecondary,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              style: AppText.chip.copyWith(
+                color: isSelected ? Colors.white : AppColors.textSecondary,
               ),
             ),
           ),
