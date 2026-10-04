@@ -170,6 +170,9 @@ void main() {
     final int defaultPrice = state.cart.first.unitPriceXaf;
     expect(state.cart.first.totalXaf, defaultPrice * 25);
 
+    // The cart sits below the product list, so bring the row into view first.
+    await tester.ensureVisible(find.text('$defaultPrice XAF/KG'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('$defaultPrice XAF/KG'));
     await tester.pumpAndSettle();
 
@@ -196,6 +199,8 @@ void main() {
 
     final double stockBefore = state.products.first.stockKg;
 
+    await tester.ensureVisible(find.text('Confirm sale & print receipt'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm sale & print receipt'));
     await tester.pumpAndSettle();
 
@@ -271,6 +276,7 @@ void main() {
 
     expect(state.operator.isOnline, isTrue);
 
+    await tester.scrollUntilVisible(find.text('Set status to offline'), 250);
     await tester.tap(find.text('Set status to offline'));
     await tester.pumpAndSettle();
 
