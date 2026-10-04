@@ -1,148 +1,219 @@
 import 'package:flutter/material.dart';
 
+import '../../../models/report_metric.dart';
 import '../../../models/revenue_point.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 import '../../../utils/currency.dart';
 
-/// Revenue trend bar chart drawn with plain widgets (no third-party package).
+/// The revenue/volume bar chart card on the Reports screen.
+///
+/// The wireframe's chart is a plain series of bars with a value pill on the
+/// tallest one; no charting package is used, so the whole thing is drawn with
+/// Flutter layout primitives. The header carries the Sales / Quantity toggle so
+/// both series stay reachable.
 class RevenueBarChart extends StatelessWidget {
-  const RevenueBarChart({super.key, required this.points});
+  const RevenueBarChart({
+    super.key,
+    required this.points,
+    required this.metric,
+    required this.onMetricChanged,
+  });
 
   final List<RevenuePoint> points;
 
-  /// Tallest a bar may grow, in logical pixels.
-  static const double _maxBarHeight = 112;
+  /// Which series is currently plotted.
+  final ReportMetric metric;
 
-  /// Minimum visible bar height.
-  static const double _minBarHeight = 6;
+  final ValueChanged<ReportMetric> onMetricChanged;
 
-  /// Height reserved for the chart plot area.
-  static const double _chartHeight = 170;
+  /// Fixed plot height; the tallest bar fills it and the rest scale against it.
+  static const double plotHeight = 150;
+
+  /// Value plotted for [point] under the current [metric].
+  static double valueOf(RevenuePoint point, ReportMetric metric) {
+    return metric == ReportMetric.revenue
+        ? point.revenueXaf.toDouble()
+        : point.quantityKg;
+  }
+
+  /// Compact label for a bar's value pill, e.g. "310k" or "840kg".
+  static String labelFor(double value, ReportMetric metric) {
+    if (metric == ReportMetric.volume) {
+      return '${formatQuantityValue(value)}kg';
+    }
+    return formatAxisTick(value.toInt());
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (points.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    int peak = 0;
-    int total = 0;
-    for (final RevenuePoint point in points) {
-      total += point.amountXaf;
-      if (point.amountXaf > peak) peak = point.amountXaf;
-    }
-    final int safePeak = peak == 0 ? 1 : peak;
+    final double peak = points.isEmpty
+        ? 0
+        : points
+            .map((RevenuePoint p) => valueOf(p, metric))
+            .reduce((double a, double b) => a > b ? a : b);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.s14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppRadius.cardBorder,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Row(
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Revenue trend',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.sectionTitle,
+                  metric == ReportMetric.revenue
+                      ? 'Revenue trend'
+                      : 'Volume trend',
+                  style: AppText.itemTitle,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                formatXaf(total),
-                maxLines: 1,
-                style: AppText.bodyStrong.copyWith(color: AppColors.primary),
+              _MetricToggle(
+                selected: metric,
+                onSelected: onMetricChanged,
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          const Divider(height: 1, color: AppColors.border),
-          const SizedBox(height: AppSpacing.lg),
           SizedBox(
-            height: _chartHeight,
+            height: plotHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                for (final RevenuePoint point in points)
-                  Expanded(
+              children: points.map((RevenuePoint point) {
+                final double value = valueOf(point, metric);
+                final double ratio = peak <= 0 ? 0 : value / peak;
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xxs,
+                    ),
                     child: _Bar(
-                      point: point,
-                      height: _barHeight(point.amountXaf, safePeak),
-                      isPeak: point.amountXaf == peak,
+                      heightFraction: ratio,
+                      label: labelFor(value, metric),
+                      isPeak: value == peak && peak > 0,
                     ),
                   ),
-              ],
+                );
+              }).toList(),
             ),
+          ),
+          const SizedBox(height: AppSpacing.s6),
+          const Divider(height: 1),
+          const SizedBox(height: AppSpacing.s6),
+          Row(
+            children: points.map((RevenuePoint point) {
+              return Expanded(
+                child: Text(
+                  point.label,
+                  textAlign: TextAlign.center,
+                  style: AppText.metaMono,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
     );
   }
-
-  double _barHeight(int amount, int peak) {
-    final double ratio = amount / peak;
-    return (_minBarHeight + ratio * (_maxBarHeight - _minBarHeight))
-        .clamp(_minBarHeight, _maxBarHeight);
-  }
 }
 
+/// One bar with its value pill above it.
 class _Bar extends StatelessWidget {
   const _Bar({
-    required this.point,
-    required this.height,
+    required this.heightFraction,
+    required this.label,
     required this.isPeak,
   });
 
-  final RevenuePoint point;
-  final double height;
+  /// Share of the plot height this bar occupies, between 0 and 1.
+  final double heightFraction;
+
+  final String label;
+
+  /// The tallest bar is emphasised and always labelled.
   final bool isPeak;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: <Widget>[
-          Text(
-            formatXafShort(point.amountXaf),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.label.copyWith(
-              fontSize: 9.5,
-              color: AppColors.textMuted,
-            ),
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: <Widget>[
+        Text(
+          label,
+          style: AppText.codeChip.copyWith(
+            color: isPeak ? AppColors.primary : AppColors.textMuted,
           ),
-          const SizedBox(height: 4),
-          Container(
-            height: height,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: isPeak ? AppColors.accent : AppColors.primary,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(6),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: 1),
+        Flexible(
+          child: FractionallySizedBox(
+            heightFactor: heightFraction.clamp(0.04, 1),
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              decoration: BoxDecoration(
+                color: isPeak ? AppColors.primary : AppColors.primaryTintStrong,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(4),
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            point.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.label.copyWith(
-              fontSize: 10.5,
-              color: AppColors.textSecondary,
+        ),
+      ],
+    );
+  }
+}
+
+/// The two-button Sales / Quantity switch in the chart header.
+class _MetricToggle extends StatelessWidget {
+  const _MetricToggle({required this.selected, required this.onSelected});
+
+  final ReportMetric selected;
+  final ValueChanged<ReportMetric> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: AppColors.chipBackground,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: ReportMetric.values.map((ReportMetric metric) {
+          final bool isSelected = metric == selected;
+          return GestureDetector(
+            onTap: () => onSelected(metric),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: 3,
+              ),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                metric.label,
+                style: AppText.captionSmall.copyWith(
+                  color: isSelected ? Colors.white : AppColors.textSubtle,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-        ],
+          );
+        }).toList(),
       ),
     );
   }
