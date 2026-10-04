@@ -1,107 +1,123 @@
 import 'package:flutter/material.dart';
 
-import '../../data/mock_data.dart';
 import '../../models/product.dart';
+import '../../state/app_state.dart';
+import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
-import '../../utils/currency.dart';
 import 'widgets/category_filter_chips.dart';
 import 'widgets/inventory_search_bar.dart';
 import 'widgets/product_card.dart';
 
-/// Screen 2 — Inventory & Stock Management.
+/// Inventory — stock management.
+///
+/// Implements the wireframe's `InventoryScreen`: search plus category filters,
+/// a result summary, one card per reference, and an empty state. Every card
+/// uses the shared critical rule (`stock ≤ minimum threshold`); the wireframe
+/// hard-coded "below 50 KG" here while the dashboard used the threshold, and
+/// that discrepancy is deliberately resolved in favour of the threshold.
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({super.key, this.products = MockData.products});
-
-  final List<Product> products;
+  const InventoryScreen({super.key});
 
   @override
   State<InventoryScreen> createState() => _InventoryScreenState();
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
-  final TextEditingController _searchController = TextEditingController();
   String _query = '';
   ProductCategory? _category;
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
+  bool _matches(Product product) {
+    final bool matchesCategory =
+        _category == null || product.category == _category;
+    final String needle = _query.trim().toLowerCase();
+    final bool matchesQuery = needle.isEmpty ||
+        product.name.toLowerCase().contains(needle) ||
+        product.code.toLowerCase().contains(needle);
+    return matchesCategory && matchesQuery;
   }
-
-  List<Product> get _visibleProducts {
-    final String query = _query.trim().toLowerCase();
-    return widget.products.where((Product product) {
-      final bool matchesCategory =
-          _category == null || product.category == _category;
-      final bool matchesQuery =
-          query.isEmpty || product.name.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
-    }).toList();
-  }
-
-  double get _totalStockKg => _visibleProducts.fold<double>(
-        0,
-        (double sum, Product product) => sum + product.stockKg,
-      );
 
   @override
   Widget build(BuildContext context) {
-    final List<Product> products = _visibleProducts;
+    final AppState state = AppStateScope.of(context);
+    final List<Product> visible =
+        state.products.where(_matches).toList(growable: false);
 
-    return SafeArea(
-      bottom: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.md,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xxl,
+      ),
+      children: <Widget>[
+        InventorySearchBar(
+          onQueryChanged: (String value) => setState(() => _query = value),
+          onCreateProduct: state.openNewProduct,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        CategoryFilterChips(
+          selected: _category,
+          onSelected: (ProductCategory? value) =>
+              setState(() => _category = value),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _ResultSummary(count: visible.length),
+        const SizedBox(height: AppSpacing.sm),
+        if (visible.isEmpty)
+          const _EmptyState()
+        else
+          for (final Product product in visible)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: ProductCard(
+                product: product,
+                onRestock: () => state.openAddStock(product.id),
+                onSell: () {
+                  state.addToCart(product, ProductCard.quickSellKg);
+                  state.selectSection(AppSectionTarget.pos);
+                },
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Text('Inventory & Stock', style: AppText.screenTitle),
-                const SizedBox(height: 2),
-                Text(
-                  '${products.length} products · ${formatKg(_totalStockKg)} in stock',
-                  style: AppText.caption,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                InventorySearchBar(
-                  controller: _searchController,
-                  onChanged: (String value) => setState(() => _query = value),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                CategoryFilterChips(
-                  selected: _category,
-                  onSelect: (ProductCategory? category) =>
-                      setState(() => _category = category),
-                ),
-              ],
+      ],
+    );
+  }
+}
+
+/// "N products found" plus the critical-stock legend.
+class _ResultSummary extends StatelessWidget {
+  const _ResultSummary({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              '$count product${count == 1 ? '' : 's'} found',
+              style: AppText.caption,
             ),
           ),
-          Expanded(
-            child: products.isEmpty
-                ? const _EmptyState()
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.xs,
-                      AppSpacing.lg,
-                      AppSpacing.navBarOverhang + AppSpacing.xxl,
-                    ),
-                    itemCount: products.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.md),
-                    itemBuilder: (BuildContext context, int index) =>
-                        ProductCard(product: products[index]),
-                  ),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: AppColors.alert,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            'Critical: at or below minimum',
+            style: AppText.caption.copyWith(
+              color: AppColors.alert,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -109,27 +125,35 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 }
 
-/// Shown when the search/filter combination matches nothing.
+/// Shown when the search and filters match nothing.
 class _EmptyState extends StatelessWidget {
   const _EmptyState();
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Icon(Icons.search_off, size: 42, color: AppColors.textMuted),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              'No products match your search',
-              textAlign: TextAlign.center,
-              style: AppText.bodyStrong.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xxl),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: AppRadius.cardBorder,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: <Widget>[
+          const Icon(
+            Icons.search_off,
+            size: 28,
+            color: AppColors.textMuted,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text('No products found', style: AppText.bodyStrong),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Try another keyword or change the category filter.',
+            style: AppText.caption,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
