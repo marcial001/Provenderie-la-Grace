@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
+import 'package:provenderie_la_grace/components/avatar_circle.dart';
 import 'package:provenderie_la_grace/models/audit_entry.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
@@ -60,6 +61,8 @@ void main() {
 
     await goTo(tester, 'Reports');
     expect(find.text('Revenue trend'), findsOneWidget);
+    // The audit log card sits below the fold, so bring it into view first.
+    await tester.scrollUntilVisible(find.text('Audit log'), 250);
     expect(find.text('Audit log'), findsOneWidget);
 
     await goTo(tester, 'Profile');
@@ -78,11 +81,11 @@ void main() {
 
     expect(find.textContaining('8 products found'), findsOneWidget);
 
-    await tester.tap(find.text('Supplements'));
+    await tester.tap(find.text('Poultry Feed'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('1 product found'), findsOneWidget);
-    expect(find.text('Prémix Vitaminé Volailles 5%'), findsOneWidget);
+    expect(find.textContaining('3 products found'), findsOneWidget);
+    expect(find.text('Aliment Pondeuse Phase 1'), findsOneWidget);
   });
 
   testWidgets('searching filters the inventory by name', (
@@ -185,6 +188,10 @@ void main() {
     expect(state.auditLog.first.type, AuditActionType.sale);
 
     await goTo(tester, 'Reports');
+    await tester.scrollUntilVisible(
+      find.textContaining('POS sale (Cash)'),
+      250,
+    );
     expect(find.textContaining('POS sale (Cash)'), findsOneWidget);
   });
 
@@ -207,7 +214,8 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('M.c'));
+    // The header shows the operator as an avatar chip, not as text.
+    await tester.tap(find.byType(AvatarCircle).first);
     await tester.pumpAndSettle();
 
     expect(find.text('OPERATOR PROFILE'), findsOneWidget);
