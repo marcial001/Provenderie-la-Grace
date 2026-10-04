@@ -55,12 +55,15 @@ class ReportKpiRow extends StatelessWidget {
             ? formatAmount(best.revenueXaf)
             : formatQuantityValue(best.quantityKg);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Expanded(
-          child: _KpiCard(
-            label: 'Revenue',
+    // IntrinsicHeight equalises the three cards; a stretched Row inside a
+    // ListView would otherwise be handed an unbounded height.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: _KpiCard(
+              label: 'Revenue',
             value: formatAmount(totalRevenue(points)),
             unit: 'XAF',
             unitColor: AppColors.primary,
