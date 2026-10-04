@@ -27,16 +27,15 @@ class AddStockDialog extends StatefulWidget {
 }
 
 class _AddStockDialogState extends State<AddStockDialog> {
-  late String _productId;
+  /// Chosen product; null until the operator changes the dropdown, in which
+  /// case the product the caller pre-selected is used.
+  ///
+  /// Deliberately not resolved in `initState` — reading an inherited widget
+  /// there is illegal, so the default is derived during `build` instead.
+  String? _productId;
+
   final TextEditingController _quantityController =
       TextEditingController(text: '100');
-
-  @override
-  void initState() {
-    super.initState();
-    // The dialog opens on the product the caller selected, if any.
-    _productId = AppStateScope.of(context).stockProductId ?? '';
-  }
 
   @override
   void dispose() {
@@ -56,9 +55,11 @@ class _AddStockDialogState extends State<AddStockDialog> {
     if (products.isEmpty) {
       return const SizedBox.shrink();
     }
-    final String selectedId = products.any((Product p) => p.id == _productId)
-        ? _productId
-        : products.first.id;
+    final String? requested = _productId ?? state.stockProductId;
+    final String selectedId =
+        products.any((Product p) => p.id == requested)
+            ? requested!
+            : products.first.id;
 
     return ModalShell(
       title: 'Stock entry (+ KG)',
