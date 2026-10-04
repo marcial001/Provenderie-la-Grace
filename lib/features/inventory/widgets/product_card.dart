@@ -1,87 +1,242 @@
 import 'package:flutter/material.dart';
 
-import '../../../components/product_thumbnail.dart';
-import '../../../components/status_badge.dart';
+import '../../../components/feed_thumbnail.dart';
+import '../../../components/stock_badge.dart';
 import '../../../models/product.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
-import '../../../utils/currency.dart';
 
-/// One product row in the inventory list.
+/// A single product row on the Inventory screen.
 ///
-/// Sufficient stock is shown with a green badge; critical stock (below the
-/// minimum threshold) paints the whole card red.
+/// Carries the wireframe's critical-stock treatment: a red banner across the top
+/// corner, a red card outline, and a red "available" pill. The action bar offers
+/// a restock button and a one-tap "sell" button that drops the default 25 KG
+/// straight into the POS cart.
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product, this.onTap});
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onRestock,
+    required this.onSell,
+  });
 
   final Product product;
-  final VoidCallback? onTap;
+
+  /// Opens the stock-entry dialog for this product.
+  final VoidCallback onRestock;
+
+  /// Adds [quickSellKg] of this product to the POS cart.
+  final VoidCallback onSell;
+
+  /// Quantity the quick-sell button adds, matching the wireframe's 25 KG.
+  static const double quickSellKg = 25;
 
   @override
   Widget build(BuildContext context) {
-    final bool isCritical = product.isLowStock;
+    final bool isCritical = product.isCritical;
 
-    return Material(
-      color: isCritical ? AppColors.alertTint : AppColors.surface,
-      borderRadius: AppRadius.cardBorder,
-      child: InkWell(
-        onTap: onTap,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: AppRadius.cardBorder,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md + 2),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.cardBorder,
-            border: Border.all(
-              color: isCritical
-                  ? AppColors.alert.withValues(alpha: 0.5)
-                  : AppColors.border,
-            ),
+        border: Border.all(
+          color: isCritical ? AppColors.alert : AppColors.border,
+        ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              ProductThumbnail(product: product, size: 56),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (isCritical)
+            Container(
+              color: AppColors.alert,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s10,
+                vertical: AppSpacing.xxs,
+              ),
+              child: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.error_outline,
+                    size: 13,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'CRITICAL STOCK - AT OR BELOW '
+                    '${product.minThresholdKg.toInt()} KG',
+                    style: AppText.codeChip.copyWith(color: Colors.white),
+                  ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.s14),
+            child: Column(
+              children: <Widget>[
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      product.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.bodyStrong,
+                    FeedThumbnail(
+                      product: product,
+                      size: 80,
+                      borderRadius: AppRadius.md,
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      '${formatXaf(product.pricePerKgXaf)} / KG',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: StatusBadge(
-                        compact: true,
-                        icon: isCritical
-                            ? Icons.warning_amber_rounded
-                            : Icons.check_circle_outline,
-                        label: isCritical
-                            ? '${formatKg(product.stockKg)} left'
-                            : '${formatKg(product.stockKg)} available',
-                        foreground:
-                            isCritical ? AppColors.alert : AppColors.success,
-                        background: isCritical
-                            ? AppColors.surface
-                            : AppColors.successTint,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            product.name,
+                            style: AppText.itemTitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'Bags of ${product.bagSizeKg} KG - '
+                            '${product.category.label}',
+                            style: AppText.captionSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          const Divider(height: 1),
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: <Widget>[
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'PRICE PER KG',
+                                      style: AppText.metricLabel.copyWith(
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${product.pricePerKgXaf} XAF',
+                                      style: AppText.money,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: <Widget>[
+                                  Text(
+                                    'AVAILABLE',
+                                    style: AppText.metricLabel.copyWith(
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  StockBadge(
+                                    stockKg: product.stockKg,
+                                    isCritical: isCritical,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _CardButton(
+                        label: 'Restock',
+                        icon: Icons.add,
+                        background: AppColors.chipBackground,
+                        foreground: AppColors.textStrong,
+                        iconColor: AppColors.primary,
+                        onTap: onRestock,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: _CardButton(
+                        label: '+ Sell '
+                            '(${quickSellKg.toInt()} KG)',
+                        icon: Icons.shopping_bag_outlined,
+                        background: AppColors.primary,
+                        foreground: Colors.white,
+                        iconColor: AppColors.accentBright,
+                        onTap: onSell,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact pill button used in the product card's action bar.
+class _CardButton extends StatelessWidget {
+  const _CardButton({
+    required this.label,
+    required this.icon,
+    required this.background,
+    required this.foreground,
+    required this.iconColor,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final Color iconColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.controlBorder,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.s6,
+          ),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: AppRadius.controlBorder,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(icon, size: 14, color: iconColor),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  label,
+                  style: AppText.button.copyWith(color: foreground),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
