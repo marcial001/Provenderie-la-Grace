@@ -27,12 +27,15 @@ class MetricsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Expanded(
-              child: MetricCard(
-                label: 'Sales today',
+        // `IntrinsicHeight` lets both cards match the taller one without asking
+        // for an unbounded height (a stretched Row inside a ListView would).
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: MetricCard(
+                  label: 'Sales today',
                 value: formatAmount(metrics.salesTodayXaf),
                 unit: 'FCFA',
                 unitColor: AppColors.primary,
