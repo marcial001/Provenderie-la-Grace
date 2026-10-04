@@ -1,65 +1,69 @@
 import 'package:flutter/material.dart';
 
-import '../../components/section_header.dart';
-import '../../data/mock_data.dart';
-import '../../models/dashboard_metrics.dart';
-import '../../models/operator_profile.dart';
+import '../../components/critical_stock_banner.dart';
+import '../../components/section_heading.dart';
+import '../../models/product.dart';
 import '../../navigation/app_section.dart';
+import '../../state/app_state.dart';
+import '../../state/app_state_scope.dart';
 import '../../theme/app_spacing.dart';
-import 'widgets/home_header.dart';
-import 'widgets/low_stock_alerts.dart';
 import 'widgets/metrics_grid.dart';
-import 'widgets/quick_actions.dart';
+import 'widgets/quick_actions_row.dart';
+import 'widgets/stock_preview_card.dart';
 
-/// Screen 1 — Dashboard & Stock Overview.
+/// Home — dashboard and stock overview.
+///
+/// The wireframe's `DashboardScreen`: a 2 × 2 metrics grid, the red critical
+/// stock banner, the three quick actions and a short stock preview. Every figure
+/// comes from [AppState], so the screen reacts immediately to sales and stock
+/// movements made elsewhere in the app.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.onNavigate,
-    this.operator = MockData.operator,
-    this.metrics,
-    this.today,
-  });
+  const HomeScreen({super.key});
 
-  /// Requests navigation to another top-level section.
-  final ValueChanged<AppSection> onNavigate;
-
-  final OperatorProfile operator;
-  final DashboardMetrics? metrics;
-  final DateTime? today;
+  /// How many references the preview card lists.
+  static const int previewCount = 4;
 
   @override
   Widget build(BuildContext context) {
-    final DashboardMetrics figures = metrics ?? MockData.metrics;
-    final DateTime date = today ?? DateTime.now();
+    final AppState state = AppStateScope.of(context);
+    final List<Product> critical = state.criticalProducts;
+    final List<Product> preview =
+        state.products.take(previewCount).toList();
 
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.navBarOverhang + AppSpacing.xxl,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            HomeHeader(operator: operator, date: date),
-            const SizedBox(height: AppSpacing.xxl),
-            MetricsGrid(metrics: figures),
-            const SizedBox(height: AppSpacing.xxl),
-            LowStockAlerts(products: MockData.lowStockProducts),
-            const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader(title: 'Quick Actions'),
-            QuickActions(
-              onNewSale: () => onNavigate(AppSection.sale),
-              onAddStock: () => onNavigate(AppSection.inventory),
-              onGenerateReport: () => onNavigate(AppSection.reports),
-            ),
-          ],
-        ),
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xxl,
       ),
+      children: <Widget>[
+        MetricsGrid(
+          metrics: state.metrics,
+          onCriticalTap: () => state.selectSection(AppSection.inventory),
+        ),
+        if (critical.isNotEmpty) ...<Widget>[
+          const SizedBox(height: AppSpacing.lg),
+          CriticalStockBanner(
+            products: critical,
+            onRestock: () => state.selectSection(AppSection.inventory),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+        const SectionHeading(title: 'Quick actions'),
+        const SizedBox(height: AppSpacing.sm),
+        QuickActionsRow(
+          onNewSale: () => state.selectSection(AppSection.pos),
+          onAddStock: state.openAddStock,
+          onGenerateReport: () => state.selectSection(AppSection.reports),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        StockPreviewCard(
+          products: preview,
+          totalCount: state.products.length,
+          onSeeAll: () => state.selectSection(AppSection.inventory),
+        ),
+      ],
     );
   }
 }
