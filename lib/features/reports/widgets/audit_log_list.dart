@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../components/section_heading.dart';
 import '../../../models/audit_entry.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
@@ -7,122 +8,175 @@ import '../../../theme/app_typography.dart';
 import '../../../utils/currency.dart';
 import '../../../utils/date_format.dart';
 
-/// Compact preview of the operations audit log.
+/// The audit log card at the bottom of the Reports screen.
 ///
-/// Columns mirror the traceability requirement: timestamp, user, action and
-/// amount.
+/// Lists every recorded operation newest-first, with an icon per action type,
+/// the operator, the time and the amount where there is one. Traceability is a
+/// stated requirement, so this view is the shop's paper trail.
 class AuditLogList extends StatelessWidget {
-  const AuditLogList({super.key, required this.entries, this.maxItems = 5});
+  const AuditLogList({super.key, required this.entries});
 
   final List<AuditEntry> entries;
-  final int maxItems;
+
+  /// Colour used for a given action type's icon tile.
+  static Color colorFor(AuditActionType type) {
+    switch (type) {
+      case AuditActionType.sale:
+        return AppColors.primary;
+      case AuditActionType.stockAdd:
+        return AppColors.info;
+      case AuditActionType.priceOverride:
+        return AppColors.accent;
+      case AuditActionType.export:
+        return AppColors.textSubtle;
+    }
+  }
+
+  /// Background of that icon tile.
+  static Color backgroundFor(AuditActionType type) {
+    switch (type) {
+      case AuditActionType.sale:
+        return AppColors.primaryTint;
+      case AuditActionType.stockAdd:
+        return AppColors.infoTint;
+      case AuditActionType.priceOverride:
+        return AppColors.accentTint;
+      case AuditActionType.export:
+        return AppColors.chipBackground;
+    }
+  }
+
+  /// Icon representing an action type.
+  static IconData iconFor(AuditActionType type) {
+    switch (type) {
+      case AuditActionType.sale:
+        return Icons.shopping_bag_outlined;
+      case AuditActionType.stockAdd:
+        return Icons.inventory_2_outlined;
+      case AuditActionType.priceOverride:
+        return Icons.edit_outlined;
+      case AuditActionType.export:
+        return Icons.description_outlined;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<AuditEntry> visible = entries.take(maxItems).toList();
-
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.s14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppRadius.cardBorder,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Icon(
-                Icons.receipt_long_outlined,
-                size: 18,
-                color: AppColors.textSecondary,
+          SectionHeading(
+            title: 'Audit log',
+            padding: EdgeInsets.zero,
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s6,
+                vertical: 1,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  'Recent transactions',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.sectionTitle,
-                ),
+              decoration: BoxDecoration(
+                color: AppColors.chipBackground,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
-            ],
+              child: Text(
+                '${entries.length}',
+                style: AppText.codeChip.copyWith(color: AppColors.textStrong),
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          const Divider(height: 1, color: AppColors.border),
-          for (int i = 0; i < visible.length; i++) ...<Widget>[
-            _AuditRow(entry: visible[i]),
-            if (i != visible.length - 1)
-              const Divider(height: 1, color: AppColors.border),
-          ],
+          const SizedBox(height: AppSpacing.sm),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+              child: Text(
+                'No operations recorded yet.',
+                style: AppText.caption,
+                textAlign: TextAlign.center,
+              ),
+            )
+          else
+            for (int index = 0; index < entries.length; index++)
+              _AuditRow(
+                entry: entries[index],
+                showDivider: index != entries.length - 1,
+              ),
         ],
       ),
     );
   }
 }
 
+/// One operation in the log.
 class _AuditRow extends StatelessWidget {
-  const _AuditRow({required this.entry});
+  const _AuditRow({required this.entry, required this.showDivider});
 
   final AuditEntry entry;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          SizedBox(
-            width: 44,
-            child: Text(
-              formatHourMinute(entry.timestamp),
-              style: AppText.label.copyWith(
-                fontSize: 12,
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  entry.action,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.body.copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+    return Column(
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: AuditLogList.backgroundFor(entry.type),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                const SizedBox(height: 3),
+                child: Icon(
+                  AuditLogList.iconFor(entry.type),
+                  size: 13,
+                  color: AuditLogList.colorFor(entry.type),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      entry.action,
+                      style: AppText.itemTitleSmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      '${formatShortClockTime(entry.timestamp)}  -  '
+                      '${entry.userName}',
+                      style: AppText.metaMono,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              if (entry.totalXaf != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.xs),
                 Text(
-                  entry.userName,
-                  style: AppText.label.copyWith(
-                    fontSize: 11,
-                    color: AppColors.textMuted,
+                  formatXaf(entry.totalXaf!),
+                  style: AppText.figure.copyWith(
+                    color: AppColors.primary,
                   ),
                 ),
               ],
-            ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            entry.totalXaf > 0 ? formatXaf(entry.totalXaf) : 'Stock',
-            textAlign: TextAlign.right,
-            style: AppText.caption.copyWith(
-              fontWeight: FontWeight.w700,
-              color: entry.totalXaf > 0
-                  ? AppColors.textPrimary
-                  : AppColors.textMuted,
-            ),
-          ),
-        ],
-      ),
+        ),
+        if (showDivider) const Divider(height: 1),
+      ],
     );
   }
 }
