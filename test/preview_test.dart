@@ -63,6 +63,11 @@ void main() {
 
     expect(state.cartItemCount, greaterThan(0));
     expect(tester.takeException(), isNull);
+
+    // Run past the toast's dismiss timer so none is left pending.
+    await tester.pumpAndSettle(
+      AppState.toastDuration + const Duration(seconds: 1),
+    );
   });
 
   testWidgets('each dialog renders at 390 x 844', (
