@@ -1,53 +1,112 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_colors.dart';
+import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 
-/// Rounded search field used at the top of the inventory screen.
-class InventorySearchBar extends StatelessWidget {
+/// The Inventory search row: a text field plus the "Create" action.
+///
+/// Owns its own [TextEditingController] so the caret behaves correctly while
+/// typing, and reports every change to the parent screen, which does the
+/// filtering. Matches the wireframe's search bar with its clear button and the
+/// green square button that opens the new-product dialog.
+class InventorySearchBar extends StatefulWidget {
   const InventorySearchBar({
     super.key,
-    required this.controller,
-    required this.onChanged,
+    required this.onQueryChanged,
+    required this.onCreateProduct,
   });
 
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
+  /// Called with the new query each time the text changes.
+  final ValueChanged<String> onQueryChanged;
+
+  /// Opens the new-product dialog.
+  final VoidCallback onCreateProduct;
+
+  @override
+  State<InventorySearchBar> createState() => _InventorySearchBarState();
+}
+
+class _InventorySearchBarState extends State<InventorySearchBar> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _controller.clear();
+    widget.onQueryChanged('');
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: controller,
-      builder: (BuildContext context, TextEditingValue value, Widget? _) {
-        return TextField(
-          controller: controller,
-          onChanged: onChanged,
-          textInputAction: TextInputAction.search,
-          style: AppText.body,
-          decoration: InputDecoration(
-            hintText: 'Search products...',
-            prefixIcon: const Icon(
-              Icons.search,
-              size: 20,
-              color: AppColors.textMuted,
-            ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 44),
-            suffixIcon: value.text.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(
-                      Icons.close,
-                      size: 18,
-                      color: AppColors.textMuted,
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            onChanged: (String value) {
+              widget.onQueryChanged(value);
+              setState(() {});
+            },
+            style: AppText.bodyStrong,
+            decoration: InputDecoration(
+              hintText: 'Search feed, code...',
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 18,
+                color: AppColors.textMuted,
+              ),
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 38,
+                minHeight: 38,
+              ),
+              suffixIcon: _controller.text.isEmpty
+                  ? null
+                  : GestureDetector(
+                      onTap: _clear,
+                      child: const Icon(
+                        Icons.close,
+                        size: 16,
+                        color: AppColors.textMuted,
+                      ),
                     ),
-                    onPressed: () {
-                      controller.clear();
-                      onChanged('');
-                    },
-                  ),
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 36,
+                minHeight: 36,
+              ),
+            ),
           ),
-        );
-      },
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Tooltip(
+          message: 'Add new product',
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: widget.onCreateProduct,
+              borderRadius: AppRadius.controlBorder,
+              child: Ink(
+                padding: const EdgeInsets.all(AppSpacing.s10),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: AppRadius.controlBorder,
+                  border: Border.all(color: AppColors.primaryDark),
+                ),
+                child: const Icon(
+                  Icons.add,
+                  size: 18,
+                  color: AppColors.accentBright,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
