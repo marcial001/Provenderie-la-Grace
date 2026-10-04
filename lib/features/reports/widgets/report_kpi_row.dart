@@ -24,8 +24,10 @@ class ReportKpiRow extends StatelessWidget {
       points.fold<int>(0, (int sum, RevenuePoint p) => sum + p.revenueXaf);
 
   /// Sum of the volume column, in kilograms.
-  static double totalVolume(List<RevenuePoint> points) =>
-      points.fold<double>(0, (double sum, RevenuePoint p) => sum + p.quantityKg);
+  static double totalVolume(List<RevenuePoint> points) => points.fold<double>(
+        0,
+        (double sum, RevenuePoint p) => sum + p.quantityKg,
+      );
 
   /// The point with the highest value for [metric], or null when empty.
   static RevenuePoint? bestPoint(
@@ -64,40 +66,41 @@ class ReportKpiRow extends StatelessWidget {
           Expanded(
             child: _KpiCard(
               label: 'Revenue',
-            value: formatAmount(totalRevenue(points)),
-            unit: 'XAF',
-            unitColor: AppColors.primary,
-            icon: Icons.payments_outlined,
-            iconColor: AppColors.primary,
-            iconBackground: AppColors.primaryTint,
+              value: formatAmount(totalRevenue(points)),
+              unit: 'XAF',
+              unitColor: AppColors.primary,
+              icon: Icons.payments_outlined,
+              iconColor: AppColors.primary,
+              iconBackground: AppColors.primaryTint,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _KpiCard(
-            label: 'Volume',
-            value: formatQuantityValue(totalVolume(points)),
-            unit: 'KG',
-            unitColor: AppColors.info,
-            icon: Icons.scale_outlined,
-            iconColor: AppColors.info,
-            iconBackground: AppColors.infoTint,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _KpiCard(
+              label: 'Volume',
+              value: formatQuantityValue(totalVolume(points)),
+              unit: 'KG',
+              unitColor: AppColors.info,
+              icon: Icons.scale_outlined,
+              iconColor: AppColors.info,
+              iconBackground: AppColors.infoTint,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _KpiCard(
-            label: 'Best',
-            value: bestValue,
-            unit: best == null ? null : metric.unit,
-            unitColor: AppColors.accentText,
-            icon: Icons.trending_up,
-            iconColor: AppColors.accent,
-            iconBackground: AppColors.accentTint,
-            caption: best?.label,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: _KpiCard(
+              label: 'Best',
+              value: bestValue,
+              unit: best == null ? null : metric.unit,
+              unitColor: AppColors.accentText,
+              icon: Icons.trending_up,
+              iconColor: AppColors.accent,
+              iconBackground: AppColors.accentTint,
+              caption: best?.label,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
