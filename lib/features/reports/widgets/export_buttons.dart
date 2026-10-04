@@ -4,7 +4,11 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 
-/// The two report export actions: PDF and Excel.
+/// The two export actions on the Reports screen.
+///
+/// "Export PDF" is the primary action, "Export Excel" the secondary one. The
+/// app has no file-generation backend yet, so each button reports what it would
+/// do through the toast channel rather than pretending to write a file.
 class ExportButtons extends StatelessWidget {
   const ExportButtons({
     super.key,
@@ -13,6 +17,7 @@ class ExportButtons extends StatelessWidget {
   });
 
   final VoidCallback onExportPdf;
+
   final VoidCallback onExportExcel;
 
   @override
@@ -20,21 +25,25 @@ class ExportButtons extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(
-          child: _ExportTile(
+          child: _ExportButton(
+            label: 'Export PDF report',
             icon: Icons.picture_as_pdf_outlined,
-            label: 'Export PDF Report',
-            foreground: AppColors.alert,
-            background: AppColors.alertTint,
+            background: AppColors.primary,
+            foreground: Colors.white,
+            iconColor: AppColors.accentBright,
+            borderColor: AppColors.primaryDark,
             onTap: onExportPdf,
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: _ExportTile(
-            icon: Icons.table_chart_outlined,
+          child: _ExportButton(
             label: 'Export Excel (.xlsx)',
-            foreground: AppColors.success,
-            background: AppColors.successTint,
+            icon: Icons.table_chart_outlined,
+            background: AppColors.surface,
+            foreground: AppColors.textStrong,
+            iconColor: AppColors.success,
+            borderColor: AppColors.border,
             onTap: onExportExcel,
           ),
         ),
@@ -43,51 +52,54 @@ class ExportButtons extends StatelessWidget {
   }
 }
 
-class _ExportTile extends StatelessWidget {
-  const _ExportTile({
-    required this.icon,
+/// One export button.
+class _ExportButton extends StatelessWidget {
+  const _ExportButton({
     required this.label,
-    required this.foreground,
+    required this.icon,
     required this.background,
+    required this.foreground,
+    required this.iconColor,
+    required this.borderColor,
     required this.onTap,
   });
 
-  final IconData icon;
   final String label;
-  final Color foreground;
+  final IconData icon;
   final Color background;
+  final Color foreground;
+  final Color iconColor;
+  final Color borderColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: background,
-      borderRadius: AppRadius.cardBorder,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.cardBorder,
-        child: Container(
-          height: 76,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        borderRadius: AppRadius.controlBorder,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.s10,
+          ),
           decoration: BoxDecoration(
-            borderRadius: AppRadius.cardBorder,
-            border: Border.all(color: foreground.withValues(alpha: 0.28)),
+            color: background,
+            borderRadius: AppRadius.controlBorder,
+            border: Border.all(color: borderColor),
           ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 22, color: foreground),
-              const SizedBox(height: 6),
+              Icon(icon, size: 16, color: iconColor),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 label,
+                style: AppText.button.copyWith(color: foreground),
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.label.copyWith(
-                  fontSize: 12,
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
-                ),
               ),
             ],
           ),
