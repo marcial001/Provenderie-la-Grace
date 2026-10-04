@@ -1,103 +1,266 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:provenderie_la_grace/app.dart';
-import 'package:provenderie_la_grace/components/bottom_nav_bar.dart';
-import 'package:provenderie_la_grace/features/home/home_screen.dart';
-import 'package:provenderie_la_grace/features/inventory/inventory_screen.dart';
-import 'package:provenderie_la_grace/features/pos/pos_screen.dart';
-import 'package:provenderie_la_grace/features/profile/profile_screen.dart';
-import 'package:provenderie_la_grace/features/reports/reports_screen.dart';
-import 'package:provenderie_la_grace/navigation/app_section.dart';
+import 'package:provenderie_la_grace/models/audit_entry.dart';
+import 'package:provenderie_la_grace/state/app_state.dart';
 
-/// Target device size from the brief.
-const Size _phoneSize = Size(390, 844);
-
-/// Pins the test surface to 390 x 844 and resets it afterwards.
-void _usePhoneSurface(WidgetTester tester) {
-  tester.view.physicalSize = _phoneSize;
-  tester.view.devicePixelRatio = 1.0;
+/// Simulates the target handset (390 × 844, as in the wireframe) so every test
+/// exercises the layout the design was drawn for. Overflowing widgets surface
+/// as test failures, which is what keeps the phone layout honest.
+Future<void> pumpApp(WidgetTester tester, {AppState? state}) async {
+  tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+  tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+
+  await tester.pumpWidget(ProvenderieApp(state: state ?? AppState()));
+  await tester.pumpAndSettle();
 }
 
-/// Pumps a screen at the target size and returns any layout exception.
-Future<Object?> _pumpScreen(WidgetTester tester, Widget screen) async {
-  _usePhoneSurface(tester);
-  await tester.pumpWidget(MaterialApp(home: Scaffold(body: screen)));
+/// Taps one of the five bottom-navigation destinations.
+Future<void> goTo(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label));
   await tester.pumpAndSettle();
-  return tester.takeException();
 }
 
 void main() {
-  testWidgets('app boots on the dashboard', (WidgetTester tester) async {
-    _usePhoneSurface(tester);
-    await tester.pumpWidget(const ProvenderieApp());
-    await tester.pumpAndSettle();
+  testWidgets('boots on the dashboard with today\'s figures', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
 
-    expect(find.text('Provenderie La Grâce'), findsWidgets);
-    expect(tester.takeException(), isNull);
+    expect(find.text('SALES TODAY'), findsOneWidget);
+    expect(find.text('TOTAL STOCK'), findsOneWidget);
+    expect(find.text('CRITICAL STOCK'), findsOneWidget);
+    expect(find.text('ESTIMATED PROFIT'), findsOneWidget);
+    expect(find.text('QUICK ACTIONS'), findsOneWidget);
   });
 
-  testWidgets('bottom bar switches to the POS screen',
-      (WidgetTester tester) async {
-    _usePhoneSurface(tester);
-    await tester.pumpWidget(const ProvenderieApp());
-    await tester.pumpAndSettle();
+  testWidgets('the critical banner appears when stock is at the threshold', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
 
-    // The centre "New Sale" label sits under the raised circular button.
-    // Scoped to the nav bar, since the POS screen title uses the same text.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppBottomNavBar),
-        matching: find.text('New Sale'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Point of Sale · Checkout'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    expect(find.text('CRITICAL STOCK ALERT!'), findsOneWidget);
+    expect(find.text('RESTOCK'), findsOneWidget);
   });
 
-  testWidgets('home screen lays out at 390x844', (WidgetTester tester) async {
+  testWidgets('navigates between all five sections', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+
+    await goTo(tester, 'Inventory');
+    expect(find.text('PRODUCTS FOUND'), findsNothing);
+    expect(find.textContaining('products found'), findsOneWidget);
+
+    await goTo(tester, 'POS');
+    expect(find.text('Quick add (KG):'), findsOneWidget);
+    expect(find.text('Current sale'), findsOneWidget);
+
+    await goTo(tester, 'Reports');
+    expect(find.text('Revenue trend'), findsOneWidget);
+    expect(find.text('Audit log'), findsOneWidget);
+
+    await goTo(tester, 'Profile');
+    expect(find.text('M.c'), findsOneWidget);
+    expect(find.text('Manager'), findsWidgets);
+
+    await goTo(tester, 'Home');
+    expect(find.text('QUICK ACTIONS'), findsOneWidget);
+  });
+
+  testWidgets('the category filter narrows the inventory list', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, 'Inventory');
+
+    expect(find.textContaining('8 products found'), findsOneWidget);
+
+    await tester.tap(find.text('Supplements'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('1 product found'), findsOneWidget);
+    expect(find.text('Prémix Vitaminé Volailles 5%'), findsOneWidget);
+  });
+
+  testWidgets('searching filters the inventory by name', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, 'Inventory');
+
+    await tester.enterText(find.byType(TextField).first, 'Pondeuse');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('2 products found'), findsOneWidget);
+    expect(find.text('Aliment Pondeuse Phase 1'), findsOneWidget);
+  });
+
+  testWidgets('restocking a product raises its stock', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'Inventory');
+
+    final double before = state.products.first.stockKg;
+
+    await tester.tap(find.text('Restock').first);
+    await tester.pumpAndSettle();
+    expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
+
+    await tester.tap(find.text('+250kg'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+
+    expect(state.products.first.stockKg, before + 250);
     expect(
-      await _pumpScreen(tester, HomeScreen(onNavigate: (AppSection _) {})),
-      isNull,
+      state.auditLog.first.type,
+      AuditActionType.stockAdd,
     );
   });
 
-  testWidgets('inventory screen lays out at 390x844',
-      (WidgetTester tester) async {
-    expect(await _pumpScreen(tester, const InventoryScreen()), isNull);
-  });
+  testWidgets('quick add puts the selected weight in the cart', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'POS');
 
-  testWidgets('pos screen lays out at 390x844', (WidgetTester tester) async {
-    expect(await _pumpScreen(tester, const PosScreen()), isNull);
-  });
-
-  testWidgets('pos screen lays out with an item in the cart',
-      (WidgetTester tester) async {
-    _usePhoneSurface(tester);
-    await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: PosScreen())),
-    );
+    await tester.tap(find.text('+50'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('50kg').first);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add').first);
+    expect(state.cartItemCount, 1);
+    expect(state.cart.first.quantityKg, 50);
+    expect(find.text('TOTAL TO PAY'), findsOneWidget);
+  });
+
+  testWidgets('overriding a price recalculates the line total', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'POS');
+
+    await tester.tap(find.text('25kg').first);
     await tester.pumpAndSettle();
 
-    // Cart line rendered, no overflow.
-    expect(find.text('Line total'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    final int defaultPrice = state.cart.first.unitPriceXaf;
+    expect(state.cart.first.totalXaf, defaultPrice * 25);
+
+    await tester.tap(find.text('$defaultPrice XAF/KG'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, '500');
+    await tester.tap(find.byIcon(Icons.check));
+    await tester.pumpAndSettle();
+
+    expect(state.cart.first.unitPriceXaf, 500);
+    expect(state.cart.first.hasCustomPrice, isTrue);
+    expect(state.cart.first.totalXaf, 500 * 25);
   });
 
-  testWidgets('reports screen lays out at 390x844',
-      (WidgetTester tester) async {
-    expect(await _pumpScreen(tester, const ReportsScreen()), isNull);
+  testWidgets('confirming a sale empties the cart and logs the sale', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'POS');
+
+    await tester.tap(find.text('25kg').first);
+    await tester.pumpAndSettle();
+
+    final double stockBefore = state.products.first.stockKg;
+
+    await tester.tap(find.text('Confirm sale & print receipt'));
+    await tester.pumpAndSettle();
+
+    expect(state.cartItemCount, 0);
+    expect(state.products.first.stockKg, stockBefore - 25);
+    expect(state.auditLog.first.type, AuditActionType.sale);
+
+    await goTo(tester, 'Reports');
+    expect(find.textContaining('POS sale (Cash)'), findsOneWidget);
   });
 
-  testWidgets('profile screen lays out at 390x844',
-      (WidgetTester tester) async {
-    expect(await _pumpScreen(tester, const ProfileScreen()), isNull);
+  testWidgets('the reports metric toggle switches the plotted series', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, 'Reports');
+
+    expect(find.text('Revenue trend'), findsOneWidget);
+
+    await tester.tap(find.text('Quantity'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volume trend'), findsOneWidget);
+  });
+
+  testWidgets('the header avatar opens the profile dialog', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('M.c'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('OPERATOR PROFILE'), findsOneWidget);
+    expect(find.text('656597174'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('OPERATOR PROFILE'), findsNothing);
+  });
+
+  testWidgets('the avatar picker applies a new preset', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'Profile');
+
+    expect(state.operator.avatarIndex, 0);
+
+    await tester.tap(find.text('Change avatar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Amber'));
+    await tester.pumpAndSettle();
+
+    expect(state.operator.avatarIndex, 1);
+  });
+
+  testWidgets('the online toggle flips the operator status', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'Profile');
+
+    expect(state.operator.isOnline, isTrue);
+
+    await tester.tap(find.text('Set status to offline'));
+    await tester.pumpAndSettle();
+
+    expect(state.operator.isOnline, isFalse);
+    expect(find.text('Offline'), findsOneWidget);
+  });
+
+  testWidgets('dispatches a toast after a cart change', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+    await goTo(tester, 'POS');
+
+    await tester.tap(find.text('25kg').first);
+    await tester.pump();
+
+    expect(find.textContaining('added to the cart'), findsOneWidget);
   });
 }
