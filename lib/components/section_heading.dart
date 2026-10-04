@@ -36,7 +36,7 @@ class SectionHeading extends StatelessWidget {
               style: AppText.sectionLabel.copyWith(color: AppColors.textSubtle),
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );
