@@ -6,127 +6,135 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 
-/// Bottom sheet that lets the operator change their profile picture.
+/// The grid of selectable avatars, shown in a bottom sheet.
 ///
-/// Resolves to the chosen avatar index, or null when dismissed.
+/// Avatars are curated colour-and-icon presets rather than photographs, so the
+/// picker renders identically offline. Tapping a preset applies it immediately
+/// and pops the sheet.
 class AvatarPickerSheet extends StatelessWidget {
-  const AvatarPickerSheet({super.key, required this.selectedIndex});
+  const AvatarPickerSheet({
+    super.key,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
 
   final int selectedIndex;
 
-  static Future<int?> show(
-    BuildContext context, {
-    required int selectedIndex,
-  }) {
-    return showModalBottomSheet<int>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext context) =>
-          AvatarPickerSheet(selectedIndex: selectedIndex),
-    );
-  }
+  /// Called with the index of the chosen preset.
+  final ValueChanged<int> onSelected;
+
+  /// Columns in the preset grid.
+  static const int columns = 3;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadius.sheetBorder,
-      ),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.md,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          const Text('Choose your avatar', style: AppText.sectionTitle),
-          const SizedBox(height: AppSpacing.xl),
-          Wrap(
-            spacing: AppSpacing.lg,
-            runSpacing: AppSpacing.lg,
-            children: <Widget>[
-              for (int i = 0; i < kAvatarPresets.length; i++)
-                _AvatarOption(
-                  preset: kAvatarPresets[i],
-                  selected: i == selectedIndex,
-                  onTap: () => Navigator.of(context).pop(i),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text('Choose your avatar', style: AppText.brand),
                 ),
-            ],
-          ),
-        ],
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
+                  tooltip: 'Close',
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            GridView.count(
+              crossAxisCount: columns,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: AppSpacing.md,
+              childAspectRatio: 0.95,
+              children: <Widget>[
+                for (int index = 0;
+                    index < kAvatarPresets.length;
+                    index++)
+                  _PresetTile(
+                    preset: kAvatarPresets[index],
+                    index: index,
+                    isSelected: index == selectedIndex,
+                    onTap: () {
+                      onSelected(index);
+                      Navigator.of(context).pop();
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _AvatarOption extends StatelessWidget {
-  const _AvatarOption({
+/// One selectable preset in the grid.
+class _PresetTile extends StatelessWidget {
+  const _PresetTile({
     required this.preset,
-    required this.selected,
+    required this.index,
+    required this.isSelected,
     required this.onTap,
   });
 
   final AvatarPreset preset;
-  final bool selected;
+  final int index;
+  final bool isSelected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 66,
-        child: Column(
-          children: <Widget>[
-            Stack(
-              children: <Widget>[
-                AvatarCircle(preset: preset, size: 62),
-                if (selected)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_circle,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-              ],
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.controlBorder,
+        child: Ink(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primaryTint : AppColors.surface,
+            borderRadius: AppRadius.controlBorder,
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.border,
+              width: isSelected ? 2 : 1,
             ),
-            const SizedBox(height: 6),
-            Text(
-              preset.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.label.copyWith(
-                fontSize: 10.5,
-                color: selected ? AppColors.primary : AppColors.textMuted,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              AvatarCircle(
+                presetIndex: index,
+                size: 44,
+                showRing: false,
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                preset.name,
+                style: AppText.captionSmall.copyWith(
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.textSubtle,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ),
     );
