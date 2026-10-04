@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
+import 'package:provenderie_la_grace/components/avatar_circle.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
 /// Renders every screen and dialog at the exact design size.
@@ -86,9 +87,9 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    // Profile dialog.
+    // Profile dialog, opened from the header's avatar chip.
     await goTo(tester, 'Home');
-    await tester.tap(find.text('M.c'));
+    await tester.tap(find.byType(AvatarCircle).first);
     await tester.pumpAndSettle();
     expect(find.text('OPERATOR PROFILE'), findsOneWidget);
     expect(tester.takeException(), isNull);
