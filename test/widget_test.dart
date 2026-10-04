@@ -24,6 +24,16 @@ Future<void> goTo(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// Runs the clock past the toast's auto-dismiss timer.
+///
+/// A toast shown near the end of a test would otherwise leave a pending timer,
+/// which the framework reports as a failure.
+Future<void> flushToast(WidgetTester tester) async {
+  await tester.pumpAndSettle(
+    AppState.toastDuration + const Duration(seconds: 1),
+  );
+}
+
 void main() {
   testWidgets('boots on the dashboard with today\'s figures', (
     WidgetTester tester,
@@ -124,6 +134,8 @@ void main() {
       state.auditLog.first.type,
       AuditActionType.stockAdd,
     );
+
+    await flushToast(tester);
   });
 
   testWidgets('quick add puts the selected weight in the cart', (
@@ -141,6 +153,8 @@ void main() {
     expect(state.cartItemCount, 1);
     expect(state.cart.first.quantityKg, 50);
     expect(find.text('TOTAL TO PAY'), findsOneWidget);
+
+    await flushToast(tester);
   });
 
   testWidgets('overriding a price recalculates the line total', (
@@ -166,6 +180,8 @@ void main() {
     expect(state.cart.first.unitPriceXaf, 500);
     expect(state.cart.first.hasCustomPrice, isTrue);
     expect(state.cart.first.totalXaf, 500 * 25);
+
+    await flushToast(tester);
   });
 
   testWidgets('confirming a sale empties the cart and logs the sale', (
@@ -193,6 +209,8 @@ void main() {
       250,
     );
     expect(find.textContaining('POS sale (Cash)'), findsOneWidget);
+
+    await flushToast(tester);
   });
 
   testWidgets('the reports metric toggle switches the plotted series', (
@@ -270,5 +288,7 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
+
+    await flushToast(tester);
   });
 }
