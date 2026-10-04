@@ -22,41 +22,46 @@ class QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Expanded(
-          child: ActionTileButton(
-            icon: Icons.shopping_bag_outlined,
-            label: 'New Sale',
-            caption: '(POS +)',
-            style: ActionTileStyle.filled,
-            onTap: onNewSale,
+    // IntrinsicHeight matches the three tiles to the tallest of them. A
+    // stretched Row on its own would be handed an unbounded height by the
+    // dashboard's ListView and fail to lay out.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: ActionTileButton(
+              icon: Icons.shopping_bag_outlined,
+              label: 'New Sale',
+              caption: '(POS +)',
+              style: ActionTileStyle.filled,
+              onTap: onNewSale,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: ActionTileButton(
-            icon: Icons.add,
-            label: 'Add Stock',
-            caption: '(Stock in)',
-            iconBackground: AppColors.primaryTint,
-            iconColor: AppColors.primary,
-            onTap: onAddStock,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: ActionTileButton(
+              icon: Icons.add,
+              label: 'Add Stock',
+              caption: '(Stock in)',
+              iconBackground: AppColors.primaryTint,
+              iconColor: AppColors.primary,
+              onTap: onAddStock,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: ActionTileButton(
-            icon: Icons.description_outlined,
-            label: 'Report',
-            caption: '(Export PDF)',
-            iconBackground: AppColors.accentTint,
-            iconColor: AppColors.accentText,
-            onTap: onGenerateReport,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: ActionTileButton(
+              icon: Icons.description_outlined,
+              label: 'Report',
+              caption: '(Export PDF)',
+              iconBackground: AppColors.accentTint,
+              iconColor: AppColors.accentText,
+              onTap: onGenerateReport,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
