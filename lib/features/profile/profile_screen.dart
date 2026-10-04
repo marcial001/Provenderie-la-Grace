@@ -1,124 +1,88 @@
 import 'package:flutter/material.dart';
 
-import '../../components/section_header.dart';
-import '../../data/mock_data.dart';
-import '../../models/avatar_preset.dart';
+import '../../components/app_button.dart';
+import '../../components/section_heading.dart';
+import '../../models/audit_entry.dart';
 import '../../models/operator_profile.dart';
+import '../../state/app_state.dart';
+import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
-import '../../theme/app_typography.dart';
 import 'widgets/avatar_picker_sheet.dart';
 import 'widgets/profile_details_card.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/todays_sales_card.dart';
 
-/// Screen 5 — Profile.
-class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.profile = MockData.operator});
+/// Profile — the signed-in operator's account.
+///
+/// Keeps the client's original profile content (changeable avatar, name, role,
+/// telephone, online/offline state, today's sales and sign-out) presented in the
+/// wireframe's card styling. The same facts are also reachable from the header
+/// avatar, which opens the profile dialog.
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
 
-  final OperatorProfile profile;
-
-  @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  late int _avatarIndex = widget.profile.avatarIndex;
-
-  AvatarPreset get _preset =>
-      kAvatarPresets[_avatarIndex % kAvatarPresets.length];
-
-  Future<void> _changeAvatar() async {
-    final int? index = await AvatarPickerSheet.show(
-      context,
-      selectedIndex: _avatarIndex,
-    );
-    if (index == null || !mounted) return;
-    setState(() => _avatarIndex = index);
-  }
-
-  Future<void> _logout() async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-
-    final bool? confirmed = await showDialog<bool>(
+  /// Opens the avatar picker and applies the chosen preset.
+  Future<void> _pickAvatar(BuildContext context, AppState state) async {
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardBorder),
-        title: const Text('Log out', style: AppText.sectionTitle),
-        content: Text(
-          'End this session for ${widget.profile.name}?',
-          style: AppText.body.copyWith(color: AppColors.textSecondary),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Log out'),
-          ),
-        ],
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetBorder),
+      builder: (BuildContext sheetContext) => AvatarPickerSheet(
+        selectedIndex: state.operator.avatarIndex,
+        onSelected: state.setAvatarIndex,
       ),
     );
-
-    if (confirmed != true) return;
-    messenger.showSnackBar(
-      SnackBar(content: Text('Signed out · ${widget.profile.name}')),
-    );
   }
+
+  /// How many sales are recorded in the audit log today.
+  static int salesCountOf(List<AuditEntry> entries) => entries
+      .where((AuditEntry entry) => entry.type == AuditActionType.sale)
+      .length;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.navBarOverhang + AppSpacing.xxl,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            const Text('Profile', style: AppText.screenTitle),
-            const SizedBox(height: AppSpacing.xxl),
-            ProfileHeader(
-              preset: _preset,
-              name: widget.profile.name,
-              role: widget.profile.role,
-              isOnline: widget.profile.isOnline,
-              onEditAvatar: _changeAvatar,
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            TodaysSalesCard(amountXaf: widget.profile.salesTodayXaf),
-            const SizedBox(height: AppSpacing.xxl),
-            const SectionHeader(title: 'Account'),
-            ProfileDetailsCard(
-              role: widget.profile.role,
-              phone: widget.profile.phone,
-              isOnline: widget.profile.isOnline,
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _logout,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.alert,
-                  side: BorderSide(
-                    color: AppColors.alert.withValues(alpha: 0.5),
-                  ),
-                ),
-                icon: const Icon(Icons.logout, size: 19),
-                label: const Text('Log out'),
-              ),
-            ),
-          ],
-        ),
+    final AppState state = AppStateScope.of(context);
+    final OperatorProfile operator = state.operator;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.xxl,
       ),
+      children: <Widget>[
+        ProfileHeader(
+          operator: operator,
+          onChangeAvatar: () => _pickAvatar(context, state),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TodaysSalesCard(
+          metrics: state.metrics,
+          salesCount: salesCountOf(state.auditLog),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const SectionHeading(title: 'Account', padding: EdgeInsets.zero),
+        const SizedBox(height: AppSpacing.sm),
+        ProfileDetailsCard(operator: operator),
+        const SizedBox(height: AppSpacing.md),
+        AppButton(
+          label: operator.isOnline ? 'Set status to offline' : 'Set status to online',
+          variant: AppButtonVariant.secondary,
+          icon: operator.isOnline
+              ? Icons.cloud_off_outlined
+              : Icons.cloud_done_outlined,
+          onPressed: state.toggleOnline,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: 'Log out',
+          variant: AppButtonVariant.dark,
+          icon: Icons.logout,
+          onPressed: state.requestLogOut,
+        ),
+      ],
     );
   }
 }
