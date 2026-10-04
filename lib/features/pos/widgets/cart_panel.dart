@@ -136,9 +136,7 @@ class CartPanel extends StatelessWidget {
                   ),
                   Text(
                     formatXaf(totalXaf),
-                    style: AppText.figureLarge.copyWith(
-                      color: AppColors.primary,
-                    ),
+                    style: AppText.total.copyWith(color: AppColors.primary),
                   ),
                 ],
               ),
