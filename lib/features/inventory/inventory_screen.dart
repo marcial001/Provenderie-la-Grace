@@ -99,11 +99,15 @@ class _ResultSummary extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
+            flex: 2,
             child: Text(
               '$count product${count == 1 ? '' : 's'} found',
               style: AppText.caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           Container(
             width: 8,
             height: 8,
@@ -113,11 +117,18 @@ class _ResultSummary extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(
-            'Critical: at or below minimum',
-            style: AppText.caption.copyWith(
-              color: AppColors.alert,
-              fontWeight: FontWeight.w700,
+          // Flexible, not fixed: the legend yields to the count on a narrow
+          // handset instead of pushing the row past the screen edge.
+          Flexible(
+            flex: 3,
+            child: Text(
+              'Critical: at or below minimum',
+              style: AppText.caption.copyWith(
+                color: AppColors.alert,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
