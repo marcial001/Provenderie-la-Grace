@@ -58,9 +58,16 @@ class StockBadge extends StatelessWidget {
             ),
             const SizedBox(width: 4),
           ],
-          Text(
-            formatKg(stockKg),
-            style: AppText.badge.copyWith(color: foreground),
+          // Flexible so the pill can shrink inside a constrained row rather
+          // than overflowing it on a narrow handset.
+          Flexible(
+            child: Text(
+              formatKg(stockKg),
+              style: AppText.badge.copyWith(color: foreground),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
