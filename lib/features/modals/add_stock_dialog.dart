@@ -38,13 +38,28 @@ class _AddStockDialogState extends State<AddStockDialog> {
       TextEditingController(text: '100');
 
   @override
+  void initState() {
+    super.initState();
+    // A controller built with text leaves the caret at the very start, which
+    // makes the opening amount read as a stray digit; park it at the end.
+    _quantityController.selection = TextSelection.collapsed(
+      offset: _quantityController.text.length,
+    );
+  }
+
+  @override
   void dispose() {
     _quantityController.dispose();
     super.dispose();
   }
 
+  /// Replaces the field's contents, leaving the caret after the last digit.
   void _setQuantity(int value) {
-    _quantityController.text = '$value';
+    final String text = '$value';
+    _quantityController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
     setState(() {});
   }
 
