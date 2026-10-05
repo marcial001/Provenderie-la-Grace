@@ -116,6 +116,10 @@ class AuditLogList extends StatelessWidget {
 class _AuditRow extends StatelessWidget {
   const _AuditRow({required this.entry, required this.showDivider});
 
+  /// Width reserved for the amount column. Fixing it keeps the figures aligned
+  /// down the log and stops a wrapping description from running into them.
+  static const double _amountWidth = 84;
+
   final AuditEntry entry;
   final bool showDivider;
 
@@ -164,11 +168,15 @@ class _AuditRow extends StatelessWidget {
                 ),
               ),
               if (entry.totalXaf != null) ...<Widget>[
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  formatXaf(entry.totalXaf!),
-                  style: AppText.figure.copyWith(
-                    color: AppColors.primary,
+                const SizedBox(width: AppSpacing.sm),
+                SizedBox(
+                  width: _amountWidth,
+                  child: Text(
+                    formatXaf(entry.totalXaf!),
+                    style: AppText.figure.copyWith(
+                      color: AppColors.primary,
+                    ),
+                    textAlign: TextAlign.right,
                   ),
                 ),
               ],
