@@ -16,12 +16,16 @@ class TodaysSalesCard extends StatelessWidget {
     super.key,
     required this.metrics,
     required this.salesCount,
+    required this.soldKg,
   });
 
   final DashboardMetrics metrics;
 
   /// Number of sales recorded today, used for the average.
   final int salesCount;
+
+  /// Combined weight sold today, in kilograms.
+  final double soldKg;
 
   /// Average value of one sale, or zero when nothing has been sold.
   static int averageSaleXaf(int totalXaf, int salesCount) =>
@@ -96,7 +100,7 @@ class TodaysSalesCard extends StatelessWidget {
               Expanded(
                 child: _MiniStat(
                   label: 'WEIGHT SOLD',
-                  value: '${formatQuantityValue(metrics.totalStockKg)} KG',
+                  value: '${formatQuantityValue(soldKg)} KG',
                 ),
               ),
               Expanded(
