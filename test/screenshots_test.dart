@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -25,8 +26,8 @@ const Size kPhoneSize = Size(390, 844);
 /// Where the PNGs are written, relative to the project root.
 const String kOutputDir = 'build/preview';
 
-/// Registers the two variable fonts the app ships so text renders as it does
-/// on a device instead of falling back to the test font.
+/// Registers the fonts the app ships, plus the Material icon font, so the
+/// images show real glyphs instead of the test font's blank boxes.
 Future<void> _loadFonts() async {
   const List<(String, String)> fonts = <(String, String)>[
     ('PlusJakartaSans', 'assets/fonts/PlusJakartaSans-Variable.ttf'),
@@ -35,6 +36,21 @@ Future<void> _loadFonts() async {
   for (final (String family, String path) in fonts) {
     final FontLoader loader = FontLoader(family);
     loader.addFont(rootBundle.load(path));
+    await loader.load();
+  }
+
+  // `uses-material-design` bundles the icon font into a real build, but the
+  // test harness reads it straight out of the SDK, so it has to be loaded by
+  // hand or every icon paints as an empty box.
+  final String? flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  final File iconFont = File(
+    '${flutterRoot ?? ''}/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
+  if (iconFont.existsSync()) {
+    final Uint8List bytes = await iconFont.readAsBytes();
+    final FontLoader loader = FontLoader('MaterialIcons');
+    loader.addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
     await loader.load();
   }
 }
