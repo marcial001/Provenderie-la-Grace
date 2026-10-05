@@ -42,8 +42,7 @@ class AuditEntry {
   /// Amount involved, in XAF. Null for pure stock movements and exports.
   final int? totalXaf;
 
-  /// Weight the operation moved, in kilograms. Set for sales (the tonnage sold)
-  /// and for stock movements, so day totals can be summed from the log instead
-  /// of being restated on each screen.
+  /// Tonnage sold, in kilograms. Only sales carry it, so the day's sold weight
+  /// can be summed from the log rather than restated on each screen.
   final double? quantityKg;
 }
