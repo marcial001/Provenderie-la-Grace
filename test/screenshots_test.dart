@@ -113,7 +113,7 @@ void main() {
     await _capture(tester, '02_inventory');
 
     await _goTo(tester, 'POS');
-    await _capture(tester, '03_pos_empty');
+    await _capture(tester, '03_pos_top');
 
     // A populated cart, so the review covers the busy state too. The lines are
     // added through the state rather than by tapping buttons, so the image does
@@ -122,7 +122,13 @@ void main() {
     state.addToCart(state.products[1], 50);
     state.dismissToast();
     await tester.pumpAndSettle();
-    await _capture(tester, '04_pos_cart');
+
+    // The cart panel sits below the product list, so scroll down to it. The
+    // drag starts from the middle of the screen so it does not depend on which
+    // scrollable widget the screen happens to use.
+    await tester.dragFrom(const Offset(195, 500), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    await _capture(tester, '04_pos_cart_panel');
 
     await _goTo(tester, 'Reports');
     await _capture(tester, '05_reports');
