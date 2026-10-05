@@ -23,6 +23,7 @@ class AuditEntry {
     required this.action,
     required this.type,
     this.totalXaf,
+    this.quantityKg,
   });
 
   final String id;
@@ -40,4 +41,9 @@ class AuditEntry {
 
   /// Amount involved, in XAF. Null for pure stock movements and exports.
   final int? totalXaf;
+
+  /// Weight the operation moved, in kilograms. Set for sales (the tonnage sold)
+  /// and for stock movements, so day totals can be summed from the log instead
+  /// of being restated on each screen.
+  final double? quantityKg;
 }
