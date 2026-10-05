@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 /// merges into a single "Mobile" choice.
 enum PaymentMethod {
   cash('Cash', 'Physical cash', Icons.payments_outlined),
-  mobileMoney('Mobile (MTN/Orange)', 'Mobile money', Icons.smartphone),
+  mobileMoney('Mobile Money', 'Mobile money', Icons.smartphone),
   credit('Credit / Debt', 'Customer account', Icons.credit_card);
 
   const PaymentMethod(this.label, this.description, this.icon);
