@@ -125,29 +125,44 @@ class ProductCard extends StatelessWidget {
                                       style: AppText.metricLabel.copyWith(
                                         fontSize: 10,
                                       ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    Text(
-                                      '${product.pricePerKgXaf} XAF',
-                                      style: AppText.money,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        '${product.pricePerKgXaf} XAF',
+                                        style: AppText.money,
+                                        maxLines: 1,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: <Widget>[
-                                  Text(
-                                    'AVAILABLE',
-                                    style: AppText.metricLabel.copyWith(
-                                      fontSize: 10,
+                              const SizedBox(width: AppSpacing.sm),
+                              // The availability column is the flexible one:
+                              // it gives way first on a narrow handset so the
+                              // price always stays readable.
+                              Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: <Widget>[
+                                    Text(
+                                      'AVAILABLE',
+                                      style: AppText.metricLabel.copyWith(
+                                        fontSize: 10,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  StockBadge(
-                                    stockKg: product.stockKg,
-                                    isCritical: isCritical,
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    StockBadge(
+                                      stockKg: product.stockKg,
+                                      isCritical: isCritical,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
