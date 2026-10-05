@@ -71,8 +71,9 @@ void main() {
 
     await goTo(tester, 'Reports');
     expect(find.text('Revenue trend'), findsOneWidget);
-    // The audit log card sits below the fold, so bring it into view first.
-    await tester.scrollUntilVisible(find.text('Audit log'), 250);
+    // The audit log card sits below the fold; scroll the screen to its end.
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
     expect(find.text('Audit log'), findsOneWidget);
 
     await goTo(tester, 'Profile');
@@ -214,10 +215,8 @@ void main() {
     expect(state.auditLog.first.type, AuditActionType.sale);
 
     await goTo(tester, 'Reports');
-    await tester.scrollUntilVisible(
-      find.textContaining('POS sale (Cash)'),
-      250,
-    );
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
     expect(find.textContaining('POS sale (Cash)'), findsOneWidget);
 
     await flushToast(tester);
@@ -281,7 +280,8 @@ void main() {
 
     expect(state.operator.isOnline, isTrue);
 
-    await tester.scrollUntilVisible(find.text('Set status to offline'), 250);
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Set status to offline'));
     await tester.pumpAndSettle();
 
