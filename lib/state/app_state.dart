@@ -283,6 +283,10 @@ class AppState extends ChangeNotifier {
 
     final List<CartLine> sold = List<CartLine>.of(_cart);
     final int total = cartTotalXaf;
+    final double soldKg = sold.fold<double>(
+      0,
+      (double sum, CartLine line) => sum + line.quantityKg,
+    );
 
     for (final CartLine line in sold) {
       final int index =
@@ -306,6 +310,7 @@ class AppState extends ChangeNotifier {
       action: 'POS sale (${method.label}) - $summary',
       type: AuditActionType.sale,
       totalXaf: total,
+      quantityKg: soldKg,
     );
 
     _cart.clear();
@@ -400,6 +405,7 @@ class AppState extends ChangeNotifier {
     required String action,
     required AuditActionType type,
     int? totalXaf,
+    double? quantityKg,
   }) {
     _auditLog.insert(
       0,
@@ -410,6 +416,7 @@ class AppState extends ChangeNotifier {
         action: action,
         type: type,
         totalXaf: totalXaf,
+        quantityKg: quantityKg,
       ),
     );
   }
