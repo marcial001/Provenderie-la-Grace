@@ -205,7 +205,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 0);
-    expect(state.products.first.stockKg, stockBefore - 25);
+    // Stock never goes negative: selling more than the shelf holds empties it.
+    expect(
+      state.products.first.stockKg,
+      stockBefore >= 25 ? stockBefore - 25 : 0,
+    );
+    expect(state.products.first.stockKg, greaterThanOrEqualTo(0));
     expect(state.auditLog.first.type, AuditActionType.sale);
 
     await goTo(tester, 'Reports');
