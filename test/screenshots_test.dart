@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
+import 'package:provenderie_la_grace/components/avatar_circle.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
 /// Writes a PNG of every screen to `build/preview/`.
@@ -98,10 +99,12 @@ void main() {
     await _goTo(tester, 'POS');
     await _capture(tester, '03_pos_empty');
 
-    // A populated cart, so the review covers the busy state too.
-    await tester.tap(find.text('25kg').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('50kg').first);
+    // A populated cart, so the review covers the busy state too. The lines are
+    // added through the state rather than by tapping buttons, so the image does
+    // not depend on which quick-add weight happens to be selected.
+    state.addToCart(state.products.first, 25);
+    state.addToCart(state.products[1], 50);
+    state.dismissToast();
     await tester.pumpAndSettle();
     await _capture(tester, '04_pos_cart');
 
@@ -139,7 +142,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await _goTo(tester, 'Home');
-    await tester.tap(find.byType(InkWell).last);
+    await tester.tap(find.byType(AvatarCircle).first);
     await tester.pumpAndSettle();
+    await _capture(tester, '10_dialog_profile');
   });
 }
