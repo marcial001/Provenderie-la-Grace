@@ -35,15 +35,28 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  /// How many sales are recorded in the audit log today.
-  static int salesCountOf(List<AuditEntry> entries) => entries
-      .where((AuditEntry entry) => entry.type == AuditActionType.sale)
-      .length;
+  /// Today's takings as read from the audit log: how many sales were rung up,
+  /// and the combined weight they moved in kilograms. Both figures come from
+  /// one source, so the card can never disagree with the log printed under it
+  /// on the Reports tab.
+  static (int count, double kg) salesToday(List<AuditEntry> entries) {
+    int count = 0;
+    double kg = 0;
+    for (final AuditEntry entry in entries) {
+      if (entry.type != AuditActionType.sale) {
+        continue;
+      }
+      count++;
+      kg += entry.quantityKg ?? 0;
+    }
+    return (count, kg);
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppState state = AppStateScope.of(context);
     final OperatorProfile operator = state.operator;
+    final (int salesCount, double soldKg) = salesToday(state.auditLog);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -60,7 +73,8 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         TodaysSalesCard(
           metrics: state.metrics,
-          salesCount: salesCountOf(state.auditLog),
+          salesCount: salesCount,
+          soldKg: soldKg,
         ),
         const SizedBox(height: AppSpacing.lg),
         const SectionHeading(title: 'Account', padding: EdgeInsets.zero),
