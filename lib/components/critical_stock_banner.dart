@@ -140,37 +140,59 @@ class _CriticalStockBannerState extends State<CriticalStockBanner>
                             color: Colors.white.withValues(alpha: 0.1),
                           ),
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                product.name,
-                                style: AppText.bodyStrong.copyWith(
-                                  color: Colors.white,
+                        child: LayoutBuilder(
+                          builder: (
+                            BuildContext context,
+                            BoxConstraints constraints,
+                          ) {
+                            return Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: Text(
+                                    product.name,
+                                    style: AppText.bodyStrong.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.s6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'Only ${formatQuantityValue(product.stockKg)} KG left!',
-                                style: AppText.badge.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 11,
+                                const SizedBox(width: AppSpacing.sm),
+                                // The pill is capped at a share of the row and
+                                // ellipsises beyond it, so it can never push the
+                                // banner wider than the screen — narrow
+                                // handsets and large font scales included.
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: constraints.maxWidth * 0.6,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.s6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      'Only '
+                                      '${formatQuantityValue(product.stockKg)} '
+                                      'KG left!',
+                                      style: AppText.badge.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                      ),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ],
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ),
