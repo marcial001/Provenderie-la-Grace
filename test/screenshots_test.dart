@@ -57,6 +57,10 @@ Future<void> _goTo(WidgetTester tester, String label) async {
 ///
 /// Mirrors what the framework's golden capture does: walk up to the nearest
 /// repaint boundary (the root view) and rasterise its layer.
+///
+/// The rasterising and the file write both run inside [WidgetTester.runAsync]:
+/// they depend on the engine's own asynchronous work (and real file I/O), which
+/// never completes under the test's fake clock.
 Future<void> _capture(WidgetTester tester, String name) async {
   RenderObject renderObject =
       tester.element(find.byType(MaterialApp)).renderObject!;
@@ -64,18 +68,19 @@ Future<void> _capture(WidgetTester tester, String name) async {
     renderObject = renderObject.parent!;
   }
   final OffsetLayer layer = renderObject.debugLayer! as OffsetLayer;
-  final ui.Image image = await layer.toImage(
-    renderObject.paintBounds,
-    pixelRatio: 2,
-  );
-  final ByteData? data = await image.toByteData(
-    format: ui.ImageByteFormat.png,
-  );
-  image.dispose();
+  final Rect bounds = renderObject.paintBounds;
 
-  final File file = File('$kOutputDir/$name.png');
-  await file.parent.create(recursive: true);
-  await file.writeAsBytes(data!.buffer.asUint8List());
+  await tester.runAsync(() async {
+    final ui.Image image = await layer.toImage(bounds, pixelRatio: 2);
+    final ByteData? data = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    image.dispose();
+
+    final File file = File('$kOutputDir/$name.png');
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(data!.buffer.asUint8List());
+  });
 }
 
 void main() {
