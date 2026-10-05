@@ -70,10 +70,15 @@ class ProductCard extends StatelessWidget {
                     color: Colors.white,
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    'CRITICAL STOCK - AT OR BELOW '
-                    '${product.minThresholdKg.toInt()} KG',
-                    style: AppText.codeChip.copyWith(color: Colors.white),
+                  Flexible(
+                    child: Text(
+                      'CRITICAL STOCK - AT OR BELOW '
+                      '${product.minThresholdKg.toInt()} KG',
+                      style: AppText.codeChip.copyWith(color: Colors.white),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
