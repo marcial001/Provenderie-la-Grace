@@ -72,9 +72,10 @@ void main() {
     await goTo(tester, 'Reports');
     expect(find.text('Revenue trend'), findsOneWidget);
     // The audit log card sits below the fold; scroll the screen to its end.
+    // `SectionHeading` uppercases its title, so match the rendered casing.
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
-    expect(find.text('Audit log'), findsOneWidget);
+    expect(find.text('AUDIT LOG'), findsOneWidget);
 
     await goTo(tester, 'Profile');
     expect(find.text('M.c'), findsOneWidget);
