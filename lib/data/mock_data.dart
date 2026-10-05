@@ -134,6 +134,7 @@ abstract final class MockData {
       action: 'POS sale #XAF-4892 (250 KG Pondeuse Phase 1)',
       type: AuditActionType.sale,
       totalXaf: 87500,
+      quantityKg: 250,
     ),
     AuditEntry(
       id: 'log-100',
@@ -157,6 +158,7 @@ abstract final class MockData {
       action: 'POS sale #XAF-4891 (50 KG Tourteau de Soja)',
       type: AuditActionType.sale,
       totalXaf: 32500,
+      quantityKg: 50,
     ),
     AuditEntry(
       id: 'log-097',
