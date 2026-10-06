@@ -1,12 +1,16 @@
 # Provenderie La Grâce — Inventory & POS
 
 Mobile UI for an internal inventory and point-of-sale application for the animal
-feed business **Provenderie La Grâce**. This repository currently contains the
+feed business **Provenderie La Grâce**. This repository contains the
 **frontend only** (Flutter). The backend (Firestore) is not implemented yet.
 
 - **Target device:** 390 × 844 mobile screen
 - **Currency:** XAF (FCFA)
 - **Quantities:** Kilograms (KG)
+- **Language:** English UI copy (the design reference is drawn in French)
+
+On viewports wider than 520 px the shell centres a 420 px phone column, so the
+web build keeps the handset layout instead of stretching it.
 
 ## Design system
 
@@ -14,57 +18,94 @@ feed business **Provenderie La Grâce**. This repository currently contains the
 | --- | --- | --- |
 | Primary | `#1B4D3E` deep forest green | Agriculture / livestock feed, primary actions |
 | Accent | `#F59E0B` soft amber | Warnings, pending actions, peak bar in charts |
-| Alert | `#EF4444` vivid red | Low stock / critical inventory |
+| Alert | `#EF4444` vivid red | Critical stock, destructive actions |
 | Background | `#F8FAFC` slate light | Screen background (cards are pure white) |
 | Text | `#0F172A` dark charcoal | Body and headings |
 
 Tokens live in `lib/theme/` (`app_colors.dart`, `app_spacing.dart`,
-`app_typography.dart`, `app_theme.dart`). No third-party UI or state package is
-used — the app builds and runs fully offline.
+`app_typography.dart`, `app_theme.dart`).
+
+Typography follows one rule carried over from the design: **sans for prose,
+mono for numbers**. Both fonts are bundled as variable fonts under
+`assets/fonts/` (Plus Jakarta Sans, JetBrains Mono — SIL Open Font License), so
+the app renders identically offline and in tests.
+
+No third-party UI or state package is used: `dependencies` lists only Flutter
+and `cupertino_icons`. Charts are drawn with layout primitives rather than a
+charting library.
 
 ## Screens
 
-1. **Home** (`lib/features/home`) — business header with date and operator,
-   2 × 2 metric grid (sales today, stock KG, low-stock count, profit today),
-   a red low-stock alert banner, and quick actions.
+1. **Home** (`lib/features/home`) — business header with the date and the
+   operator chip, a 2 × 2 metric grid (sales today, stock KG, critical count,
+   estimated profit), the red critical-stock banner, quick actions (New Sale /
+   Add Stock / Report) and a stock preview linking through to Inventory.
 2. **Inventory** (`lib/features/inventory`) — search field, category filter
-   chips (All / Poultry / Cattle / Concentrates), product cards showing the
-   thumbnail, KG stock badge and price per KG. Product cards turn red when
-   stock falls under the minimum threshold.
-3. **New Sale / POS** (`lib/features/pos`) — product grid with inline ± KG
-   controls, cart lines with an editable price (unit price ⇄ line total kept in
-   sync in a bottom sheet), payment-method selection (MTN MoMo, Orange Money,
-   Cash, Bank Transfer), running totals and the full-width
-   *Confirm Sale & Print Receipt* action.
+   chips (All plus the five categories), and one card per reference with its
+   thumbnail, code, price per KG, available KG and *Restock* / quick-sell
+   actions. A card turns red, with a banner naming its threshold, when stock is
+   at or below that product's own minimum.
+3. **New Sale / POS** (`lib/features/pos`) — quick-add weight selector (+10 /
+   +25 / +50 / +100 KG), category filter, product list with a one-tap add at the
+   selected weight, and the *Current sale* panel: cart lines with a ± 5 KG
+   stepper and an inline editable unit price, running weight and total,
+   payment-method choice (Cash / Mobile Money / Credit-Debt) and the full-width
+   *Confirm sale & print receipt* action.
 4. **Reports** (`lib/features/reports`) — Daily / Weekly / Monthly / Yearly
-   tabs, a revenue bar chart in XAF, PDF and Excel export actions, and the
-   recent-transactions audit log (timestamp, user, action, total).
+   tabs, a revenue-or-volume bar chart with the peak labelled, a KPI row
+   (total, volume, best period), PDF and Excel export actions, and the audit log.
 5. **Profile** (`lib/features/profile`) — changeable avatar, operator name,
-   role, telephone, online/offline indicator, today's sales and log out.
+   role, online/offline state, today's takings, account details (telephone,
+   role, currency, stock unit, printer) and the status / log-out actions.
 
-The **bottom navigation bar** (`lib/components/bottom_nav_bar.dart`) is shared
-by all five screens: Home, Inventory, Reports and Profile are equal-width items
-and the centre *New Sale* action is a larger circular button raised above the
-bar with its label underneath.
+The **bottom navigation bar** (`lib/components/bottom_nav_bar.dart`) is a flat
+bar of five equal items — Home, Inventory, POS, Reports, Profile — with the
+selected item highlighted and the live cart count badged on POS.
+
+Three modal dialogs live in `lib/features/modals/` (stock entry, new feed
+product, operator profile). `ModalsContainer` renders at most one of them, and
+the profile dialog is also reachable from the header avatar.
+
+## State and traceability
+
+`lib/state/app_state.dart` is a single `ChangeNotifier` holding the product
+list, the cart, the audit log, the operator, toast feedback and the dialog
+flags; `AppStateScope` publishes it through an `InheritedNotifier`. Every
+mutation goes through it, which is what makes the audit trail a guarantee
+rather than a convention: confirming a sale, a price override and a stock
+movement each append an entry, and the Reports log reads that same list live.
+
+Two rules are enforced centrally:
+
+- **Critical stock** is `stockKg <= minThresholdKg`, evaluated per product, so
+  the Home banner, the Inventory cards and the dashboard count can never
+  disagree.
+- **Sales never drive stock negative** — selling more than the shelf holds
+  empties the product instead.
 
 ## Project structure
 
 ```
 lib/
-  app.dart                 MaterialApp + navigation shell
+  app.dart                 MaterialApp, AppState owner, phone-column shell
   main.dart                entry point
-  components/              shared widgets (nav bar, badges, thumbnails…)
+  components/              shared widgets (header, nav bar, buttons, badges…)
   data/mock_data.dart      placeholder data used by every screen
   features/<feature>/      one folder per screen + its private widgets
+  features/modals/         the three dialogs and their container
   models/                  plain data classes
-  navigation/              AppSection enum
+  navigation/              AppSection enum (the five destinations)
+  state/                   AppState + AppStateScope
   theme/                   colours, spacing, typography, ThemeData
   utils/                   currency and date formatting helpers
 ```
 
 `lib/data/mock_data.dart` is the single seam for the future Firestore layer:
-each screen takes its data as a constructor argument defaulting to the mock
-source, so wiring a repository later requires no widget changes.
+products, audit entries, operator and the chart series are shaped like the
+documents they will become, so wiring a repository later is a drop-in change.
+
+`Wireframe/` holds the original design reference (a Vite + React + Tailwind
+prototype) that this app re-implements. It is not part of the build.
 
 ## Running
 
@@ -84,12 +125,21 @@ flutter analyze
 flutter test
 ```
 
-`test/widget_test.dart` boots the app, exercises bottom-bar navigation, and
-renders every screen at the target 390 × 844 size asserting that no layout
-overflows.
+- `test/widget_test.dart` boots the app and drives the real interactions at the
+  target 390 × 844 size: navigation across all five sections, inventory search
+  and category filtering, restocking, adding to the cart, overriding a price,
+  confirming a sale (including that stock never goes negative and that the sale
+  reaches the audit log), the chart metric toggle, the profile dialog, the
+  avatar picker and the online toggle. Any layout overflow fails the test.
+- `test/preview_test.dart` renders every screen at the design size as a
+  standing overflow guard.
+- `test/screenshots_test.dart` is the design-review harness: it writes a PNG of
+  every screen and dialog to `build/preview/`, with the bundled fonts and the
+  Material icon font loaded, so the UI can be inspected without a device.
 
 ## Not yet implemented
 
-- Firestore persistence, authentication and the actual sale/stock writes.
-- Real PDF/Excel generation behind the Reports export buttons.
+- Firestore persistence, authentication and the real sale/stock writes.
+- Real PDF/Excel generation behind the Reports export buttons; the buttons
+  currently acknowledge with a toast.
 - Receipt printing.
