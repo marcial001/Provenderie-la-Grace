@@ -109,11 +109,42 @@ prototype) that this app re-implements. It is not part of the build.
 
 ## Running
 
+The project ships the **Android** and **web** platforms, so those are the two
+targets that run without any extra setup.
+
 ```bash
-flutter pub get
-flutter run                 # device or emulator
-flutter run -d chrome       # browser preview
+flutter pub get          # once, and after any dependency change
+flutter devices          # list what this machine can run on
+flutter run -d chrome    # web, in Chrome
 ```
+
+Other targets on this machine:
+
+```bash
+flutter run -d edge                    # web, in Edge
+flutter emulators                      # list Android emulators
+flutter emulators --launch Pixel_7     # boot the Pixel 7 AVD
+flutter run                            # then run on the booted emulator
+```
+
+**Windows desktop** is not configured yet — there is no `windows/` folder. To
+add it (needs Visual Studio with the *Desktop development with C++* workload):
+
+```bash
+flutter create --platforms=windows .
+flutter run -d windows
+```
+
+To run the release build as a static site instead of through the tooling:
+
+```bash
+flutter build web
+python -m http.server 8123 --directory build/web   # then open http://localhost:8123
+```
+
+The app is designed for a 390 × 844 handset. On anything wider it renders as a
+centred 420 px phone column, so the browser view matches the phone layout rather
+than stretching it.
 
 If the Flutter tool hangs on its version check in a restricted network, add
 `--no-version-check`.
