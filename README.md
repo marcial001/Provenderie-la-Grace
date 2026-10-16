@@ -48,9 +48,13 @@ charting library.
 3. **New Sale / POS** (`lib/features/pos`) — quick-add weight selector (+10 /
    +25 / +50 / +100 KG), category filter, product list with a one-tap add at the
    selected weight, and the *Current sale* panel: cart lines with a ± 5 KG
-   stepper and an inline editable unit price, running weight and total,
-   payment-method choice (Cash / Mobile Money / Credit-Debt) and the full-width
-   *Confirm sale & print receipt* action.
+   stepper and an inline editable unit price, running weight and total, and the
+   full-width *Confirm sale & print receipt* action. A floating basket button
+   appears in the corner as soon as the sale holds a line, carrying the live
+   count and taking the operator down to the panel.
+
+   **Payment is cash only.** The shop trades over a local counter, so there is
+   no payment method to choose and none is recorded on the sale.
 4. **Reports** (`lib/features/reports`) — Daily / Weekly / Monthly / Yearly
    tabs, a revenue-or-volume bar chart with the peak labelled, a KPI row
    (total, volume, best period), PDF and Excel export actions, and the audit log.
@@ -145,6 +149,27 @@ python -m http.server 8123 --directory build/web   # then open http://localhost:
 The app is designed for a 390 × 844 handset. On anything wider it renders as a
 centred 420 px phone column, so the browser view matches the phone layout rather
 than stretching it.
+
+### Android release APKs
+
+One APK per CPU architecture, so each install is as small as it can be:
+
+```bash
+flutter build apk --split-per-abi
+```
+
+The three files land in `build/app/outputs/flutter-apk/`:
+
+| File | For |
+| --- | --- |
+| `app-armeabi-v7a-release.apk` | older 32-bit phones |
+| `app-arm64-v8a-release.apk` | every phone sold in the last several years |
+| `app-x86_64-release.apk` | emulators and x86 tablets |
+
+A phone picks the matching one automatically when you install it; for a shop
+handset, `app-arm64-v8a-release.apk` is the one to copy across. The build is
+signed with the debug key, which is fine for internal distribution but must be
+replaced with a real keystore before publishing anywhere.
 
 If the Flutter tool hangs on its version check in a restricted network, add
 `--no-version-check`.

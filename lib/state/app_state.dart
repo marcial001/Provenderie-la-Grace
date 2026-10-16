@@ -8,7 +8,6 @@ import '../models/audit_entry.dart';
 import '../models/cart_line.dart';
 import '../models/dashboard_metrics.dart';
 import '../models/operator_profile.dart';
-import '../models/payment_method.dart';
 import '../models/product.dart';
 import '../navigation/app_section.dart';
 
@@ -276,7 +275,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// Completes the sale: deducts stock, writes an audit entry, clears the cart.
-  void confirmSale(PaymentMethod method) {
+  ///
+  /// Settlement is cash only — the shop trades over a local counter — so the
+  /// sale is recorded without a payment method.
+  void confirmSale() {
     if (_cart.isEmpty) {
       return;
     }
@@ -307,7 +309,7 @@ class AppState extends ChangeNotifier {
         .join(', ');
 
     _prependLog(
-      action: 'POS sale (${method.label}) - $summary',
+      action: 'POS sale - $summary',
       type: AuditActionType.sale,
       totalXaf: total,
       quantityKg: soldKg,

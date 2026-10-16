@@ -6,6 +6,7 @@ import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import 'count_badge.dart';
 
 /// The flat, five-item navigation bar shared by every screen.
 ///
@@ -90,20 +91,7 @@ class _NavItem extends StatelessWidget {
                 Positioned(
                   top: -5,
                   right: -7,
-                  child: Container(
-                    constraints: const BoxConstraints(minWidth: 15),
-                    height: 15,
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.alert,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '$badgeCount',
-                      style: AppText.codeChip.copyWith(color: Colors.white),
-                    ),
-                  ),
+                  child: CountBadge(count: badgeCount),
                 ),
             ],
           ),

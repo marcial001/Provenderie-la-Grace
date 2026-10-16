@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
 import 'package:provenderie_la_grace/components/avatar_circle.dart';
+import 'package:provenderie_la_grace/features/pos/widgets/cart_basket_button.dart';
 import 'package:provenderie_la_grace/models/audit_entry.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
@@ -159,6 +160,46 @@ void main() {
     await flushToast(tester);
   });
 
+  testWidgets('the basket button counts the lines in the sale', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'POS');
+
+    // Nothing in the sale yet, so there is no basket to show.
+    expect(find.byType(CartBasketButton), findsNothing);
+
+    await tester.tap(find.text('25kg').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CartBasketButton), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(CartBasketButton),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('25kg').at(1));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(CartBasketButton),
+        matching: find.text('2'),
+      ),
+      findsOneWidget,
+    );
+
+    // It belongs to the sale, so it goes away with the section.
+    await goTo(tester, 'Home');
+    expect(find.byType(CartBasketButton), findsNothing);
+
+    await flushToast(tester);
+  });
+
   testWidgets('overriding a price recalculates the line total', (
     WidgetTester tester,
   ) async {
@@ -218,7 +259,7 @@ void main() {
     await goTo(tester, 'Reports');
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();
-    expect(find.textContaining('POS sale (Cash)'), findsOneWidget);
+    expect(find.textContaining('POS sale -'), findsOneWidget);
 
     await flushToast(tester);
   });

@@ -2,31 +2,30 @@ import 'package:flutter/material.dart';
 
 import '../../../components/app_button.dart';
 import '../../../models/cart_line.dart';
-import '../../../models/payment_method.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 import '../../../utils/currency.dart';
 import 'cart_line_card.dart';
-import 'payment_method_selector.dart';
 
 /// The "Current sale" panel on the right-hand side of the POS screen.
 ///
-/// Holds the cart lines, the running totals, the payment choice and the confirm
-/// button — the wireframe's whole checkout column. It is deliberately stateless:
-/// every mutation is delegated to [AppState] through the callbacks.
+/// Holds the cart lines, the running totals and the confirm button — the
+/// wireframe's whole checkout column. It is deliberately stateless: every
+/// mutation is delegated to [AppState] through the callbacks.
+///
+/// Settlement is cash only. The sale is taken over a local shop counter, so
+/// there is no payment choice to present and no method to record.
 class CartPanel extends StatelessWidget {
   const CartPanel({
     super.key,
     required this.lines,
     required this.totalKg,
     required this.totalXaf,
-    required this.paymentMethod,
     required this.onQuantityDelta,
     required this.onPriceChanged,
     required this.onRemoveLine,
     required this.onClear,
-    required this.onPaymentMethodChanged,
     required this.onConfirm,
   });
 
@@ -38,8 +37,6 @@ class CartPanel extends StatelessWidget {
   /// Amount payable, in XAF.
   final int totalXaf;
 
-  final PaymentMethod paymentMethod;
-
   /// Adjusts a line by ±5 KG; `index` identifies the line.
   final void Function(int index, double deltaKg) onQuantityDelta;
 
@@ -49,8 +46,6 @@ class CartPanel extends StatelessWidget {
   final ValueChanged<int> onRemoveLine;
 
   final VoidCallback onClear;
-
-  final ValueChanged<PaymentMethod> onPaymentMethodChanged;
 
   final VoidCallback onConfirm;
 
@@ -142,18 +137,6 @@ class CartPanel extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'PAYMENT METHOD',
-            style: AppText.sectionLabel.copyWith(
-              color: AppColors.textSubtle,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          PaymentMethodSelector(
-            selected: paymentMethod,
-            onSelected: onPaymentMethodChanged,
-          ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: isEmpty
