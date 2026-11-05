@@ -43,8 +43,7 @@ class BottomNavBar extends StatelessWidget {
                 child: _NavItem(
                   section: section,
                   isActive: isActive,
-                  badgeCount:
-                      section == AppSection.pos ? state.cartItemCount : 0,
+                  badgeCount: 0,
                   onTap: () => state.selectSection(section),
                 ),
               );

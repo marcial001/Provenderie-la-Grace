@@ -113,23 +113,22 @@ void main() {
     await _goTo(tester, 'Inventory');
     await _capture(tester, '02_inventory');
 
-    await _goTo(tester, 'POS');
-    await _capture(tester, '03_pos_top');
+    await _goTo(tester, 'Stock');
+    await _capture(tester, '03_stock');
 
-    // A populated cart, so the review covers the busy state too. The lines are
-    // added through the state rather than by tapping buttons, so the image does
-    // not depend on which quick-add weight happens to be selected.
+    // A populated cart, opened via the Floating Action Button.
     state.addToCart(state.products.first, 25);
     state.addToCart(state.products[1], 50);
     state.dismissToast();
     await tester.pumpAndSettle();
 
-    // The cart panel sits below the product list, so scroll down to it. The
-    // drag starts from the middle of the screen so it does not depend on which
-    // scrollable widget the screen happens to use.
-    await tester.dragFrom(const Offset(195, 500), const Offset(0, -3000));
+    await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await _capture(tester, '04_pos_cart_panel');
+    await _capture(tester, '04_pos_cart');
+
+    // Pop back from POS screen
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
 
     await _goTo(tester, 'Reports');
     await _capture(tester, '05_reports');

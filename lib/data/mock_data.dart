@@ -11,151 +11,169 @@ import '../models/revenue_point.dart';
 /// Shapes mirror the future Firestore documents, so swapping in live data later
 /// is a drop-in change.
 abstract final class MockData {
-  /// Eight feed references spanning all five categories, two of them critical.
+  /// Neuf références de provenderie avec tarifs en FCFA/kg.
   static const List<Product> products = <Product>[
     Product(
       id: 'p1',
-      name: 'Aliment Poulet Chair (Starter)',
+      name: 'Maïs',
       category: ProductCategory.poultryFeed,
-      stockKg: 15,
-      minThresholdKg: 50,
-      pricePerKgXaf: 400,
+      stockKg: 1500,
+      minThresholdKg: 250,
+      pricePerKgXaf: 200,
       bagSizeKg: 50,
-      code: 'PCH-001',
+      code: 'MAIS-01',
       imageUrl:
-          'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=400&h=400&fit=crop&auto=format',
+          'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&h=400&fit=crop&auto=format',
       description:
-          'High-protein complete starter crumble formulated specifically for broiler chicks from day 1 to day 21. Promotes rapid early bone and organ development, robust flock immunity, and uniform growth.',
+          'Maïs grain jaune concassé et nettoyé de premier choix. Base énergétique indispensable pour la provende de volailles, porcs et bétail.',
       composition:
-          'Crude Protein: 21.5% • Crude Fat: 4.2% • Calcium: 1.05% • Phosphorus: 0.48% • Lysine: 1.25% • Metabolizable Energy: 3050 kcal/kg',
+          'Énergie Métabolisable : 3350 kcal/kg • Amidon : 65.0% • Protéines brutes : 8.5% • Matières grasses : 3.8% • Fibres : 2.2%',
       instructions:
-          'Distribute ad libitum during the first 3 weeks. Ensure continuous access to clean drinking water and maintain recommended brooder heating.',
+          'Incorporer entre 45% et 65% selon la phase d\'élevage (démarrage, croissance, finition ou ponte). Conserver au sec à l\'abri des rongeurs.',
     ),
     Product(
       id: 'p2',
-      name: 'Aliment Pondeuse Phase 1',
-      category: ProductCategory.poultryFeed,
-      stockKg: 450,
-      minThresholdKg: 100,
-      pricePerKgXaf: 350,
-      bagSizeKg: 50,
-      code: 'PON-102',
-      imageUrl:
-          'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&h=400&fit=crop&auto=format',
-      description:
-          'Complete premium laying hen feed formulated for pullets from onset of lay through peak production (weeks 18 to 45). Ensures sustained egg laying persistence and thick, smooth eggshells.',
-      composition:
-          'Crude Protein: 17.5% • Calcium: 3.85% • Phosphorus: 0.45% • Lysine: 0.88% • Methionine: 0.44% • Metabolizable Energy: 2750 kcal/kg',
-      instructions:
-          'Distribute approx. 115g to 125g per laying bird daily. Avoid ration dilution with raw grains to preserve optimal mineral balance.',
-    ),
-    Product(
-      id: 'p3',
-      name: 'Aliment Pondeuse Finition',
-      category: ProductCategory.poultryFeed,
-      stockKg: 35,
-      minThresholdKg: 60,
-      pricePerKgXaf: 330,
-      bagSizeKg: 50,
-      code: 'PON-204',
-      imageUrl:
-          'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=400&h=400&fit=crop&auto=format',
-      description:
-          'Nutritionally balanced layer feed for hens past peak laying phase (week 45 onwards). Helps maintain healthy flock weight while providing targeted calcium for durable shells.',
-      composition:
-          'Crude Protein: 16.0% • Calcium: 4.10% • Phosphorus: 0.42% • Crude Fiber: 4.0% • Metabolizable Energy: 2700 kcal/kg',
-      instructions:
-          'Distribute 115g to 130g per hen per day. Supply ample clean drinking water at all times.',
-    ),
-    Product(
-      id: 'p4',
-      name: 'Granulés Bovins Laitiers',
-      category: ProductCategory.cattleFeed,
-      stockKg: 820,
-      minThresholdKg: 200,
-      pricePerKgXaf: 290,
-      bagSizeKg: 40,
-      code: 'BOV-501',
-      imageUrl:
-          'https://images.unsplash.com/photo-1570042707222-799435b86fb2?w=400&h=400&fit=crop&auto=format',
-      description:
-          'Palatable pelleted dairy feed concentrate rich in fermentable carbohydrates and rumen bypass proteins. Stimulates milk yield, maintains body condition score, and supports postpartum recovery.',
-      composition:
-          'Crude Protein: 18.0% • Crude Fiber: 9.5% • Crude Fat: 3.8% • Calcium: 1.20% • Phosphorus: 0.60% • Magnesium: 0.35%',
-      instructions:
-          'Feed 3 to 6 KG per lactating cow daily according to milk production volume and forage quality. Supplement with high-grade pasture or hay.',
-    ),
-    Product(
-      id: 'p5',
-      name: 'Tourteau de Soja 48% Protéines',
+      name: 'Soja',
       category: ProductCategory.concentrates,
-      stockKg: 240,
-      minThresholdKg: 80,
-      pricePerKgXaf: 650,
+      stockKg: 850,
+      minThresholdKg: 150,
+      pricePerKgXaf: 200,
       bagSizeKg: 50,
-      code: 'CON-301',
+      code: 'SOJA-02',
       imageUrl:
           'https://images.unsplash.com/photo-1595855759920-8658239e7284?w=400&h=400&fit=crop&auto=format',
       description:
-          'Top-tier dehulled solvent-extracted toasted soybean meal. The industry benchmark for amino acid balance in poultry, swine, and ruminant on-farm feed compounding.',
+          'Tourteau de soja cuit et désactivé de haute qualité. La référence incontournable en protéines digestibles et acides aminés essentiels pour l\'élevage.',
       composition:
-          'Crude Protein: 48.0% • Crude Fiber: 3.2% • Moisture max: 12.0% • Urease Index < 0.05 • High Digestibility',
+          'Protéines brutes : 46.0% • Lysine : 2.85% • Méthionine : 0.65% • Matières grasses : 2.0% • Cellulose brute : 4.5%',
       instructions:
-          'Blend into home-mixed rations at 15% to 30% inclusion rates depending on species and targeted growth phase.',
+          'Doser entre 15% et 28% dans la formulation des aliments volailles et porcelets pour garantir une croissance musculaire rapide.',
+    ),
+    Product(
+      id: 'p3',
+      name: 'Concentré',
+      category: ProductCategory.concentrates,
+      stockKg: 450,
+      minThresholdKg: 100,
+      pricePerKgXaf: 750,
+      bagSizeKg: 50,
+      code: 'CONC-03',
+      imageUrl:
+          'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Concentré professionnel équilibré pour formulation à la ferme. Apporte les protéines nobles, minéraux et vitamines clés pour compléter le maïs.',
+      composition:
+          'Protéines brutes : 40.0% • Calcium : 5.8% • Phosphore disponible : 2.2% • Vitamines A, D3, E • Oligo-éléments renforcés',
+      instructions:
+          'Mélanger à hauteur de 5% à 10% avec du maïs concassé et des tourteaux selon le guide de rationnement fourni.',
+    ),
+    Product(
+      id: 'p4',
+      name: 'Arachide',
+      category: ProductCategory.concentrates,
+      stockKg: 600,
+      minThresholdKg: 100,
+      pricePerKgXaf: 350,
+      bagSizeKg: 50,
+      code: 'ARAC-04',
+      imageUrl:
+          'https://images.unsplash.com/photo-1567894340315-735d7c361db0?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Tourteau d\'arachide pressé riche en protéines végétales et en énergie résiduelle. Très appétant pour les porcs et les pondeuses.',
+      composition:
+          'Protéines brutes : 45.0% • Matières grasses : 6.5% • Fibres brutes : 5.5% • Énergie Métabolisable : 2800 kcal/kg',
+      instructions:
+          'Taux d\'incorporation recommandé : 8% à 15% dans la ration globale. Veiller à un stockage bien ventilé et sans humidité.',
+    ),
+    Product(
+      id: 'p5',
+      name: 'Palmiste',
+      category: ProductCategory.cattleFeed,
+      stockKg: 1200,
+      minThresholdKg: 200,
+      pricePerKgXaf: 100,
+      bagSizeKg: 50,
+      code: 'PALM-05',
+      imageUrl:
+          'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Tourteau de palmiste riche en cellulose digestible et résidus d\'huile. Matière première très économique pour l\'engraissement des bovins et porcs.',
+      composition:
+          'Protéines brutes : 16.5% • Matières grasses : 7.0% • Fibres brutes : 15.0% • Énergie : 2200 kcal/kg',
+      instructions:
+          'Distribuer en mélange jusqu\'à 20% pour les porcs en finition et jusqu\'à 30% pour les rations bovines avec fourrage.',
     ),
     Product(
       id: 'p6',
-      name: 'Aliment Porc Encroissance',
+      name: 'Son',
       category: ProductCategory.pigFeed,
-      stockKg: 560,
-      minThresholdKg: 100,
-      pricePerKgXaf: 310,
+      stockKg: 800,
+      minThresholdKg: 150,
+      pricePerKgXaf: 100,
       bagSizeKg: 50,
-      code: 'POR-101',
+      code: 'SON-06',
       imageUrl:
-          'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&h=400&fit=crop&auto=format',
+          'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=400&fit=crop&auto=format',
       description:
-          'Complete balanced grower feed for pigs weighing 25 KG to 60 KG. Optimized digestible amino acid profile ensures lean carcass development and efficient feed conversion.',
+          'Son de blé et de maïs fin. Améliore la digestibilité, le transit intestinal et régule l\'énergie des formulations porcines et bovines.',
       composition:
-          'Crude Protein: 16.5% • Lysine: 0.95% • Crude Fiber: 4.5% • Calcium: 0.85% • Digestible Energy: 3200 kcal/kg',
+          'Protéines brutes : 14.0% • Fibres brutes : 9.5% • Phosphore total : 0.95% • Digestibilité élevée',
       instructions:
-          'Feed 1.5 KG to 2.2 KG per pig per day in dry or wet mash. Ensure fresh water is readily accessible.',
+          'À incorporer entre 10% et 20% dans les formules porcs charcutiers et truies gestantes.',
     ),
     Product(
       id: 'p7',
-      name: 'Prémix Vitaminé Volailles 5%',
+      name: 'Coquille',
       category: ProductCategory.supplements,
-      stockKg: 42,
-      minThresholdKg: 50,
-      pricePerKgXaf: 1250,
-      bagSizeKg: 10,
-      code: 'SUP-002',
+      stockKg: 700,
+      minThresholdKg: 100,
+      pricePerKgXaf: 100,
+      bagSizeKg: 50,
+      code: 'COQ-07',
       imageUrl:
-          'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',
+          'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=400&fit=crop&auto=format',
       description:
-          'Essential micro-nutrient premix engineered for on-farm poultry feed mixing. Contains complete vitamin A/D3/E/B spectrum, trace minerals (Zn, Mn, Fe, Cu, Se), and phytase enzyme.',
+          'Coquilles marines broyées et calibrées. Source de calcium naturel hautement assimilable pour la calcification osseuse et la coquille des œufs.',
       composition:
-          'Vitamins A, D3, E, K3, B-Complex • Zinc, Manganese, Iron, Copper, Iodine, Selenium • Phytase Enzyme 500 FTU/g',
+          'Calcium élémentaire : 38.0% • Carbonate de Calcium (CaCO3) : 95.0% • Humidité < 1.5%',
       instructions:
-          'Incorporate at exactly 50 KG per metric ton (5%) of finished poultry feed. Mix thoroughly with grains and protein meals.',
+          'Indispensable pour poules pondeuses : 7% à 9% dans la ration journalière dès l\'entrée en ponte.',
     ),
     Product(
       id: 'p8',
-      name: 'Farine de Poisson 65%',
+      name: 'Poisson',
       category: ProductCategory.concentrates,
-      stockKg: 180,
+      stockKg: 35,
       minThresholdKg: 50,
-      pricePerKgXaf: 950,
-      bagSizeKg: 25,
-      code: 'CON-405',
+      pricePerKgXaf: 400,
+      bagSizeKg: 50,
+      code: 'POIS-08',
       imageUrl:
           'https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=400&h=400&fit=crop&auto=format',
       description:
-          'High-grade steam-dried marine fish meal with 65% digestible protein. Rich in omega-3 fatty acids, natural methionine, and minerals for fast-growing livestock and young chicks.',
+          'Farine de poisson séchée et moulue. Riche en protéines de haute valeur biologique, acides aminés soufrés et acides gras essentiels.',
       composition:
-          'Crude Protein: 65.0% • Crude Fat: 8.5% • Ash: 18.0% • Calcium: 5.5% • Phosphorus: 3.2% • Salt max: 2.5%',
+          'Protéines brutes : 62.0% • Matières grasses : 8.0% • Calcium : 5.0% • Phosphore : 3.0% • Sel max : 2.5%',
       instructions:
-          'Incorporate at 2% to 6% of total feed formulation for starter chick feeds and piglet weaning diets.',
+          'Doser entre 2% et 5% dans les aliments démarrage poussins et porcelets pour booster l\'immunité et l\'ossature.',
+    ),
+    Product(
+      id: 'p9',
+      name: 'Prémix',
+      category: ProductCategory.supplements,
+      stockKg: 15,
+      minThresholdKg: 25,
+      pricePerKgXaf: 2000,
+      bagSizeKg: 25,
+      code: 'PREM-09',
+      imageUrl:
+          'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Prémélange minéral et vitaminique complet (CMV). Couvre 100% des besoins en oligo-éléments, vitamines et stimulateurs enzymatiques.',
+      composition:
+          'Vitamines A, D3, E, K3, complexe B • Fer, Cuivre, Zinc, Manganèse, Iode, Sélénium • Phytase 500 FTU/g',
+      instructions:
+          'Homogénéiser à raison de 2.5% (25 kg par tonne) dans la provende finie avec pré-mélange préalable dans le maïs.',
     ),
   ];
 
@@ -179,33 +197,33 @@ abstract final class MockData {
       id: 'log-101',
       timestamp: _todayAt14h28,
       userName: 'M.c',
-      action: 'POS sale #XAF-4892 (250 KG Pondeuse Phase 1)',
+      action: 'POS sale #XAF-4892 (250 KG Maïs)',
       type: AuditActionType.sale,
-      totalXaf: 87500,
+      totalXaf: 50000,
       quantityKg: 250,
     ),
     AuditEntry(
       id: 'log-100',
       timestamp: _todayAt13h15,
       userName: 'M.c',
-      action: 'Custom price set on Aliment Poulet Chair (390 XAF/KG)',
+      action: 'Custom price set on Soja (210 XAF/KG)',
       type: AuditActionType.priceOverride,
-      totalXaf: 39000,
+      totalXaf: 42000,
     ),
     AuditEntry(
       id: 'log-099',
       timestamp: _todayAt11h02,
       userName: 'M.c',
-      action: 'Stock in on Granulés Bovins Laitiers (+400 KG)',
+      action: 'Stock in on Concentré (+200 KG)',
       type: AuditActionType.stockAdd,
     ),
     AuditEntry(
       id: 'log-098',
       timestamp: _todayAt09h40,
       userName: 'M.c',
-      action: 'POS sale #XAF-4891 (50 KG Tourteau de Soja)',
+      action: 'POS sale #XAF-4891 (50 KG Arachide)',
       type: AuditActionType.sale,
-      totalXaf: 32500,
+      totalXaf: 17500,
       quantityKg: 50,
     ),
     AuditEntry(

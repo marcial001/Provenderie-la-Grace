@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../models/product.dart';
-import '../../navigation/app_section.dart';
 import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
@@ -77,7 +76,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 onRestock: () => state.openAddStock(product.id),
                 onSell: () {
                   state.addToCart(product, ProductCard.quickSellKg);
-                  state.selectSection(AppSection.pos);
                 },
               ),
             ),

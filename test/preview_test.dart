@@ -40,7 +40,7 @@ void main() {
     for (final String section in <String>[
       'Home',
       'Inventory',
-      'POS',
+      'Stock',
       'Reports',
       'Profile',
     ]) {
@@ -58,7 +58,8 @@ void main() {
     state.addToCart(state.products[1], 50);
 
     await pumpAtPhoneSize(tester, size: kPhoneSize, state: state);
-    await goTo(tester, 'POS');
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
 
     expect(state.cartItemCount, greaterThan(0));
     expect(find.text('TOTAL TO PAY'), findsOneWidget);
@@ -125,7 +126,7 @@ void main() {
     for (final String section in <String>[
       'Home',
       'Inventory',
-      'POS',
+      'Stock',
       'Reports',
       'Profile',
     ]) {

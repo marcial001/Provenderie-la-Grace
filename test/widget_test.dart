@@ -66,9 +66,9 @@ void main() {
     expect(find.text('PRODUCTS FOUND'), findsNothing);
     expect(find.textContaining('products found'), findsOneWidget);
 
-    await goTo(tester, 'POS');
-    expect(find.text('Current sale'), findsOneWidget);
-    expect(find.text('Cart is empty'), findsWidgets);
+    await goTo(tester, 'Stock');
+    expect(find.text('Stock restant en magasin'), findsOneWidget);
+    expect(find.text('TOTAL RESTANT'), findsOneWidget);
 
     await goTo(tester, 'Reports');
     expect(find.text('Revenue trend'), findsOneWidget);
@@ -86,19 +86,32 @@ void main() {
     expect(find.text('QUICK ACTIONS'), findsOneWidget);
   });
 
+  testWidgets('floating cart button opens the cart checkout page', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Panier & Caisse'), findsOneWidget);
+    expect(find.text('Current sale'), findsOneWidget);
+    expect(find.text('Cart is empty'), findsWidgets);
+  });
+
   testWidgets('the category filter narrows the inventory list', (
     WidgetTester tester,
   ) async {
     await pumpApp(tester);
     await goTo(tester, 'Inventory');
 
-    expect(find.textContaining('8 products found'), findsOneWidget);
+    expect(find.textContaining('9 products found'), findsOneWidget);
 
-    await tester.tap(find.text('Poultry Feed'));
+    await tester.tap(find.text('Volailles'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('3 products found'), findsOneWidget);
-    expect(find.text('Aliment Pondeuse Phase 1'), findsOneWidget);
+    expect(find.textContaining('1 product found'), findsOneWidget);
+    expect(find.text('Maïs'), findsOneWidget);
   });
 
   testWidgets('searching filters the inventory by name', (
@@ -107,11 +120,12 @@ void main() {
     await pumpApp(tester);
     await goTo(tester, 'Inventory');
 
-    await tester.enterText(find.byType(TextField).first, 'Pondeuse');
+    await tester.enterText(find.byType(TextField).first, 'Soja');
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('2 products found'), findsOneWidget);
-    expect(find.text('Aliment Pondeuse Phase 1'), findsOneWidget);
+    expect(find.textContaining('1 product found'), findsOneWidget);
+    expect(find.text('SOJA-02'), findsOneWidget);
+    expect(find.text('Soja'), findsWidgets);
   });
 
   testWidgets('restocking a product raises its stock', (
@@ -154,7 +168,8 @@ void main() {
     expect(state.cartItemCount, 1);
     expect(state.cart.first.quantityKg, 25);
 
-    await goTo(tester, 'POS');
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
     expect(find.text('TOTAL TO PAY'), findsOneWidget);
 
     await flushToast(tester);
@@ -178,7 +193,8 @@ void main() {
     expect(state.cartItemCount, 2);
     expect(find.text('2'), findsWidgets);
 
-    await goTo(tester, 'POS');
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
     expect(find.text('TOTAL TO PAY'), findsOneWidget);
 
     await flushToast(tester);
@@ -190,7 +206,8 @@ void main() {
     final AppState state = AppState();
     state.addToCart(state.products.first, 25);
     await pumpApp(tester, state: state);
-    await goTo(tester, 'POS');
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
 
     final int defaultPrice = state.cart.first.unitPriceXaf;
     expect(state.cart.first.totalXaf, defaultPrice * 25);
@@ -215,7 +232,8 @@ void main() {
     final AppState state = AppState();
     state.addToCart(state.products.first, 25);
     await pumpApp(tester, state: state);
-    await goTo(tester, 'POS');
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
 
     final double stockBefore = state.products.first.stockKg;
 
@@ -232,6 +250,9 @@ void main() {
     );
     expect(state.products.first.stockKg, greaterThanOrEqualTo(0));
     expect(state.auditLog.first.type, AuditActionType.sale);
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
 
     await goTo(tester, 'Reports');
     await tester.drag(find.byType(ListView), const Offset(0, -2000));

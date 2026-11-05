@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../components/feed_thumbnail.dart';
 import '../../components/stock_badge.dart';
 import '../../models/product.dart';
-import '../../navigation/app_section.dart';
 import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../utils/currency.dart';
+import '../pos/pos_screen.dart';
 
 /// Dedicated Product Details screen following the UX flow and layout
 /// philosophy of the reference app.
@@ -385,8 +385,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: InkWell(
                 onTap: () {
-                  state.selectSection(AppSection.pos);
-                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PosScreen(),
+                    ),
+                  );
                 },
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: Container(

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../features/home/home_screen.dart';
 import '../features/inventory/inventory_screen.dart';
-import '../features/pos/pos_screen.dart';
+import '../features/modals/modals_container.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/reports/reports_screen.dart';
-import '../features/modals/modals_container.dart';
+import '../features/stock/stock_screen.dart';
 import '../navigation/app_section.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
@@ -13,13 +13,13 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_header.dart';
 import 'bottom_nav_bar.dart';
+import 'floating_cart_button.dart';
 import 'toast_banner.dart';
 
 /// The single shell that hosts every screen.
 ///
-/// Keeps the green header, the toast overlay and the flat navigation bar in
-/// place while only the body swaps as the operator moves between sections —
-/// exactly how the wireframe's root component behaves.
+/// Keeps the green header, the toast overlay, the bottom navigation bar,
+/// and the Floating Cart Button in place while the body swaps between sections.
 class AppScaffold extends StatelessWidget {
   const AppScaffold({super.key});
 
@@ -29,13 +29,14 @@ class AppScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+      floatingActionButton: const FloatingCartButton(),
+      bottomNavigationBar: const BottomNavBar(),
       body: Stack(
         children: <Widget>[
           Column(
             children: <Widget>[
               const AppHeader(),
               Expanded(child: _bodyFor(state.section)),
-              const BottomNavBar(),
             ],
           ),
           if (state.toast != null)
@@ -60,8 +61,8 @@ class AppScaffold extends StatelessWidget {
         return const HomeScreen();
       case AppSection.inventory:
         return const InventoryScreen();
-      case AppSection.pos:
-        return const PosScreen();
+      case AppSection.stock:
+        return const StockScreen();
       case AppSection.reports:
         return const ReportsScreen();
       case AppSection.profile:

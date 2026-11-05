@@ -8,15 +8,15 @@ import '../theme/app_colors.dart';
 /// omitted `supplements`; per the review that inconsistency is fixed here, so
 /// both screens offer the same complete set.
 enum ProductCategory {
-  poultryFeed('Poultry Feed'),
-  cattleFeed('Cattle Feed'),
-  pigFeed('Pig Feed'),
-  concentrates('Concentrates'),
-  supplements('Supplements');
+  poultryFeed('Volailles'),
+  cattleFeed('Bovins'),
+  pigFeed('Porcs'),
+  concentrates('Concentrés'),
+  supplements('Minéraux & Prémix');
 
   const ProductCategory(this.label);
 
-  /// English label shown in the UI.
+  /// Label shown in the UI.
   final String label;
 }
 
@@ -75,8 +75,8 @@ class Product {
   /// Returns full description or a default based on product name and category.
   String get fullDescription =>
       description ??
-      '$name is a professional livestock feed designed for high performance '
-          'and optimal growth in the ${category.label} segment.';
+      '$name est un aliment professionnel de haute qualité conçu pour des performances '
+      'optimales en élevage (${category.label}).';
 
   /// True when stock has reached or fallen below the minimum threshold.
   ///
