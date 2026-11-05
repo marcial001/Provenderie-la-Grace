@@ -136,6 +136,37 @@ class CartPanel extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.xs),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.chipBackground,
+                borderRadius: AppRadius.controlBorder,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.payments_outlined,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      'Payment Method: Cash collected at counter',
+                      style: AppText.caption.copyWith(
+                        color: AppColors.textStrong,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
           const SizedBox(height: AppSpacing.md),
           AppButton(
@@ -161,7 +192,7 @@ class _EmptyCart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.lg,
+        vertical: AppSpacing.xl,
       ),
       decoration: BoxDecoration(
         color: AppColors.chipBackground,
@@ -171,16 +202,16 @@ class _EmptyCart extends StatelessWidget {
       child: Column(
         children: <Widget>[
           const Icon(
-            Icons.shopping_cart_outlined,
-            size: 26,
+            Icons.shopping_basket_outlined,
+            size: 36,
             color: AppColors.textMuted,
           ),
+          const SizedBox(height: AppSpacing.sm),
+          Text('Cart is empty', style: AppText.bodyStrong.copyWith(fontSize: 16)),
           const SizedBox(height: AppSpacing.xs),
-          Text('No items yet', style: AppText.bodyStrong),
-          const SizedBox(height: 1),
           Text(
-            'Tap a product, or a +KG button, to start the sale.',
-            style: AppText.captionSmall,
+            'Select animal feeds from the Inventory or tap a product image to view details and add items to this sale.',
+            style: AppText.caption,
             textAlign: TextAlign.center,
           ),
         ],

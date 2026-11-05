@@ -24,6 +24,12 @@ abstract final class MockData {
       code: 'PCH-001',
       imageUrl:
           'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=400&h=400&fit=crop&auto=format',
+      description:
+          'High-protein complete starter crumble formulated specifically for broiler chicks from day 1 to day 21. Promotes rapid early bone and organ development, robust flock immunity, and uniform growth.',
+      composition:
+          'Crude Protein: 21.5% • Crude Fat: 4.2% • Calcium: 1.05% • Phosphorus: 0.48% • Lysine: 1.25% • Metabolizable Energy: 3050 kcal/kg',
+      instructions:
+          'Distribute ad libitum during the first 3 weeks. Ensure continuous access to clean drinking water and maintain recommended brooder heating.',
     ),
     Product(
       id: 'p2',
@@ -36,6 +42,12 @@ abstract final class MockData {
       code: 'PON-102',
       imageUrl:
           'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Complete premium laying hen feed formulated for pullets from onset of lay through peak production (weeks 18 to 45). Ensures sustained egg laying persistence and thick, smooth eggshells.',
+      composition:
+          'Crude Protein: 17.5% • Calcium: 3.85% • Phosphorus: 0.45% • Lysine: 0.88% • Methionine: 0.44% • Metabolizable Energy: 2750 kcal/kg',
+      instructions:
+          'Distribute approx. 115g to 125g per laying bird daily. Avoid ration dilution with raw grains to preserve optimal mineral balance.',
     ),
     Product(
       id: 'p3',
@@ -48,6 +60,12 @@ abstract final class MockData {
       code: 'PON-204',
       imageUrl:
           'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Nutritionally balanced layer feed for hens past peak laying phase (week 45 onwards). Helps maintain healthy flock weight while providing targeted calcium for durable shells.',
+      composition:
+          'Crude Protein: 16.0% • Calcium: 4.10% • Phosphorus: 0.42% • Crude Fiber: 4.0% • Metabolizable Energy: 2700 kcal/kg',
+      instructions:
+          'Distribute 115g to 130g per hen per day. Supply ample clean drinking water at all times.',
     ),
     Product(
       id: 'p4',
@@ -60,6 +78,12 @@ abstract final class MockData {
       code: 'BOV-501',
       imageUrl:
           'https://images.unsplash.com/photo-1570042707222-799435b86fb2?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Palatable pelleted dairy feed concentrate rich in fermentable carbohydrates and rumen bypass proteins. Stimulates milk yield, maintains body condition score, and supports postpartum recovery.',
+      composition:
+          'Crude Protein: 18.0% • Crude Fiber: 9.5% • Crude Fat: 3.8% • Calcium: 1.20% • Phosphorus: 0.60% • Magnesium: 0.35%',
+      instructions:
+          'Feed 3 to 6 KG per lactating cow daily according to milk production volume and forage quality. Supplement with high-grade pasture or hay.',
     ),
     Product(
       id: 'p5',
@@ -72,6 +96,12 @@ abstract final class MockData {
       code: 'CON-301',
       imageUrl:
           'https://images.unsplash.com/photo-1595855759920-8658239e7284?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Top-tier dehulled solvent-extracted toasted soybean meal. The industry benchmark for amino acid balance in poultry, swine, and ruminant on-farm feed compounding.',
+      composition:
+          'Crude Protein: 48.0% • Crude Fiber: 3.2% • Moisture max: 12.0% • Urease Index < 0.05 • High Digestibility',
+      instructions:
+          'Blend into home-mixed rations at 15% to 30% inclusion rates depending on species and targeted growth phase.',
     ),
     Product(
       id: 'p6',
@@ -84,6 +114,12 @@ abstract final class MockData {
       code: 'POR-101',
       imageUrl:
           'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Complete balanced grower feed for pigs weighing 25 KG to 60 KG. Optimized digestible amino acid profile ensures lean carcass development and efficient feed conversion.',
+      composition:
+          'Crude Protein: 16.5% • Lysine: 0.95% • Crude Fiber: 4.5% • Calcium: 0.85% • Digestible Energy: 3200 kcal/kg',
+      instructions:
+          'Feed 1.5 KG to 2.2 KG per pig per day in dry or wet mash. Ensure fresh water is readily accessible.',
     ),
     Product(
       id: 'p7',
@@ -96,6 +132,12 @@ abstract final class MockData {
       code: 'SUP-002',
       imageUrl:
           'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',
+      description:
+          'Essential micro-nutrient premix engineered for on-farm poultry feed mixing. Contains complete vitamin A/D3/E/B spectrum, trace minerals (Zn, Mn, Fe, Cu, Se), and phytase enzyme.',
+      composition:
+          'Vitamins A, D3, E, K3, B-Complex • Zinc, Manganese, Iron, Copper, Iodine, Selenium • Phytase Enzyme 500 FTU/g',
+      instructions:
+          'Incorporate at exactly 50 KG per metric ton (5%) of finished poultry feed. Mix thoroughly with grains and protein meals.',
     ),
     Product(
       id: 'p8',
@@ -108,6 +150,12 @@ abstract final class MockData {
       code: 'CON-405',
       imageUrl:
           'https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=400&h=400&fit=crop&auto=format',
+      description:
+          'High-grade steam-dried marine fish meal with 65% digestible protein. Rich in omega-3 fatty acids, natural methionine, and minerals for fast-growing livestock and young chicks.',
+      composition:
+          'Crude Protein: 65.0% • Crude Fat: 8.5% • Ash: 18.0% • Calcium: 5.5% • Phosphorus: 3.2% • Salt max: 2.5%',
+      instructions:
+          'Incorporate at 2% to 6% of total feed formulation for starter chick feeds and piglet weaning diets.',
     ),
   ];
 

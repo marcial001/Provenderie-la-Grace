@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
 import 'package:provenderie_la_grace/components/avatar_circle.dart';
-import 'package:provenderie_la_grace/features/pos/widgets/cart_basket_button.dart';
+import 'package:provenderie_la_grace/components/feed_thumbnail.dart';
 import 'package:provenderie_la_grace/models/audit_entry.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
@@ -67,8 +67,8 @@ void main() {
     expect(find.textContaining('products found'), findsOneWidget);
 
     await goTo(tester, 'POS');
-    expect(find.text('Quick add (KG):'), findsOneWidget);
     expect(find.text('Current sale'), findsOneWidget);
+    expect(find.text('Cart is empty'), findsWidgets);
 
     await goTo(tester, 'Reports');
     expect(find.text('Revenue trend'), findsOneWidget);
@@ -141,61 +141,45 @@ void main() {
     await flushToast(tester);
   });
 
-  testWidgets('quick add puts the selected weight in the cart', (
+  testWidgets('adding a product to the cart from inventory updates totals', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
-    await goTo(tester, 'POS');
+    await goTo(tester, 'Inventory');
 
-    await tester.tap(find.text('+50'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('50kg').first);
+    await tester.tap(find.text('+ Sell (25 KG)').first);
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 1);
-    expect(state.cart.first.quantityKg, 50);
+    expect(state.cart.first.quantityKg, 25);
+
+    await goTo(tester, 'POS');
     expect(find.text('TOTAL TO PAY'), findsOneWidget);
 
     await flushToast(tester);
   });
 
-  testWidgets('the basket button counts the lines in the sale', (
+  testWidgets('the cart count badge in nav bar updates with items in sale', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
+
+    expect(find.text('0'), findsNothing);
+
+    state.addToCart(state.products[0], 25);
+    await tester.pumpAndSettle();
+    expect(state.cartItemCount, 1);
+    expect(find.text('1'), findsWidgets);
+
+    state.addToCart(state.products[1], 25);
+    await tester.pumpAndSettle();
+    expect(state.cartItemCount, 2);
+    expect(find.text('2'), findsWidgets);
+
     await goTo(tester, 'POS');
-
-    // Nothing in the sale yet, so there is no basket to show.
-    expect(find.byType(CartBasketButton), findsNothing);
-
-    await tester.tap(find.text('25kg').first);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CartBasketButton), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(CartBasketButton),
-        matching: find.text('1'),
-      ),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('25kg').at(1));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.descendant(
-        of: find.byType(CartBasketButton),
-        matching: find.text('2'),
-      ),
-      findsOneWidget,
-    );
-
-    // It belongs to the sale, so it goes away with the section.
-    await goTo(tester, 'Home');
-    expect(find.byType(CartBasketButton), findsNothing);
+    expect(find.text('TOTAL TO PAY'), findsOneWidget);
 
     await flushToast(tester);
   });
@@ -204,18 +188,13 @@ void main() {
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
+    state.addToCart(state.products.first, 25);
     await pumpApp(tester, state: state);
     await goTo(tester, 'POS');
-
-    await tester.tap(find.text('25kg').first);
-    await tester.pumpAndSettle();
 
     final int defaultPrice = state.cart.first.unitPriceXaf;
     expect(state.cart.first.totalXaf, defaultPrice * 25);
 
-    // The cart sits below the product list, so bring the row into view first.
-    await tester.ensureVisible(find.text('$defaultPrice XAF/KG'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('$defaultPrice XAF/KG'));
     await tester.pumpAndSettle();
 
@@ -234,11 +213,9 @@ void main() {
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
+    state.addToCart(state.products.first, 25);
     await pumpApp(tester, state: state);
     await goTo(tester, 'POS');
-
-    await tester.tap(find.text('25kg').first);
-    await tester.pumpAndSettle();
 
     final double stockBefore = state.products.first.stockKg;
 
@@ -335,12 +312,75 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpApp(tester);
-    await goTo(tester, 'POS');
+    await goTo(tester, 'Inventory');
 
-    await tester.tap(find.text('25kg').first);
+    await tester.tap(find.text('+ Sell (25 KG)').first);
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
+
+    await flushToast(tester);
+  });
+
+  testWidgets('tapping a product thumbnail navigates to Product Details', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'Inventory');
+
+    // Tap first product thumbnail
+    await tester.tap(find.byType(FeedThumbnail).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Product Description'), findsOneWidget);
+    expect(find.text('Related Products'), findsOneWidget);
+    expect(find.text('Nutritional Composition'), findsOneWidget);
+
+    // Scroll down to bring Related Products Add button into view
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    // Tap Add on related product
+    await tester.tap(find.text('Add').first);
+    await tester.pumpAndSettle();
+    expect(state.cartItemCount, greaterThan(0));
+
+    await flushToast(tester);
+  });
+
+  testWidgets('unauthenticated operator can sign in on LoginScreen', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState(isAuthenticated: false);
+    await pumpApp(tester, state: state);
+
+    expect(find.text('Operator Sign-in'), findsOneWidget);
+    expect(find.text('Sign In to Terminal'), findsOneWidget);
+
+    await tester.tap(find.text('Sign In to Terminal'));
+    await tester.pumpAndSettle();
+
+    expect(state.isAuthenticated, isTrue);
+    expect(find.text('SALES TODAY'), findsOneWidget);
+
+    await flushToast(tester);
+  });
+
+  testWidgets('logging out from profile returns to LoginScreen', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState(isAuthenticated: true);
+    await pumpApp(tester, state: state);
+    await goTo(tester, 'Profile');
+
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+
+    expect(state.isAuthenticated, isFalse);
+    expect(find.text('Operator Sign-in'), findsOneWidget);
 
     await flushToast(tester);
   });

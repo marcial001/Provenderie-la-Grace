@@ -26,6 +26,7 @@ class AppState extends ChangeNotifier {
     List<Product>? products,
     List<AuditEntry>? auditLog,
     OperatorProfile? operator,
+    this._isAuthenticated = true,
   })  : _products = List<Product>.of(products ?? MockData.products),
         _auditLog = List<AuditEntry>.of(auditLog ?? MockData.auditLog),
         _operator = operator ?? MockData.operator;
@@ -41,6 +42,7 @@ class AppState extends ChangeNotifier {
   final List<Product> _products;
   final List<AuditEntry> _auditLog;
   OperatorProfile _operator;
+  bool _isAuthenticated;
 
   final List<CartLine> _cart = <CartLine>[];
 
@@ -56,6 +58,9 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // Reads
   // ---------------------------------------------------------------------------
+
+  /// Whether the operator is currently signed in.
+  bool get isAuthenticated => _isAuthenticated;
 
   /// Products currently held, in display order.
   List<Product> get products => List<Product>.unmodifiable(_products);
@@ -391,12 +396,33 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Reports that sign-out is unavailable while there is no auth layer.
+  /// Signs in the operator and navigates into the main application.
+  void logIn({
+    String? name,
+    String? phone,
+    String? role,
+    int? avatarIndex,
+  }) {
+    if (name != null || phone != null || role != null || avatarIndex != null) {
+      _operator = _operator.copyWith(
+        name: name,
+        phone: phone,
+        role: role,
+        avatarIndex: avatarIndex,
+        isOnline: true,
+      );
+    }
+    _isAuthenticated = true;
+    notifyListeners();
+    showToast('Welcome back, ${_operator.name}');
+  }
+
+  /// Logs the operator out and returns to the login screen.
   void requestLogOut() {
-    showToast(
-      'Sign-out becomes available once authentication is connected.',
-      kind: ToastKind.alert,
-    );
+    _isAuthenticated = false;
+    _isProfileOpen = false;
+    notifyListeners();
+    showToast('Operator ${_operator.name} signed out');
   }
 
   // ---------------------------------------------------------------------------

@@ -7,6 +7,7 @@ import '../../../models/product.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
+import '../../product_details/product_details_screen.dart';
 
 /// The "Stock Preview" card listing a handful of references.
 ///
@@ -93,40 +94,54 @@ class _PreviewRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            FeedThumbnail(
-              product: product,
-              size: 36,
-              borderRadius: AppRadius.md,
-              showCode: false,
-            ),
-            const SizedBox(width: AppSpacing.s10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    product.name,
-                    style: AppText.itemTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    '${product.pricePerKgXaf} FCFA / KG',
-                    style: AppText.metaMono,
-                  ),
-                ],
+        InkWell(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) =>
+                    ProductDetailsScreen(product: product),
               ),
+            );
+          },
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+            child: Row(
+              children: <Widget>[
+                FeedThumbnail(
+                  product: product,
+                  size: 36,
+                  borderRadius: AppRadius.md,
+                  showCode: false,
+                ),
+                const SizedBox(width: AppSpacing.s10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        product.name,
+                        style: AppText.itemTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        '${product.pricePerKgXaf} FCFA / KG',
+                        style: AppText.metaMono,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                StockBadge(
+                  stockKg: product.stockKg,
+                  isCritical: product.isCritical,
+                  showIcon: false,
+                  compact: true,
+                ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.sm),
-            StockBadge(
-              stockKg: product.stockKg,
-              isCritical: product.isCritical,
-              showIcon: false,
-              compact: true,
-            ),
-          ],
+          ),
         ),
         if (showDivider)
           const Padding(

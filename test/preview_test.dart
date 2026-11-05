@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
 import 'package:provenderie_la_grace/components/avatar_circle.dart';
+import 'package:provenderie_la_grace/components/feed_thumbnail.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
 /// Renders every screen and dialog at the exact design size.
@@ -53,15 +54,14 @@ void main() {
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
+    state.addToCart(state.products[0], 25);
+    state.addToCart(state.products[1], 50);
+
     await pumpAtPhoneSize(tester, size: kPhoneSize, state: state);
     await goTo(tester, 'POS');
 
-    for (final String quantity in <String>['25kg', '25kg', '25kg']) {
-      await tester.tap(find.text(quantity).first);
-      await tester.pumpAndSettle();
-    }
-
     expect(state.cartItemCount, greaterThan(0));
+    expect(find.text('TOTAL TO PAY'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Run past the toast's dismiss timer so none is left pending.
@@ -104,9 +104,9 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpAtPhoneSize(tester, size: kPhoneSize);
-    await goTo(tester, 'POS');
+    await goTo(tester, 'Inventory');
 
-    await tester.tap(find.text('25kg').first);
+    await tester.tap(find.text('+ Sell (25 KG)').first);
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
@@ -136,5 +136,31 @@ void main() {
         reason: '$section overflows on a 320-wide screen',
       );
     }
+  });
+
+  testWidgets('login screen renders at 390 x 844 without overflowing', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState(isAuthenticated: false);
+    await pumpAtPhoneSize(tester, size: kPhoneSize, state: state);
+
+    expect(find.text('Operator Sign-in'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('product details screen renders at 390 x 844 without overflowing', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpAtPhoneSize(tester, size: kPhoneSize, state: state);
+    await goTo(tester, 'Inventory');
+
+    // Tap first product thumbnail
+    await tester.tap(find.byType(FeedThumbnail).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Product Description'), findsOneWidget);
+    expect(find.text('Related Products'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

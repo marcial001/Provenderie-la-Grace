@@ -6,6 +6,7 @@ import '../../../models/product.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
+import '../../product_details/product_details_screen.dart';
 
 /// A single product row on the Inventory screen.
 ///
@@ -90,10 +91,20 @@ class ProductCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    FeedThumbnail(
-                      product: product,
-                      size: 80,
-                      borderRadius: AppRadius.md,
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext context) =>
+                                ProductDetailsScreen(product: product),
+                          ),
+                        );
+                      },
+                      child: FeedThumbnail(
+                        product: product,
+                        size: 80,
+                        borderRadius: AppRadius.md,
+                      ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(

@@ -33,6 +33,9 @@ class Product {
     required this.bagSizeKg,
     required this.code,
     required this.imageUrl,
+    this.description,
+    this.composition,
+    this.instructions,
   });
 
   final String id;
@@ -59,6 +62,21 @@ class Product {
   /// Rendering falls back to a drawn feed bag when this cannot be loaded, so
   /// the app stays usable offline.
   final String imageUrl;
+
+  /// Detailed product overview and description.
+  final String? description;
+
+  /// Nutritional composition and ingredients profile.
+  final String? composition;
+
+  /// Recommended feeding dosage and handling instructions.
+  final String? instructions;
+
+  /// Returns full description or a default based on product name and category.
+  String get fullDescription =>
+      description ??
+      '$name is a professional livestock feed designed for high performance '
+          'and optimal growth in the ${category.label} segment.';
 
   /// True when stock has reached or fallen below the minimum threshold.
   ///
@@ -95,6 +113,9 @@ class Product {
     int? bagSizeKg,
     String? code,
     String? imageUrl,
+    String? description,
+    String? composition,
+    String? instructions,
   }) {
     return Product(
       id: id,
@@ -106,6 +127,9 @@ class Product {
       bagSizeKg: bagSizeKg ?? this.bagSizeKg,
       code: code ?? this.code,
       imageUrl: imageUrl ?? this.imageUrl,
+      description: description ?? this.description,
+      composition: composition ?? this.composition,
+      instructions: instructions ?? this.instructions,
     );
   }
 }

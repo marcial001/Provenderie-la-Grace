@@ -26,12 +26,6 @@ class AppHeader extends StatelessWidget {
     final int criticalCount = state.criticalCount;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
-      ),
       decoration: const BoxDecoration(
         color: AppColors.primary,
         boxShadow: <BoxShadow>[
@@ -42,7 +36,16 @@ class AppHeader extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Row(
         children: <Widget>[
           Container(
             width: 36,
@@ -109,7 +112,9 @@ class AppHeader extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 }
 

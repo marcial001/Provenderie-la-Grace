@@ -27,6 +27,26 @@ abstract final class AppText {
   // Sans — prose
   // ---------------------------------------------------------------------------
 
+  /// Top-level screen title (`text-lg font-extrabold`).
+  static const TextStyle screenTitle = TextStyle(
+    fontFamily: AppFonts.sans,
+    fontSize: 20,
+    height: 1.2,
+    fontWeight: FontWeight.w800,
+    fontVariations: <FontVariation>[FontVariation('wght', 800)],
+    color: AppColors.textPrimary,
+  );
+
+  /// Prominent section heading (`text-base font-extrabold`).
+  static const TextStyle sectionTitle = TextStyle(
+    fontFamily: AppFonts.sans,
+    fontSize: 16,
+    height: 1.25,
+    fontWeight: FontWeight.w800,
+    fontVariations: <FontVariation>[FontVariation('wght', 800)],
+    color: AppColors.textPrimary,
+  );
+
   /// Business name in the app header (`text-base font-extrabold`).
   static const TextStyle brand = TextStyle(
     fontFamily: AppFonts.sans,

@@ -60,7 +60,9 @@ Future<void> _pumpApp(WidgetTester tester, {AppState? state}) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(ProvenderieApp(state: state ?? AppState()));
+  await tester.pumpWidget(
+    ProvenderieApp(state: state ?? AppState(isAuthenticated: true)),
+  );
   await tester.pumpAndSettle();
 }
 
