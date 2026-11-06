@@ -9,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../utils/currency.dart';
+import '../modals/manager_pin_dialog.dart';
 import '../product_details/product_details_screen.dart';
 
 /// Stock Management Screen — Stock restant en magasin.
@@ -66,10 +67,54 @@ class _StockScreenState extends State<StockScreen> {
         AppSpacing.xxl,
       ),
       children: <Widget>[
-        // Screen Header
-        const Text(
-          'Stock restant en magasin',
-          style: AppText.screenTitle,
+        // Screen Header with Role Indicator
+        Row(
+          children: <Widget>[
+            const Expanded(
+              child: Text(
+                'Stock restant en magasin',
+                style: AppText.screenTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: state.isCashier
+                    ? AppColors.infoTint
+                    : AppColors.primaryTint,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(
+                  color: state.isCashier
+                      ? AppColors.info
+                      : AppColors.primary,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    state.isCashier
+                        ? Icons.visibility_outlined
+                        : Icons.admin_panel_settings_outlined,
+                    size: 13,
+                    color: state.isCashier ? AppColors.info : AppColors.primary,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    state.isCashier ? 'Consultation' : 'Gérant',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: state.isCashier ? AppColors.info : AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.xxs),
         const Text(
@@ -175,7 +220,20 @@ class _StockScreenState extends State<StockScreen> {
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: _StockProductCard(
                 product: product,
-                onAddStock: () => state.openAddStock(product.id),
+                isCashier: state.isCashier,
+                onAddStock: () {
+                  if (state.isCashier) {
+                    ManagerPinDialog.show(
+                      context: context,
+                      title: 'Autorisation Gérant',
+                      reason:
+                          'Le réapprovisionnement de ${product.name} nécessite le code PIN Gérant.',
+                      onAuthorized: () => state.openAddStock(product.id),
+                    );
+                  } else {
+                    state.openAddStock(product.id);
+                  }
+                },
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -373,11 +431,13 @@ class _StockProductCard extends StatelessWidget {
     required this.product,
     required this.onAddStock,
     required this.onTap,
+    this.isCashier = false,
   });
 
   final Product product;
   final VoidCallback onAddStock;
   final VoidCallback onTap;
+  final bool isCashier;
 
   @override
   Widget build(BuildContext context) {
@@ -551,8 +611,15 @@ class _StockProductCard extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Réapprovisionner'),
+                    icon: Icon(
+                      isCashier ? Icons.lock_outline : Icons.add,
+                      size: 16,
+                    ),
+                    label: Text(
+                      isCashier
+                          ? 'Réapprovisionner (Gérant)'
+                          : 'Réapprovisionner',
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),

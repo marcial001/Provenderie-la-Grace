@@ -74,6 +74,20 @@ class AppState extends ChangeNotifier {
   /// The signed-in operator.
   OperatorProfile get operator => _operator;
 
+  /// Whether the current active operator has manager/admin permissions.
+  bool get isAdmin => _operator.isAdmin;
+
+  /// Whether the current operator is a frontline cashier.
+  bool get isCashier => _operator.isCashier;
+
+  /// Default Manager PIN for authorization.
+  static const String defaultManagerPin = '1234';
+
+  /// Verifies whether the provided PIN matches the Manager PIN.
+  bool verifyManagerPin(String pin) {
+    return pin.trim() == defaultManagerPin;
+  }
+
   /// The currently selected bottom-navigation destination.
   AppSection get section => _section;
 
@@ -283,7 +297,7 @@ class AppState extends ChangeNotifier {
   ///
   /// Settlement is cash only — the shop trades over a local counter — so the
   /// sale is recorded without a payment method.
-  void confirmSale() {
+  void confirmSale({int? cashGivenXaf, int? changeDueXaf}) {
     if (_cart.isEmpty) {
       return;
     }
@@ -313,8 +327,13 @@ class AppState extends ChangeNotifier {
             '${formatQuantity(line.quantityKg)}kg ${line.product.name}')
         .join(', ');
 
+    String logAction = 'POS sale - $summary';
+    if (cashGivenXaf != null && changeDueXaf != null) {
+      logAction += ' (Reçu: $cashGivenXaf XAF, Rendu: $changeDueXaf XAF)';
+    }
+
     _prependLog(
-      action: 'POS sale - $summary',
+      action: logAction,
       type: AuditActionType.sale,
       totalXaf: total,
       quantityKg: soldKg,
@@ -322,7 +341,41 @@ class AppState extends ChangeNotifier {
 
     _cart.clear();
     notifyListeners();
-    showToast('Sale of $total XAF confirmed. Receipt sent to printer.');
+    if (cashGivenXaf != null && changeDueXaf != null) {
+      showToast(
+        'Vente de $total XAF validée (Reçu: $cashGivenXaf XAF, Monnaie: $changeDueXaf XAF).',
+      );
+    } else {
+      showToast('Sale of $total XAF confirmed. Receipt sent to printer.');
+    }
+  }
+
+  /// Records a cash shift closure (clôture de caisse) and writes an audit log.
+  void recordShiftClosure({
+    required int declaredCashXaf,
+    required int theoreticalSalesXaf,
+  }) {
+    final int discrepancy = declaredCashXaf - theoreticalSalesXaf;
+    final String status = discrepancy == 0
+        ? 'Caisse équilibrée'
+        : (discrepancy > 0
+            ? 'Excédent: +$discrepancy XAF'
+            : 'Déficit: $discrepancy XAF');
+
+    _prependLog(
+      action: 'Clôture de caisse (${_operator.name}) - Déclaré: $declaredCashXaf XAF ($status)',
+      type: AuditActionType.export,
+      totalXaf: declaredCashXaf,
+    );
+    notifyListeners();
+    showToast('Clôture de caisse enregistrée : $status');
+  }
+
+  /// Updates the operator role (e.g. switching between Manager and Cashier).
+  void setRole(String newRole) {
+    _operator = _operator.copyWith(role: newRole);
+    notifyListeners();
+    showToast('Rôle mis à jour : $newRole');
   }
 
   // ---------------------------------------------------------------------------

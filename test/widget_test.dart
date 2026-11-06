@@ -401,4 +401,64 @@ void main() {
 
     await flushToast(tester);
   });
+
+  testWidgets('cart calculator popup auto-calculates change when customer gives cash', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    state.addToCart(state.products.first, 25); // 25kg * 200 = 5000 XAF
+    await pumpApp(tester, state: state);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    // Tap tiny calculator icon in cart panel
+    await tester.tap(find.byIcon(Icons.calculate_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Calculateur de Monnaie'), findsOneWidget);
+    expect(find.text('Total à payer :'), findsOneWidget);
+
+    // Enter customer cash: 10,000 FCFA
+    await tester.enterText(find.byType(TextField).last, '10000');
+    await tester.pumpAndSettle();
+
+    expect(find.text('MONNAIE À RENDRE'), findsOneWidget);
+    expect(find.text('5 000 XAF'), findsWidgets);
+
+    // Apply to cart
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Monnaie à rendre : 5 000 XAF'), findsOneWidget);
+    expect(find.textContaining('Valider vente'), findsOneWidget);
+
+    await flushToast(tester);
+  });
+
+  testWidgets('cashier role requires manager pin for stock restock', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    state.setRole('Cashier');
+    await pumpApp(tester, state: state);
+
+    await goTo(tester, 'Stock');
+    expect(find.text('Consultation'), findsOneWidget);
+
+    // Tap restock button (marked with Gérant for cashier)
+    await tester.tap(find.text('Réapprovisionner (Gérant)').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Autorisation Gérant'), findsOneWidget);
+
+    // Enter manager pin
+    await tester.enterText(find.byType(TextField).last, '1234');
+    await tester.tap(find.text('Autoriser'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
+
+    await flushToast(tester);
+  });
 }

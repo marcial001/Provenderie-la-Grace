@@ -73,6 +73,12 @@ class PosScreen extends StatelessWidget {
             onConfirm: () {
               state.confirmSale();
             },
+            onConfirmWithCash: (int cashGiven, int changeDue) {
+              state.confirmSale(
+                cashGivenXaf: cashGiven,
+                changeDueXaf: changeDue,
+              );
+            },
           ),
           if (state.cart.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.md),

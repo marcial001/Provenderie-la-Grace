@@ -8,7 +8,9 @@ import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../modals/manager_pin_dialog.dart';
 import 'widgets/avatar_picker_sheet.dart';
+import 'widgets/cash_shift_closure_dialog.dart';
 import 'widgets/profile_details_card.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/todays_sales_card.dart';
@@ -80,6 +82,39 @@ class ProfileScreen extends StatelessWidget {
         const SectionHeading(title: 'Account', padding: EdgeInsets.zero),
         const SizedBox(height: AppSpacing.sm),
         ProfileDetailsCard(operator: operator),
+        if (state.isCashier) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: 'Clôture de Caisse (Fin de shift)',
+            variant: AppButtonVariant.primary,
+            icon: Icons.point_of_sale,
+            onPressed: () => CashShiftClosureDialog.show(
+              context: context,
+              theoreticalSalesXaf: operator.salesTodayXaf,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: 'Passer en mode Gérant',
+            variant: AppButtonVariant.secondary,
+            icon: Icons.admin_panel_settings_outlined,
+            onPressed: () => ManagerPinDialog.show(
+              context: context,
+              title: 'Basculer vers Gérant',
+              reason:
+                  'Entrez le code PIN Gérant (1234) pour activer les fonctions administrateur.',
+              onAuthorized: () => state.setRole('Manager'),
+            ),
+          ),
+        ] else ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: 'Basculer en mode Caissier',
+            variant: AppButtonVariant.secondary,
+            icon: Icons.badge_outlined,
+            onPressed: () => state.setRole('Cashier'),
+          ),
+        ],
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: operator.isOnline ? 'Set status to offline' : 'Set status to online',

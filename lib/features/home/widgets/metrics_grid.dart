@@ -16,12 +16,20 @@ class MetricsGrid extends StatelessWidget {
     super.key,
     required this.metrics,
     required this.onCriticalTap,
+    this.isCashier = false,
+    this.salesCount = 0,
   });
 
   final DashboardMetrics metrics;
 
   /// Opens the Inventory screen when the critical card is tapped.
   final VoidCallback onCriticalTap;
+
+  /// Whether the active operator is a cashier (hides sensitive margins).
+  final bool isCashier;
+
+  /// Number of sales rung up today by the cashier.
+  final int salesCount;
 
   @override
   Widget build(BuildContext context) {
@@ -64,17 +72,28 @@ class MetricsGrid extends StatelessWidget {
             borderColor: AppColors.alertBorder,
             onTap: onCriticalTap,
           ),
-          right: MetricCard(
-            label: 'Estimated profit',
-            value: formatAmount(metrics.profitTodayXaf),
-            unit: 'FCFA',
-            unitColor: AppColors.accentText,
-            caption: 'Average margin: ${metrics.averageMarginPercent}%',
-            captionColor: AppColors.accentText,
-            icon: Icons.payments_outlined,
-            iconColor: AppColors.accent,
-            iconBackground: AppColors.accentTint,
-          ),
+          right: isCashier
+              ? MetricCard(
+                  label: 'Tickets today',
+                  value: '$salesCount',
+                  badge: salesCount == 1 ? 'sale' : 'sales',
+                  caption: 'Active counter session',
+                  captionColor: AppColors.success,
+                  icon: Icons.receipt_long_outlined,
+                  iconColor: AppColors.accent,
+                  iconBackground: AppColors.accentTint,
+                )
+              : MetricCard(
+                  label: 'Estimated profit',
+                  value: formatAmount(metrics.profitTodayXaf),
+                  unit: 'FCFA',
+                  unitColor: AppColors.accentText,
+                  caption: 'Average margin: ${metrics.averageMarginPercent}%',
+                  captionColor: AppColors.accentText,
+                  icon: Icons.payments_outlined,
+                  iconColor: AppColors.accent,
+                  iconBackground: AppColors.accentTint,
+                ),
         ),
       ],
     );

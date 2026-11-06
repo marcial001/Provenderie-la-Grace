@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../components/critical_stock_banner.dart';
 import '../../components/section_heading.dart';
+import '../../models/audit_entry.dart';
 import '../../models/product.dart';
 import '../../navigation/app_section.dart';
 import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
 import '../../theme/app_spacing.dart';
+import '../modals/manager_pin_dialog.dart';
 import 'widgets/metrics_grid.dart';
 import 'widgets/quick_actions_row.dart';
 import 'widgets/stock_preview_card.dart';
@@ -30,6 +32,10 @@ class HomeScreen extends StatelessWidget {
     final List<Product> preview =
         state.products.take(previewCount).toList();
 
+    final int salesCount = state.auditLog
+        .where((AuditEntry e) => e.type == AuditActionType.sale)
+        .length;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -40,6 +46,8 @@ class HomeScreen extends StatelessWidget {
       children: <Widget>[
         MetricsGrid(
           metrics: state.metrics,
+          isCashier: state.isCashier,
+          salesCount: salesCount,
           onCriticalTap: () => state.selectSection(AppSection.inventory),
         ),
         if (critical.isNotEmpty) ...<Widget>[
@@ -54,7 +62,19 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         QuickActionsRow(
           onNewSale: () => state.selectSection(AppSection.inventory),
-          onAddStock: state.openAddStock,
+          onAddStock: () {
+            if (state.isCashier) {
+              ManagerPinDialog.show(
+                context: context,
+                title: 'Autorisation Gérant',
+                reason:
+                    'Le réapprovisionnement de stock nécessite le code PIN Gérant.',
+                onAuthorized: state.openAddStock,
+              );
+            } else {
+              state.openAddStock();
+            }
+          },
           onGenerateReport: () => state.selectSection(AppSection.reports),
         ),
         const SizedBox(height: AppSpacing.xl),

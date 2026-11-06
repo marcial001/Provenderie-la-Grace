@@ -7,16 +7,13 @@ import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 import '../../../utils/currency.dart';
 import 'cart_line_card.dart';
+import 'change_calculator_dialog.dart';
 
-/// The "Current sale" panel on the right-hand side of the POS screen.
+/// The "Current sale" panel on the POS / Cart & Checkout screen.
 ///
-/// Holds the cart lines, the running totals and the confirm button — the
-/// wireframe's whole checkout column. It is deliberately stateless: every
-/// mutation is delegated to [AppState] through the callbacks.
-///
-/// Settlement is cash only. The sale is taken over a local shop counter, so
-/// there is no payment choice to present and no method to record.
-class CartPanel extends StatelessWidget {
+/// Holds the cart lines, totals, the cash change calculator popup block,
+/// and the cash sale confirmation button.
+class CartPanel extends StatefulWidget {
   const CartPanel({
     super.key,
     required this.lines,
@@ -27,6 +24,7 @@ class CartPanel extends StatelessWidget {
     required this.onRemoveLine,
     required this.onClear,
     required this.onConfirm,
+    this.onConfirmWithCash,
   });
 
   final List<CartLine> lines;
@@ -49,9 +47,51 @@ class CartPanel extends StatelessWidget {
 
   final VoidCallback onConfirm;
 
+  final void Function(int cashGiven, int changeDue)? onConfirmWithCash;
+
+  @override
+  State<CartPanel> createState() => _CartPanelState();
+}
+
+class _CartPanelState extends State<CartPanel> {
+  int? _cashGiven;
+
+  void _openCalculator(BuildContext context) {
+    if (widget.lines.isEmpty) {
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext ctx) => ChangeCalculatorDialog(
+        totalXaf: widget.totalXaf,
+        initialCashGiven: _cashGiven,
+        onApply: (int amount) {
+          setState(() {
+            _cashGiven = amount;
+          });
+        },
+      ),
+    );
+  }
+
+  void _handleConfirm() {
+    if (_cashGiven != null &&
+        _cashGiven! >= widget.totalXaf &&
+        widget.onConfirmWithCash != null) {
+      widget.onConfirmWithCash!(_cashGiven!, _cashGiven! - widget.totalXaf);
+    } else {
+      widget.onConfirm();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bool isEmpty = lines.isEmpty;
+    final bool isEmpty = widget.lines.isEmpty;
+    final int? cashGiven = _cashGiven;
+    final bool hasValidCashGiven =
+        cashGiven != null && cashGiven >= widget.totalXaf;
+    final int changeDue = hasValidCashGiven ? cashGiven - widget.totalXaf : 0;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s14),
@@ -76,7 +116,10 @@ class CartPanel extends StatelessWidget {
               ),
               if (!isEmpty)
                 GestureDetector(
-                  onTap: onClear,
+                  onTap: () {
+                    setState(() => _cashGiven = null);
+                    widget.onClear();
+                  },
                   child: Text(
                     'Clear',
                     style: AppText.caption.copyWith(
@@ -93,25 +136,27 @@ class CartPanel extends StatelessWidget {
           if (isEmpty)
             _EmptyCart()
           else ...<Widget>[
-            for (int index = 0; index < lines.length; index++)
+            for (int index = 0; index < widget.lines.length; index++)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: CartLineCard(
-                  key: ValueKey<String>(lines[index].product.id),
-                  line: lines[index],
+                  key: ValueKey<String>(widget.lines[index].product.id),
+                  line: widget.lines[index],
                   onQuantityDelta: (double delta) =>
-                      onQuantityDelta(index, delta),
+                      widget.onQuantityDelta(index, delta),
                   onPriceChanged: (int price) =>
-                      onPriceChanged(index, price),
-                  onRemove: () => onRemoveLine(index),
+                      widget.onPriceChanged(index, price),
+                  onRemove: () => widget.onRemoveLine(index),
                 ),
               ),
             const SizedBox(height: AppSpacing.xxs),
             _TotalsRow(
               label: 'Total weight',
-              value: '${formatQuantityValue(totalKg)} KG',
+              value: '${formatQuantityValue(widget.totalKg)} KG',
             ),
             const SizedBox(height: AppSpacing.xs),
+
+            // TOTAL TO PAY Box with Tiny Calculator Icon
             Container(
               padding: const EdgeInsets.all(AppSpacing.s10),
               decoration: BoxDecoration(
@@ -130,13 +175,103 @@ class CartPanel extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    formatXaf(totalXaf),
+                    formatXaf(widget.totalXaf),
                     style: AppText.total.copyWith(color: AppColors.primary),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+
+                  // Tiny Calculator Icon Button
+                  Tooltip(
+                    message: 'Calculateur de monnaie',
+                    child: InkWell(
+                      onTap: () => _openCalculator(context),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.calculate_outlined,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
+
+            // Cash Tendered & Change Banner (if calculated)
+            if (hasValidCashGiven) ...<Widget>[
+              const SizedBox(height: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECFDF5),
+                  borderRadius: AppRadius.controlBorder,
+                  border: Border.all(color: const Color(0xFF10B981)),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: Color(0xFF047857),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Reçu : ${formatXaf(cashGiven)}',
+                            style: AppText.caption.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            'Monnaie à rendre : ${formatXaf(changeDue)}',
+                            style: AppText.bodyStrong.copyWith(
+                              color: const Color(0xFF047857),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.edit,
+                        size: 16,
+                        color: Color(0xFF047857),
+                      ),
+                      tooltip: 'Modifier le montant',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                      onPressed: () => _openCalculator(context),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
             const SizedBox(height: AppSpacing.xs),
+
+            // Payment Method Row with quick calculator access
             Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
@@ -157,11 +292,32 @@ class CartPanel extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
-                      'Payment Method: Cash collected at counter',
+                      'Paiement : Espèces au comptoir',
                       style: AppText.caption.copyWith(
                         color: AppColors.textStrong,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => _openCalculator(context),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const Icon(
+                          Icons.calculate_outlined,
+                          size: 15,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          hasValidCashGiven ? 'Re-calculer' : 'Calculer monnaie',
+                          style: AppText.caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -172,12 +328,14 @@ class CartPanel extends StatelessWidget {
           AppButton(
             label: isEmpty
                 ? 'Cart is empty'
-                : 'Confirm sale & print receipt',
+                : (hasValidCashGiven
+                    ? 'Valider vente (${formatXaf(widget.totalXaf)})'
+                    : 'Confirm sale & print receipt'),
             icon: Icons.print_outlined,
             trailingIcon: isEmpty ? null : Icons.arrow_forward,
             emphasised: true,
             enabled: !isEmpty,
-            onPressed: onConfirm,
+            onPressed: _handleConfirm,
           ),
         ],
       ),

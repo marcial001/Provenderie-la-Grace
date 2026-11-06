@@ -26,6 +26,18 @@ class OperatorProfile {
   /// Value of the operator's sales for today, in XAF.
   final int salesTodayXaf;
 
+  /// Whether the operator has managerial/administrator permissions.
+  bool get isAdmin {
+    final String lower = role.toLowerCase();
+    return lower.contains('manag') ||
+        lower.contains('admin') ||
+        lower.contains('gérant') ||
+        lower.contains('gerant');
+  }
+
+  /// Whether the operator is a frontline cashier.
+  bool get isCashier => !isAdmin;
+
   OperatorProfile copyWith({
     String? name,
     String? role,
