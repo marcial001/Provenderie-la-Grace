@@ -39,7 +39,7 @@ void main() {
 
     for (final String section in <String>[
       'Home',
-      'Inventory',
+      'Products',
       'Stock',
       'Reports',
       'Profile',
@@ -77,8 +77,8 @@ void main() {
     await pumpAtPhoneSize(tester, size: kPhoneSize);
 
     // Stock entry.
-    await goTo(tester, 'Inventory');
-    await tester.tap(find.text('Restock').first);
+    await goTo(tester, 'Stock');
+    await tester.tap(find.text('Réapprovisionner').first);
     await tester.pumpAndSettle();
     expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -86,6 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // New product.
+    await goTo(tester, 'Products');
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
     expect(find.text('NEW FEED PRODUCT'), findsOneWidget);
@@ -105,9 +106,9 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpAtPhoneSize(tester, size: kPhoneSize);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
-    await tester.tap(find.text('+ Sell (25 KG)').first);
+    await tester.tap(find.text('Add').first);
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
@@ -125,7 +126,7 @@ void main() {
 
     for (final String section in <String>[
       'Home',
-      'Inventory',
+      'Products',
       'Stock',
       'Reports',
       'Profile',
@@ -154,14 +155,14 @@ void main() {
   ) async {
     final AppState state = AppState();
     await pumpAtPhoneSize(tester, size: kPhoneSize, state: state);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
     // Tap first product thumbnail
     await tester.tap(find.byType(FeedThumbnail).first);
     await tester.pumpAndSettle();
 
     expect(find.text('Product Description'), findsOneWidget);
-    expect(find.text('Related Products'), findsOneWidget);
+    expect(find.text('Related Products'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

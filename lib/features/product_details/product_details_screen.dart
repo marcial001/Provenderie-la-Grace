@@ -34,25 +34,10 @@ class ProductDetailsScreen extends StatefulWidget {
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   int _selectedAddKg = 25;
 
-  List<Product> _getRelatedProducts(AppState state) {
-    // Show products in the same category first, followed by others, excluding current
-    final List<Product> sameCategory = state.products
-        .where((Product p) =>
-            p.id != widget.product.id && p.category == widget.product.category)
-        .toList();
-    final List<Product> otherCategory = state.products
-        .where((Product p) =>
-            p.id != widget.product.id && p.category != widget.product.category)
-        .toList();
-
-    return <Product>[...sameCategory, ...otherCategory];
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppState state = AppStateScope.of(context);
     final Product product = widget.product;
-    final List<Product> related = _getRelatedProducts(state);
     final int cartCount = state.cartItemCount;
 
     return Scaffold(
@@ -340,35 +325,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ),
                     ],
 
-                    const SizedBox(height: AppSpacing.xl),
-
-                    // Related Products Section (Matching "Menu" in reference screenshot)
-                    Text(
-                      'Related Products',
-                      style: AppText.sectionTitle.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    for (final Product item in related)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _RelatedProductCard(
-                          product: item,
-                          onTap: () {
-                            Navigator.of(context).pushReplacement(
-                              MaterialPageRoute<void>(
-                                builder: (BuildContext context) =>
-                                    ProductDetailsScreen(product: item),
-                              ),
-                            );
-                          },
-                          onAdd: () {
-                            state.addToCart(item, 25);
-                          },
-                        ),
-                      ),
+                    const SizedBox(height: AppSpacing.xxl),
                   ],
                 ),
               ),
@@ -529,119 +486,6 @@ class _ProductHero extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Related Product row matching the item layout in the reference screenshot.
-class _RelatedProductCard extends StatelessWidget {
-  const _RelatedProductCard({
-    required this.product,
-    required this.onTap,
-    required this.onAdd,
-  });
-
-  final Product product;
-  final VoidCallback onTap;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadius.cardBorder,
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: AppRadius.cardBorder,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Left Details
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        product.name,
-                        style: AppText.itemTitle.copyWith(fontSize: 15),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        product.fullDescription,
-                        style: AppText.caption.copyWith(
-                          color: AppColors.textMuted,
-                          fontSize: 12,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        children: <Widget>[
-                          Text(
-                            '${product.pricePerKgXaf} XAF',
-                            style: AppText.money.copyWith(
-                              fontSize: 14,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          const Icon(
-                            Icons.thumb_up,
-                            size: 13,
-                            color: Color(0xFF16A34A),
-                          ),
-                          const Spacer(),
-                          InkWell(
-                            onTap: onAdd,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.chipBackground,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.pill),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: Text(
-                                'Add',
-                                style: AppText.caption.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-
-                // Right Thumbnail
-                FeedThumbnail(
-                  product: product,
-                  size: 76,
-                  borderRadius: AppRadius.md,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

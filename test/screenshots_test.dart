@@ -110,7 +110,7 @@ void main() {
 
     await _capture(tester, '01_home');
 
-    await _goTo(tester, 'Inventory');
+    await _goTo(tester, 'Products');
     await _capture(tester, '02_inventory');
 
     await _goTo(tester, 'Stock');
@@ -150,13 +150,14 @@ void main() {
   testWidgets('writes a PNG of every dialog', (WidgetTester tester) async {
     await _pumpApp(tester);
 
-    await _goTo(tester, 'Inventory');
-    await tester.tap(find.text('Restock').first);
+    await _goTo(tester, 'Stock');
+    await tester.tap(find.text('Réapprovisionner').first);
     await tester.pumpAndSettle();
     await _capture(tester, '08_dialog_add_stock');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
+    await _goTo(tester, 'Products');
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
     await _capture(tester, '09_dialog_new_product');

@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 /// Reports and Profile. The POS item carries the live cart-count badge.
 enum AppSection {
   home('Home', Icons.home_outlined, Icons.home),
-  inventory('Inventory', Icons.inventory_2_outlined, Icons.inventory_2),
+  inventory('Products', Icons.grid_view_outlined, Icons.grid_view),
   stock('Stock', Icons.warehouse_outlined, Icons.warehouse),
   reports('Reports', Icons.bar_chart_outlined, Icons.bar_chart),
   profile('Profile', Icons.person_outline, Icons.person);

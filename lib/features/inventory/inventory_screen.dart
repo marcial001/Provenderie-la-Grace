@@ -73,9 +73,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: ProductCard(
                 product: product,
-                onRestock: () => state.openAddStock(product.id),
-                onSell: () {
-                  state.addToCart(product, ProductCard.quickSellKg);
+                onAddToCart: (double quantityKg) {
+                  state.addToCart(product, quantityKg);
                 },
               ),
             ),

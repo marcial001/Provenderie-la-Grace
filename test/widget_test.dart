@@ -62,7 +62,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
     expect(find.text('PRODUCTS FOUND'), findsNothing);
     expect(find.textContaining('products found'), findsOneWidget);
 
@@ -103,7 +103,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpApp(tester);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
     expect(find.textContaining('9 products found'), findsOneWidget);
 
@@ -118,7 +118,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpApp(tester);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
     await tester.enterText(find.byType(TextField).first, 'Soja');
     await tester.pumpAndSettle();
@@ -133,11 +133,11 @@ void main() {
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Stock');
 
     final double before = state.products.first.stockKg;
 
-    await tester.tap(find.text('Restock').first);
+    await tester.tap(find.text('Réapprovisionner').first);
     await tester.pumpAndSettle();
     expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
 
@@ -160,9 +160,9 @@ void main() {
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
-    await tester.tap(find.text('+ Sell (25 KG)').first);
+    await tester.tap(find.text('Add').first);
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 1);
@@ -333,9 +333,9 @@ void main() {
     WidgetTester tester,
   ) async {
     await pumpApp(tester);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
-    await tester.tap(find.text('+ Sell (25 KG)').first);
+    await tester.tap(find.text('Add').first);
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
@@ -348,22 +348,18 @@ void main() {
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
-    await goTo(tester, 'Inventory');
+    await goTo(tester, 'Products');
 
     // Tap first product thumbnail
     await tester.tap(find.byType(FeedThumbnail).first);
     await tester.pumpAndSettle();
 
     expect(find.text('Product Description'), findsOneWidget);
-    expect(find.text('Related Products'), findsOneWidget);
     expect(find.text('Nutritional Composition'), findsOneWidget);
+    expect(find.text('Related Products'), findsNothing);
 
-    // Scroll down to bring Related Products Add button into view
-    await tester.drag(find.byType(ListView), const Offset(0, -500));
-    await tester.pumpAndSettle();
-
-    // Tap Add on related product
-    await tester.tap(find.text('Add').first);
+    // Tap Add to sale on the product details screen
+    await tester.tap(find.textContaining('to Sale').first);
     await tester.pumpAndSettle();
     expect(state.cartItemCount, greaterThan(0));
 
