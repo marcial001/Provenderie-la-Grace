@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../components/sales_eye_toggle.dart';
 import '../../../models/dashboard_metrics.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
@@ -17,6 +18,8 @@ class TodaysSalesCard extends StatelessWidget {
     required this.metrics,
     required this.salesCount,
     required this.soldKg,
+    this.isSalesVisible = true,
+    this.onToggleSalesVisibility,
   });
 
   final DashboardMetrics metrics;
@@ -26,6 +29,12 @@ class TodaysSalesCard extends StatelessWidget {
 
   /// Combined weight sold today, in kilograms.
   final double soldKg;
+
+  /// Whether the sales figure is visible or obscured.
+  final bool isSalesVisible;
+
+  /// Optional toggle callback for hiding or revealing sales.
+  final VoidCallback? onToggleSalesVisibility;
 
   /// Average value of one sale, or zero when nothing has been sold.
   static int averageSaleXaf(int totalXaf, int salesCount) =>
@@ -61,6 +70,14 @@ class TodaysSalesCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onToggleSalesVisibility != null) ...<Widget>[
+                SalesEyeToggle(
+                  isVisible: isSalesVisible,
+                  onToggle: onToggleSalesVisibility!,
+                  color: AppColors.onPrimaryMuted,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
               Text(
                 '+${metrics.salesDeltaPercent}%',
                 style: AppText.badge.copyWith(color: AppColors.accentBright),
@@ -75,15 +92,18 @@ class TodaysSalesCard extends StatelessWidget {
               TextSpan(
                 children: <InlineSpan>[
                   TextSpan(
-                    text: formatAmount(metrics.salesTodayXaf),
+                    text: isSalesVisible
+                        ? formatAmount(metrics.salesTodayXaf)
+                        : '••••••',
                     style: AppText.total.copyWith(color: Colors.white),
                   ),
-                  TextSpan(
-                    text: '  XAF',
-                    style: AppText.caption.copyWith(
-                      color: AppColors.onPrimaryMuted,
+                  if (isSalesVisible)
+                    TextSpan(
+                      text: '  XAF',
+                      style: AppText.caption.copyWith(
+                        color: AppColors.onPrimaryMuted,
+                      ),
                     ),
-                  ),
                 ],
               ),
               maxLines: 1,

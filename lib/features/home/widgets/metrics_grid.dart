@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../components/metric_card.dart';
+import '../../../components/sales_eye_toggle.dart';
 import '../../../models/dashboard_metrics.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
@@ -18,6 +19,8 @@ class MetricsGrid extends StatelessWidget {
     required this.onCriticalTap,
     this.isCashier = false,
     this.salesCount = 0,
+    this.isSalesVisible = true,
+    this.onToggleSalesVisibility,
   });
 
   final DashboardMetrics metrics;
@@ -31,6 +34,12 @@ class MetricsGrid extends StatelessWidget {
   /// Number of sales rung up today by the cashier.
   final int salesCount;
 
+  /// Whether sales totals should be rendered or masked with dots.
+  final bool isSalesVisible;
+
+  /// Callback to toggle sales visibility on tap.
+  final VoidCallback? onToggleSalesVisibility;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -38,14 +47,22 @@ class MetricsGrid extends StatelessWidget {
         _MetricRow(
           left: MetricCard(
             label: 'Sales today',
-            value: formatAmount(metrics.salesTodayXaf),
-            unit: 'FCFA',
+            value: isSalesVisible
+                ? formatAmount(metrics.salesTodayXaf)
+                : '••••••',
+            unit: isSalesVisible ? 'FCFA' : null,
             unitColor: AppColors.primary,
             caption: '+${metrics.salesDeltaPercent}% vs yesterday',
             captionColor: AppColors.success,
             icon: Icons.trending_up,
             iconColor: AppColors.primary,
             iconBackground: AppColors.primaryTint,
+            action: onToggleSalesVisibility != null
+                ? SalesEyeToggle(
+                    isVisible: isSalesVisible,
+                    onToggle: onToggleSalesVisibility!,
+                  )
+                : null,
           ),
           right: MetricCard(
             label: 'Total stock',

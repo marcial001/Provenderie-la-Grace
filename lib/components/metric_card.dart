@@ -24,6 +24,7 @@ class MetricCard extends StatelessWidget {
     this.captionColor,
     this.borderColor = AppColors.border,
     this.onTap,
+    this.action,
   });
 
   /// Uppercase measure name, e.g. "SALES TODAY".
@@ -62,6 +63,9 @@ class MetricCard extends StatelessWidget {
   /// Makes the whole card tappable (the critical card jumps to Inventory).
   final VoidCallback? onTap;
 
+  /// Optional action control (e.g. eye toggle icon) placed in the card header.
+  final Widget? action;
+
   @override
   Widget build(BuildContext context) {
     final Widget content = Container(
@@ -90,6 +94,10 @@ class MetricCard extends StatelessWidget {
                   maxLines: 2,
                 ),
               ),
+              if (action != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.xxs),
+                action!,
+              ],
               const SizedBox(width: AppSpacing.xs),
               Container(
                 padding: const EdgeInsets.all(AppSpacing.s6),

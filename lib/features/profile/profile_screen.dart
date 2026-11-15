@@ -77,6 +77,8 @@ class ProfileScreen extends StatelessWidget {
           metrics: state.metrics,
           salesCount: salesCount,
           soldKg: soldKg,
+          isSalesVisible: state.isSalesVisible,
+          onToggleSalesVisibility: state.toggleSalesVisibility,
         ),
         const SizedBox(height: AppSpacing.lg),
         const SectionHeading(title: 'Account', padding: EdgeInsets.zero),

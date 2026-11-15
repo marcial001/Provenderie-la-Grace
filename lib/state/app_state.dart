@@ -54,6 +54,7 @@ class AppState extends ChangeNotifier {
   String? _stockProductId;
   bool _isNewProductOpen = false;
   bool _isProfileOpen = false;
+  bool _isSalesVisible = true;
 
   // ---------------------------------------------------------------------------
   // Reads
@@ -90,6 +91,15 @@ class AppState extends ChangeNotifier {
 
   /// The currently selected bottom-navigation destination.
   AppSection get section => _section;
+
+  /// Whether sensitive sales totals are visible or obscured with dots.
+  bool get isSalesVisible => _isSalesVisible;
+
+  /// Toggles whether sensitive sales totals are shown or obscured.
+  void toggleSalesVisibility() {
+    _isSalesVisible = !_isSalesVisible;
+    notifyListeners();
+  }
 
   /// The toast currently on screen, or null.
   ToastMessage? get toast => _toast;

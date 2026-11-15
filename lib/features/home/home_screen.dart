@@ -9,6 +9,7 @@ import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
 import '../../theme/app_spacing.dart';
 import '../modals/manager_pin_dialog.dart';
+import 'widgets/hero_carousel.dart';
 import 'widgets/metrics_grid.dart';
 import 'widgets/quick_actions_row.dart';
 import 'widgets/stock_preview_card.dart';
@@ -44,10 +45,14 @@ class HomeScreen extends StatelessWidget {
         AppSpacing.xxl,
       ),
       children: <Widget>[
+        const HeroCarousel(),
+        const SizedBox(height: AppSpacing.lg),
         MetricsGrid(
           metrics: state.metrics,
           isCashier: state.isCashier,
           salesCount: salesCount,
+          isSalesVisible: state.isSalesVisible,
+          onToggleSalesVisibility: state.toggleSalesVisibility,
           onCriticalTap: () => state.selectSection(AppSection.inventory),
         ),
         if (critical.isNotEmpty) ...<Widget>[

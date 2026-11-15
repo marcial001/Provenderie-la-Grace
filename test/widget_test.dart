@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
 import 'package:provenderie_la_grace/components/avatar_circle.dart';
 import 'package:provenderie_la_grace/components/feed_thumbnail.dart';
+import 'package:provenderie_la_grace/features/home/widgets/hero_carousel.dart';
 import 'package:provenderie_la_grace/models/audit_entry.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
@@ -461,4 +462,68 @@ void main() {
 
     await flushToast(tester);
   });
+
+  testWidgets('sales visibility toggle hides and unhides sales figures', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+
+    // Initial state: sales figure visible on home dashboard (310 000 FCFA)
+    expect(find.text('310 000'), findsOneWidget);
+    expect(find.text('••••••'), findsNothing);
+
+    // Tap the eye toggle button
+    final Finder toggleFinder = find.byTooltip('Masquer les chiffres de ventes');
+    expect(toggleFinder, findsOneWidget);
+    await tester.tap(toggleFinder);
+    await tester.pumpAndSettle();
+
+    // Sales figure should now be masked with dots
+    expect(find.text('310 000'), findsNothing);
+    expect(find.text('••••••'), findsOneWidget);
+    expect(find.byTooltip('Afficher les chiffres de ventes'), findsOneWidget);
+
+    // Tap again to unhide
+    await tester.tap(find.byTooltip('Afficher les chiffres de ventes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('310 000'), findsOneWidget);
+    expect(find.text('••••••'), findsNothing);
+  });
+
+  testWidgets('homepage hero carousel displays slides, dots, and navigates', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester);
+
+    // Verify first slide is rendered in HeroCarousel
+    expect(
+      find.descendant(
+        of: find.byType(HeroCarousel),
+        matching: find.text('Provenderie La Grâce'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('POINT DE VENTE & GESTION'), findsOneWidget);
+    expect(find.text('Découvrir'), findsOneWidget);
+
+    // Swipe horizontally to slide 2 (Catalogue)
+    final Finder carouselSlide = find.descendant(
+      of: find.byType(HeroCarousel),
+      matching: find.text('POINT DE VENTE & GESTION'),
+    );
+    await tester.drag(carouselSlide, const Offset(-350, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('9 Aliments Disponibles'), findsOneWidget);
+    expect(find.text('Nos produits'), findsOneWidget);
+
+    // Tap slide 2 action to navigate to Products
+    await tester.tap(find.text('Nos produits'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('products found'), findsOneWidget);
+  });
 }
+
