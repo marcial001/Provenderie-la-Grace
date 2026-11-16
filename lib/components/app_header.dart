@@ -47,34 +47,20 @@ class AppHeader extends StatelessWidget {
           ),
           child: Row(
         children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Image.asset(
-              'assets/images/logo/logo.png',
-              width: 36,
-              height: 36,
-              fit: BoxFit.cover,
-              errorBuilder: (
-                BuildContext _,
-                Object _,
-                StackTrace? _,
-              ) =>
-                  Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(
-                    color: AppColors.accent.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: const Icon(
-                  Icons.agriculture,
-                  size: 20,
-                  color: AppColors.accentBright,
-                ),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(
+                color: AppColors.accent.withValues(alpha: 0.3),
               ),
+            ),
+            child: const Icon(
+              Icons.agriculture,
+              size: 20,
+              color: AppColors.accentBright,
             ),
           ),
           const SizedBox(width: AppSpacing.s10),

@@ -64,6 +64,14 @@ class _ProvenderieAppState extends State<ProvenderieApp> {
   late final bool _ownsState = widget.state == null;
 
   @override
+  void initState() {
+    super.initState();
+    if (_ownsState) {
+      _state.initFromDatabase();
+    }
+  }
+
+  @override
   void dispose() {
     if (_ownsState) {
       _state.dispose();

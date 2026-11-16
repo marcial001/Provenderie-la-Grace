@@ -55,4 +55,22 @@ class OperatorProfile {
       salesTodayXaf: salesTodayXaf ?? this.salesTodayXaf,
     );
   }
+
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'name': name,
+        'role': role,
+        'phone': phone,
+        'avatar_index': avatarIndex,
+        'is_online': isOnline ? 1 : 0,
+        'sales_today_xaf': salesTodayXaf,
+      };
+
+  factory OperatorProfile.fromMap(Map<String, dynamic> map) => OperatorProfile(
+        name: map['name'] as String? ?? 'Opérateur',
+        role: map['role'] as String? ?? 'Manager',
+        phone: map['phone'] as String? ?? '656597174',
+        avatarIndex: (map['avatar_index'] as num?)?.toInt() ?? 0,
+        isOnline: ((map['is_online'] as num?)?.toInt() ?? 1) == 1,
+        salesTodayXaf: (map['sales_today_xaf'] as num?)?.toInt() ?? 0,
+      );
 }

@@ -144,7 +144,15 @@ class _CashShiftClosureDialogState extends State<CashShiftClosureDialog> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
-                          Text('Ventes enregistrées :', style: AppText.caption),
+                          Expanded(
+                            child: Text(
+                              'Ventes enregistrées :',
+                              style: AppText.caption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             formatXaf(theoretical),
                             style: AppText.figure.copyWith(

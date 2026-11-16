@@ -22,7 +22,8 @@ abstract final class MockData {
       pricePerKgXaf: 200,
       bagSizeKg: 50,
       code: 'MAIS-01',
-      imageUrl: 'assets/images/products/mais.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&h=400&fit=crop&auto=format',
       description:
           'Maïs grain jaune concassé et nettoyé de premier choix. Base énergétique indispensable pour la provende de volailles, porcs et bétail.',
       composition:
@@ -39,7 +40,8 @@ abstract final class MockData {
       pricePerKgXaf: 200,
       bagSizeKg: 50,
       code: 'SOJA-02',
-      imageUrl: 'assets/images/products/soja.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1595855759920-8658239e7284?w=400&h=400&fit=crop&auto=format',
       description:
           'Tourteau de soja cuit et désactivé de haute qualité. La référence incontournable en protéines digestibles et acides aminés essentiels pour l\'élevage.',
       composition:
@@ -56,7 +58,8 @@ abstract final class MockData {
       pricePerKgXaf: 750,
       bagSizeKg: 50,
       code: 'CONC-03',
-      imageUrl: 'assets/images/products/concentre.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=400&h=400&fit=crop&auto=format',
       description:
           'Concentré professionnel équilibré pour formulation à la ferme. Apporte les protéines nobles, minéraux et vitamines clés pour compléter le maïs.',
       composition:
@@ -73,7 +76,8 @@ abstract final class MockData {
       pricePerKgXaf: 350,
       bagSizeKg: 50,
       code: 'ARAC-04',
-      imageUrl: 'assets/images/products/arachide.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1567894340315-735d7c361db0?w=400&h=400&fit=crop&auto=format',
       description:
           'Tourteau d\'arachide pressé riche en protéines végétales et en énergie résiduelle. Très appétant pour les porcs et les pondeuses.',
       composition:
@@ -90,7 +94,8 @@ abstract final class MockData {
       pricePerKgXaf: 100,
       bagSizeKg: 50,
       code: 'PALM-05',
-      imageUrl: 'assets/images/products/palmiste.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=400&h=400&fit=crop&auto=format',
       description:
           'Tourteau de palmiste riche en cellulose digestible et résidus d\'huile. Matière première très économique pour l\'engraissement des bovins et porcs.',
       composition:
@@ -107,7 +112,8 @@ abstract final class MockData {
       pricePerKgXaf: 100,
       bagSizeKg: 50,
       code: 'SON-06',
-      imageUrl: 'assets/images/products/son.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=400&fit=crop&auto=format',
       description:
           'Son de blé et de maïs fin. Améliore la digestibilité, le transit intestinal et régule l\'énergie des formulations porcines et bovines.',
       composition:
@@ -124,7 +130,8 @@ abstract final class MockData {
       pricePerKgXaf: 100,
       bagSizeKg: 50,
       code: 'COQ-07',
-      imageUrl: 'assets/images/products/coquille.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=400&fit=crop&auto=format',
       description:
           'Coquilles marines broyées et calibrées. Source de calcium naturel hautement assimilable pour la calcification osseuse et la coquille des œufs.',
       composition:
@@ -141,7 +148,8 @@ abstract final class MockData {
       pricePerKgXaf: 400,
       bagSizeKg: 50,
       code: 'POIS-08',
-      imageUrl: 'assets/images/products/poisson.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1534483509719-3feaee7c30da?w=400&h=400&fit=crop&auto=format',
       description:
           'Farine de poisson séchée et moulue. Riche en protéines de haute valeur biologique, acides aminés soufrés et acides gras essentiels.',
       composition:
@@ -158,7 +166,8 @@ abstract final class MockData {
       pricePerKgXaf: 2000,
       bagSizeKg: 25,
       code: 'PREM-09',
-      imageUrl: 'assets/images/products/premix.jpg',
+      imageUrl:
+          'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',
       description:
           'Prémélange minéral et vitaminique complet (CMV). Couvre 100% des besoins en oligo-éléments, vitamines et stimulateurs enzymatiques.',
       composition:

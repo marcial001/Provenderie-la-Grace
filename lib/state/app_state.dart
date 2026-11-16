@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../data/mock_data.dart';
+import '../database/app_database.dart';
 import '../models/app_toast.dart';
 import '../models/audit_entry.dart';
 import '../models/cart_line.dart';
+import '../models/cash_shift.dart';
 import '../models/dashboard_metrics.dart';
 import '../models/operator_profile.dart';
 import '../models/product.dart';
+import '../models/sale_record.dart';
 import '../navigation/app_section.dart';
 
 /// Screen-level application state.
@@ -19,17 +22,26 @@ import '../navigation/app_section.dart';
 /// goes through here, so the behaviour (stock deduction, traceability,
 /// overridable prices) is identical to the prototype.
 ///
-/// No third-party state package is used — the class is a plain
-/// [ChangeNotifier] consumed through `AppStateScope`.
+/// Integrates offline-first SQLite persistence via [AppDatabase], mirroring the
+/// relational schema designed for Supabase.
 class AppState extends ChangeNotifier {
   AppState({
     List<Product>? products,
     List<AuditEntry>? auditLog,
     OperatorProfile? operator,
+    List<CashShift>? cashShifts,
+    AppDatabase? database,
     this._isAuthenticated = true,
   })  : _products = List<Product>.of(products ?? MockData.products),
         _auditLog = List<AuditEntry>.of(auditLog ?? MockData.auditLog),
-        _operator = operator ?? MockData.operator;
+        _operator = operator ?? MockData.operator,
+        _db = database ?? AppDatabase.instance {
+    if (cashShifts != null) {
+      _cashShifts.addAll(cashShifts);
+    }
+  }
+
+  final AppDatabase _db;
 
   /// How long a toast stays on screen, matching the wireframe's 3.5 s.
   static const Duration toastDuration = Duration(milliseconds: 3500);
@@ -41,6 +53,8 @@ class AppState extends ChangeNotifier {
 
   final List<Product> _products;
   final List<AuditEntry> _auditLog;
+  final List<CashShift> _cashShifts = <CashShift>[];
+  CashShift? _activeShift;
   OperatorProfile _operator;
   bool _isAuthenticated;
 
@@ -58,6 +72,13 @@ class AppState extends ChangeNotifier {
 
   // ---------------------------------------------------------------------------
   // Reads
+  // ---------------------------------------------------------------------------
+
+  /// Historical cash shift closures (Rapports Z).
+  List<CashShift> get cashShifts => List<CashShift>.unmodifiable(_cashShifts);
+
+  /// Active shift if one is opened.
+  CashShift? get activeShift => _activeShift;
   // ---------------------------------------------------------------------------
 
   /// Whether the operator is currently signed in.
@@ -303,10 +324,40 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Asynchronously loads persistent products, audit logs, operator profile, and cash shifts from local SQLite.
+  Future<void> initFromDatabase() async {
+    try {
+      final List<Product> dbProducts = await _db.loadProducts();
+      final List<AuditEntry> dbLogs = await _db.loadAuditLogs();
+      final OperatorProfile dbProfile = await _db.loadOperatorProfile();
+      final List<CashShift> dbShifts = await _db.loadCashShifts();
+
+      if (dbProducts.isNotEmpty) {
+        _products
+          ..clear()
+          ..addAll(dbProducts);
+      }
+      if (dbLogs.isNotEmpty) {
+        _auditLog
+          ..clear()
+          ..addAll(dbLogs);
+      }
+      _operator = dbProfile;
+      if (dbShifts.isNotEmpty) {
+        _cashShifts
+          ..clear()
+          ..addAll(dbShifts);
+      }
+      notifyListeners();
+    } catch (e) {
+      debugPrint('AppState initFromDatabase error: $e');
+    }
+  }
+
   /// Completes the sale: deducts stock, writes an audit entry, clears the cart.
   ///
   /// Settlement is cash only — the shop trades over a local counter — so the
-  /// sale is recorded without a payment method.
+  /// sale is recorded without a payment method. Persists changes to SQLite.
   void confirmSale({int? cashGivenXaf, int? changeDueXaf}) {
     if (_cart.isEmpty) {
       return;
@@ -327,9 +378,9 @@ class AppState extends ChangeNotifier {
       }
       final Product product = _products[index];
       final double remaining = product.stockKg - line.quantityKg;
-      _products[index] = product.copyWith(
-        stockKg: remaining < 0 ? 0 : remaining,
-      );
+      final double newStock = remaining < 0 ? 0 : remaining;
+      _products[index] = product.copyWith(stockKg: newStock);
+      unawaited(_db.updateProductStock(product.id, newStock));
     }
 
     final String summary = sold
@@ -349,6 +400,34 @@ class AppState extends ChangeNotifier {
       quantityKg: soldKg,
     );
 
+    // Persist formal SaleRecord to SQLite
+    final String saleId = 'sale-${DateTime.now().millisecondsSinceEpoch}';
+    final String receiptNumber =
+        'REC-${DateTime.now().year}${DateTime.now().month.toString().padLeft(2, '0')}${DateTime.now().day.toString().padLeft(2, '0')}-${DateTime.now().millisecondsSinceEpoch % 10000}';
+    final SaleRecord sale = SaleRecord(
+      id: saleId,
+      receiptNumber: receiptNumber,
+      cashierName: _operator.name,
+      totalAmountXaf: total,
+      cashTenderedXaf: cashGivenXaf ?? total,
+      changeGivenXaf: changeDueXaf ?? 0,
+      totalKg: soldKg,
+      itemsCount: sold.length,
+      createdAt: DateTime.now(),
+      items: sold
+          .map((CartLine l) => SaleItemRecord(
+                id: 'item-${DateTime.now().microsecondsSinceEpoch}-${l.product.id}',
+                saleId: saleId,
+                productId: l.product.id,
+                productName: l.product.name,
+                quantityKg: l.quantityKg,
+                unitPriceXaf: l.unitPriceXaf,
+                lineTotalXaf: l.totalXaf,
+              ))
+          .toList(),
+    );
+    unawaited(_db.recordSale(sale));
+
     _cart.clear();
     notifyListeners();
     if (cashGivenXaf != null && changeDueXaf != null) {
@@ -360,30 +439,61 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Records a cash shift closure (clôture de caisse) and writes an audit log.
+  /// Records a cash shift closure (clôture de caisse / Rapport Z), saves it to SQLite, and writes an audit log.
   void recordShiftClosure({
     required int declaredCashXaf,
     required int theoreticalSalesXaf,
+    int openingFloatXaf = 0,
+    String? notes,
   }) {
-    final int discrepancy = declaredCashXaf - theoreticalSalesXaf;
+    final int expected = theoreticalSalesXaf + openingFloatXaf;
+    final int discrepancy = declaredCashXaf - expected;
     final String status = discrepancy == 0
         ? 'Caisse équilibrée'
         : (discrepancy > 0
             ? 'Excédent: +$discrepancy XAF'
             : 'Déficit: $discrepancy XAF');
 
+    final DateTime now = DateTime.now();
+    final String shiftNum =
+        'Z-${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${(_cashShifts.length + 1).toString().padLeft(3, '0')}';
+
+    final int salesCount = _auditLog
+        .where((AuditEntry e) => e.type == AuditActionType.sale)
+        .length;
+
+    final CashShift shift = CashShift(
+      id: 'shift-${now.millisecondsSinceEpoch}',
+      shiftNumber: shiftNum,
+      cashierName: _operator.name,
+      openedAt: _activeShift?.openedAt ?? now.subtract(const Duration(hours: 8)),
+      closedAt: now,
+      openingFloatXaf: openingFloatXaf,
+      totalSalesCount: salesCount,
+      totalSalesXaf: theoreticalSalesXaf,
+      expectedCashXaf: expected,
+      countedCashXaf: declaredCashXaf,
+      discrepancyXaf: discrepancy,
+      notes: notes,
+      isClosed: true,
+    );
+
+    _cashShifts.insert(0, shift);
+    unawaited(_db.insertCashShift(shift));
+
     _prependLog(
-      action: 'Clôture de caisse (${_operator.name}) - Déclaré: $declaredCashXaf XAF ($status)',
+      action: 'Clôture Rapport $shiftNum (${_operator.name}) - Déclaré: $declaredCashXaf XAF ($status)',
       type: AuditActionType.export,
       totalXaf: declaredCashXaf,
     );
     notifyListeners();
-    showToast('Clôture de caisse enregistrée : $status');
+    showToast('Clôture $shiftNum enregistrée : $status');
   }
 
   /// Updates the operator role (e.g. switching between Manager and Cashier).
   void setRole(String newRole) {
     _operator = _operator.copyWith(role: newRole);
+    unawaited(_db.saveOperatorProfile(_operator));
     notifyListeners();
     showToast('Rôle mis à jour : $newRole');
   }
@@ -402,7 +512,9 @@ class AppState extends ChangeNotifier {
       return;
     }
     final Product product = _products[index];
-    _products[index] = product.copyWith(stockKg: product.stockKg + quantityKg);
+    final double newStock = product.stockKg + quantityKg;
+    _products[index] = product.copyWith(stockKg: newStock);
+    unawaited(_db.updateProductStock(productId, newStock));
 
     _prependLog(
       action: 'Stock in on ${product.name} '
@@ -439,6 +551,7 @@ class AppState extends ChangeNotifier {
       imageUrl: '',
     );
     _products.insert(0, created);
+    unawaited(_db.saveProduct(created));
     notifyListeners();
     showToast('Product "$trimmed" created');
   }
@@ -450,12 +563,14 @@ class AppState extends ChangeNotifier {
   /// Selects a different avatar for the signed-in operator.
   void setAvatarIndex(int index) {
     _operator = _operator.copyWith(avatarIndex: index);
+    unawaited(_db.saveOperatorProfile(_operator));
     notifyListeners();
   }
 
   /// Flips the operator's connection indicator.
   void toggleOnline() {
     _operator = _operator.copyWith(isOnline: !_operator.isOnline);
+    unawaited(_db.saveOperatorProfile(_operator));
     notifyListeners();
   }
 
@@ -474,6 +589,7 @@ class AppState extends ChangeNotifier {
         avatarIndex: avatarIndex,
         isOnline: true,
       );
+      unawaited(_db.saveOperatorProfile(_operator));
     }
     _isAuthenticated = true;
     notifyListeners();
@@ -498,18 +614,17 @@ class AppState extends ChangeNotifier {
     int? totalXaf,
     double? quantityKg,
   }) {
-    _auditLog.insert(
-      0,
-      AuditEntry(
-        id: 'log-${DateTime.now().microsecondsSinceEpoch}',
-        timestamp: DateTime.now(),
-        userName: _operator.name,
-        action: action,
-        type: type,
-        totalXaf: totalXaf,
-        quantityKg: quantityKg,
-      ),
+    final AuditEntry entry = AuditEntry(
+      id: 'log-${DateTime.now().microsecondsSinceEpoch}',
+      timestamp: DateTime.now(),
+      userName: _operator.name,
+      action: action,
+      type: type,
+      totalXaf: totalXaf,
+      quantityKg: quantityKg,
     );
+    _auditLog.insert(0, entry);
+    unawaited(_db.insertAuditLog(entry));
   }
 
   /// Sequential reference code for a product created in-session.

@@ -16,9 +16,11 @@
 - [x] Updated 9-item French animal feed catalog (Maïs, Soja, Concentré, Arachide, Palmiste, Son, Coquille, Poisson, Prémix) with exact FCFA/kg prices
 - [x] flutter analyze — 0 issues found
 - [x] flutter test — all 28 tests pass (390x844 responsive, narrow handset, design review snapshots)
-- [x] Release APKs rebuilt (split-per-abi)
-- [ ] Milestone: Local persistence (SQLite/Drift or Hive/SharedPreferences) for offline transactions, audit logs, and custom products
-- [ ] Milestone: ESC/POS thermal receipt printing or shareable PDF cash invoice generation
-- [ ] Milestone: Daily cash reconciliation & end-of-shift reporting
+- [x] Sales visibility toggle (eye SVG icon) & 4-slide homepage hero carousel
+- [x] Milestone 1: Local SQLite persistence matching Supabase schema (products, sales, audit log, cash shifts)
+- [x] Milestone 3: Daily cash reconciliation, formal Z-Report archiving & export (CSV & formatted text)
+- [ ] Milestone 2 (Deferred): ESC/POS thermal receipt printing & shareable invoices (after Supabase backend setup)
+- [x] Verify static analysis (flutter analyze - 0 issues) & automated test suite (33 tests pass)
+- [x] Rebuild release APKs (split-per-abi: armeabi-v7a 14.9MB, arm64-v8a 17.4MB, x86_64 18.8MB)
 
 <!-- Save this file and the focusChain list will be updated in the task -->

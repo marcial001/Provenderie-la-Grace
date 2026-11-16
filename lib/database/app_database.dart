@@ -1,0 +1,427 @@
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+import '../data/mock_data.dart';
+import '../models/audit_entry.dart';
+import '../models/cash_shift.dart';
+import '../models/operator_profile.dart';
+import '../models/product.dart';
+import '../models/sale_record.dart';
+
+/// Database service providing offline-first local SQLite persistence.
+///
+/// Schema matches PostgreSQL / Supabase for seamless upcoming backend migration.
+/// Handles seeding, migrations, and automatic in-memory fallback for test environments.
+class AppDatabase {
+  AppDatabase._();
+  static final AppDatabase instance = AppDatabase._();
+
+  Database? _db;
+  bool _useInMemoryFallback = false;
+
+  // In-memory cache fallback used when native SQLite bindings are unavailable (e.g. unit tests)
+  final List<Product> _fallbackProducts = <Product>[];
+  final List<AuditEntry> _fallbackAuditLogs = <AuditEntry>[];
+  final List<SaleRecord> _fallbackSales = <SaleRecord>[];
+  final List<CashShift> _fallbackShifts = <CashShift>[];
+  OperatorProfile? _fallbackProfile;
+
+  /// Returns the active SQLite database instance, opening it if not already opened.
+  Future<Database?> get database async {
+    if (_useInMemoryFallback) return null;
+    if (_db != null && _db!.isOpen) return _db;
+
+    try {
+      final String dbPath = await getDatabasesPath();
+      final String path = p.join(dbPath, 'provenderie_la_grace.db');
+
+      _db = await openDatabase(
+        path,
+        version: 1,
+        onCreate: _onCreate,
+      );
+      return _db;
+    } catch (e) {
+      debugPrint('SQLite openDatabase failed: $e. Using in-memory fallback.');
+      _useInMemoryFallback = true;
+      _seedFallbackData();
+      return null;
+    }
+  }
+
+  /// Configures the database to run in-memory for testing.
+  @visibleForTesting
+  void enableInMemoryFallbackForTesting() {
+    _useInMemoryFallback = true;
+    _seedFallbackData();
+  }
+
+  void _seedFallbackData() {
+    if (_fallbackProducts.isEmpty) {
+      _fallbackProducts.addAll(MockData.products);
+    }
+    if (_fallbackAuditLogs.isEmpty) {
+      _fallbackAuditLogs.addAll(MockData.auditLog);
+    }
+    _fallbackProfile ??= MockData.operator;
+  }
+
+  Future<void> _onCreate(Database db, int version) async {
+    // 1. Products table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS products (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        stock_kg REAL NOT NULL,
+        min_threshold_kg REAL NOT NULL,
+        price_per_kg_xaf INTEGER NOT NULL,
+        bag_size_kg INTEGER NOT NULL,
+        code TEXT NOT NULL,
+        image_url TEXT NOT NULL,
+        description TEXT,
+        composition TEXT,
+        instructions TEXT
+      )
+    ''');
+
+    // 2. Sales table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS sales (
+        id TEXT PRIMARY KEY,
+        receipt_number TEXT NOT NULL,
+        cashier_name TEXT NOT NULL,
+        total_amount_xaf INTEGER NOT NULL,
+        cash_tendered_xaf INTEGER NOT NULL,
+        change_given_xaf INTEGER NOT NULL,
+        total_kg REAL NOT NULL,
+        items_count INTEGER NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    // 3. Sale Items table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS sale_items (
+        id TEXT PRIMARY KEY,
+        sale_id TEXT NOT NULL,
+        product_id TEXT NOT NULL,
+        product_name TEXT NOT NULL,
+        quantity_kg REAL NOT NULL,
+        unit_price_xaf INTEGER NOT NULL,
+        line_total_xaf INTEGER NOT NULL,
+        FOREIGN KEY (sale_id) REFERENCES sales (id) ON DELETE CASCADE
+      )
+    ''');
+
+    // 4. Audit Log table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS audit_logs (
+        id TEXT PRIMARY KEY,
+        timestamp TEXT NOT NULL,
+        user_name TEXT NOT NULL,
+        action TEXT NOT NULL,
+        type TEXT NOT NULL,
+        total_xaf INTEGER,
+        quantity_kg REAL
+      )
+    ''');
+
+    // 5. Cash Shifts table (Z-reports & Cash reconciliation)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS cash_shifts (
+        id TEXT PRIMARY KEY,
+        shift_number TEXT NOT NULL,
+        cashier_name TEXT NOT NULL,
+        opened_at TEXT NOT NULL,
+        closed_at TEXT,
+        opening_float_xaf INTEGER NOT NULL,
+        total_sales_count INTEGER NOT NULL,
+        total_sales_xaf INTEGER NOT NULL,
+        expected_cash_xaf INTEGER NOT NULL,
+        counted_cash_xaf INTEGER NOT NULL,
+        discrepancy_xaf INTEGER NOT NULL,
+        notes TEXT,
+        is_closed INTEGER NOT NULL
+      )
+    ''');
+
+    // 6. Operator Profile table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS operator_profile (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        avatar_index INTEGER NOT NULL,
+        is_online INTEGER NOT NULL,
+        sales_today_xaf INTEGER NOT NULL
+      )
+    ''');
+
+    // Seed initial data
+    for (final Product p in MockData.products) {
+      await db.insert(
+        'products',
+        p.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+
+    for (final AuditEntry a in MockData.auditLog) {
+      await db.insert(
+        'audit_logs',
+        a.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    }
+
+    await db.insert(
+      'operator_profile',
+      <String, dynamic>{
+        'id': 1,
+        ...MockData.operator.toMap(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Products Persistence
+  // ---------------------------------------------------------------------------
+
+  Future<List<Product>> loadProducts() async {
+    final Database? db = await database;
+    if (db == null) {
+      return List<Product>.of(_fallbackProducts);
+    }
+
+    final List<Map<String, dynamic>> rows = await db.query(
+      'products',
+      orderBy: 'name ASC',
+    );
+
+    if (rows.isEmpty) {
+      // Seed if empty
+      for (final Product p in MockData.products) {
+        await db.insert('products', p.toMap());
+      }
+      return List<Product>.of(MockData.products);
+    }
+
+    return rows.map(Product.fromMap).toList();
+  }
+
+  Future<void> saveProduct(Product product) async {
+    final Database? db = await database;
+    if (db == null) {
+      final int idx =
+          _fallbackProducts.indexWhere((Product p) => p.id == product.id);
+      if (idx >= 0) {
+        _fallbackProducts[idx] = product;
+      } else {
+        _fallbackProducts.add(product);
+      }
+      return;
+    }
+
+    await db.insert(
+      'products',
+      product.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> updateProductStock(String productId, double newStockKg) async {
+    final Database? db = await database;
+    if (db == null) {
+      final int idx =
+          _fallbackProducts.indexWhere((Product p) => p.id == productId);
+      if (idx >= 0) {
+        _fallbackProducts[idx] =
+            _fallbackProducts[idx].copyWith(stockKg: newStockKg);
+      }
+      return;
+    }
+
+    await db.update(
+      'products',
+      <String, dynamic>{'stock_kg': newStockKg},
+      where: 'id = ?',
+      whereArgs: <dynamic>[productId],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sales & Receipts Persistence
+  // ---------------------------------------------------------------------------
+
+  Future<void> recordSale(SaleRecord sale) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackSales.insert(0, sale);
+      return;
+    }
+
+    await db.transaction((Transaction txn) async {
+      await txn.insert(
+        'sales',
+        sale.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+
+      for (final SaleItemRecord item in sale.items) {
+        await txn.insert(
+          'sale_items',
+          item.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+  }
+
+  Future<List<SaleRecord>> loadSales() async {
+    final Database? db = await database;
+    if (db == null) {
+      return List<SaleRecord>.of(_fallbackSales);
+    }
+
+    final List<Map<String, dynamic>> saleRows = await db.query(
+      'sales',
+      orderBy: 'created_at DESC',
+    );
+
+    final List<SaleRecord> sales = <SaleRecord>[];
+    for (final Map<String, dynamic> row in saleRows) {
+      final String saleId = row['id'] as String;
+      final List<Map<String, dynamic>> itemRows = await db.query(
+        'sale_items',
+        where: 'sale_id = ?',
+        whereArgs: <dynamic>[saleId],
+      );
+      final List<SaleItemRecord> items =
+          itemRows.map(SaleItemRecord.fromMap).toList();
+      sales.add(SaleRecord.fromMap(row, items));
+    }
+
+    return sales;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Audit Logs Persistence
+  // ---------------------------------------------------------------------------
+
+  Future<List<AuditEntry>> loadAuditLogs() async {
+    final Database? db = await database;
+    if (db == null) {
+      return List<AuditEntry>.of(_fallbackAuditLogs);
+    }
+
+    final List<Map<String, dynamic>> rows = await db.query(
+      'audit_logs',
+      orderBy: 'timestamp DESC',
+    );
+
+    if (rows.isEmpty) {
+      for (final AuditEntry a in MockData.auditLog) {
+        await db.insert('audit_logs', a.toMap());
+      }
+      return List<AuditEntry>.of(MockData.auditLog);
+    }
+
+    return rows.map(AuditEntry.fromMap).toList();
+  }
+
+  Future<void> insertAuditLog(AuditEntry entry) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackAuditLogs.insert(0, entry);
+      return;
+    }
+
+    await db.insert(
+      'audit_logs',
+      entry.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cash Shifts Persistence (Milestone 3: Daily Reconciliation & Z-Reports)
+  // ---------------------------------------------------------------------------
+
+  Future<List<CashShift>> loadCashShifts() async {
+    final Database? db = await database;
+    if (db == null) {
+      return List<CashShift>.of(_fallbackShifts);
+    }
+
+    final List<Map<String, dynamic>> rows = await db.query(
+      'cash_shifts',
+      orderBy: 'opened_at DESC',
+    );
+
+    return rows.map(CashShift.fromMap).toList();
+  }
+
+  Future<void> insertCashShift(CashShift shift) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackShifts.insert(0, shift);
+      return;
+    }
+
+    await db.insert(
+      'cash_shifts',
+      shift.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Operator Profile Persistence
+  // ---------------------------------------------------------------------------
+
+  Future<OperatorProfile> loadOperatorProfile() async {
+    final Database? db = await database;
+    if (db == null) {
+      return _fallbackProfile ?? MockData.operator;
+    }
+
+    final List<Map<String, dynamic>> rows = await db.query(
+      'operator_profile',
+      where: 'id = 1',
+    );
+
+    if (rows.isEmpty) {
+      await db.insert(
+        'operator_profile',
+        <String, dynamic>{
+          'id': 1,
+          ...MockData.operator.toMap(),
+        },
+      );
+      return MockData.operator;
+    }
+
+    return OperatorProfile.fromMap(rows.first);
+  }
+
+  Future<void> saveOperatorProfile(OperatorProfile profile) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackProfile = profile;
+      return;
+    }
+
+    await db.insert(
+      'operator_profile',
+      <String, dynamic>{
+        'id': 1,
+        ...profile.toMap(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+}

@@ -525,5 +525,64 @@ void main() {
 
     expect(find.textContaining('products found'), findsOneWidget);
   });
+
+  testWidgets('cashier shift closure records official Z-report and tracks discrepancy', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    state.setRole('Cashier');
+    await pumpApp(tester, state: state);
+
+    await goTo(tester, 'Reports');
+
+    // Verify cashier journal closure banner is visible
+    expect(find.text('Fin de Relève & Clôture'), findsOneWidget);
+    expect(find.text('Clôturer la caisse'), findsOneWidget);
+
+    // Tap to open blind count dialog
+    await tester.tap(find.text('Clôturer la caisse'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clôture de Caisse'), findsOneWidget);
+    expect(find.text('Espèces physiques comptées (FCFA)'), findsOneWidget);
+
+    // Enter counted physical cash in drawer (50,000 FCFA vs expected 67,500 FCFA -> deficit of 17,500 FCFA)
+    await tester.enterText(find.byType(TextField).last, '50000');
+    await tester.pumpAndSettle();
+
+    // Confirm shift closure
+    await tester.tap(find.text('Valider Clôture'));
+    await tester.pumpAndSettle();
+
+    // Verify shift was archived in state
+    expect(state.cashShifts.length, 1);
+    final shift = state.cashShifts.first;
+    expect(shift.shiftNumber, startsWith('Z-'));
+    expect(shift.countedCashXaf, 50000);
+    expect(shift.discrepancyXaf, -17500); // Déficit of 17,500 XAF
+    expect(shift.status.label, 'Déficit');
+
+    // Switch to Manager to verify Z-Reports section
+    state.setRole('Manager');
+    await tester.pumpAndSettle();
+
+    // Scroll down to Z-Reports section
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
+    await tester.pumpAndSettle();
+
+    expect(find.text('RAPPORTS Z & CLÔTURES'), findsOneWidget);
+    expect(find.text(shift.shiftNumber), findsOneWidget);
+
+    // Tap to view Z-report details
+    await tester.tap(find.text('Voir le détail').first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Détail Z-'), findsOneWidget);
+    expect(find.text('Fermer'), findsOneWidget);
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
+
+    await flushToast(tester);
+  });
 }
 

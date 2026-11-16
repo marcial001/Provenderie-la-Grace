@@ -132,4 +132,44 @@ class Product {
       instructions: instructions ?? this.instructions,
     );
   }
+
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'name': name,
+        'category': category.name,
+        'stock_kg': stockKg,
+        'min_threshold_kg': minThresholdKg,
+        'price_per_kg_xaf': pricePerKgXaf,
+        'bag_size_kg': bagSizeKg,
+        'code': code,
+        'image_url': imageUrl,
+        'description': description,
+        'composition': composition,
+        'instructions': instructions,
+      };
+
+  factory Product.fromMap(Map<String, dynamic> map) {
+    ProductCategory cat = ProductCategory.poultryFeed;
+    final String catStr = map['category'] as String? ?? '';
+    for (final ProductCategory c in ProductCategory.values) {
+      if (c.name == catStr || c.label == catStr) {
+        cat = c;
+        break;
+      }
+    }
+    return Product(
+      id: map['id'] as String,
+      name: map['name'] as String,
+      category: cat,
+      stockKg: (map['stock_kg'] as num).toDouble(),
+      minThresholdKg: (map['min_threshold_kg'] as num).toDouble(),
+      pricePerKgXaf: (map['price_per_kg_xaf'] as num).toInt(),
+      bagSizeKg: (map['bag_size_kg'] as num).toInt(),
+      code: map['code'] as String? ?? '',
+      imageUrl: map['image_url'] as String? ?? '',
+      description: map['description'] as String?,
+      composition: map['composition'] as String?,
+      instructions: map['instructions'] as String?,
+    );
+  }
 }

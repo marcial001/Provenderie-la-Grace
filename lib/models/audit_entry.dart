@@ -45,4 +45,34 @@ class AuditEntry {
   /// Tonnage sold, in kilograms. Only sales carry it, so the day's sold weight
   /// can be summed from the log rather than restated on each screen.
   final double? quantityKg;
+
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'timestamp': timestamp.toIso8601String(),
+        'user_name': userName,
+        'action': action,
+        'type': type.name,
+        'total_xaf': totalXaf,
+        'quantity_kg': quantityKg,
+      };
+
+  factory AuditEntry.fromMap(Map<String, dynamic> map) {
+    AuditActionType actionType = AuditActionType.sale;
+    final String typeStr = map['type'] as String? ?? '';
+    for (final AuditActionType t in AuditActionType.values) {
+      if (t.name == typeStr || t.label == typeStr) {
+        actionType = t;
+        break;
+      }
+    }
+    return AuditEntry(
+      id: map['id'] as String,
+      timestamp: DateTime.parse(map['timestamp'] as String),
+      userName: map['user_name'] as String,
+      action: map['action'] as String,
+      type: actionType,
+      totalXaf: (map['total_xaf'] as num?)?.toInt(),
+      quantityKg: (map['quantity_kg'] as num?)?.toDouble(),
+    );
+  }
 }

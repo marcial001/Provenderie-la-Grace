@@ -36,7 +36,6 @@ class _HeroCarouselState extends State<HeroCarousel> {
       actionLabel: 'Découvrir',
       actionIcon: Icons.arrow_forward,
       icon: Icons.storefront_rounded,
-      imagePath: 'assets/images/hero/hero_welcome.jpg',
       gradientColors: <Color>[Color(0xFF14532D), Color(0xFF1B4D3E)],
       targetSection: AppSection.inventory,
     ),
@@ -48,7 +47,6 @@ class _HeroCarouselState extends State<HeroCarousel> {
       actionLabel: 'Nos produits',
       actionIcon: Icons.grid_view_rounded,
       icon: Icons.inventory_2_rounded,
-      imagePath: 'assets/images/hero/hero_catalog.jpg',
       gradientColors: <Color>[Color(0xFF1B4D3E), Color(0xFF047857)],
       targetSection: AppSection.inventory,
     ),
@@ -60,7 +58,6 @@ class _HeroCarouselState extends State<HeroCarousel> {
       actionLabel: 'Ouvrir la caisse',
       actionIcon: Icons.calculate_rounded,
       icon: Icons.payments_rounded,
-      imagePath: 'assets/images/hero/hero_pos.jpg',
       gradientColors: <Color>[Color(0xFF1E3A2F), Color(0xFF285244)],
       opensPosCart: true,
     ),
@@ -72,7 +69,6 @@ class _HeroCarouselState extends State<HeroCarousel> {
       actionLabel: 'Gérer le stock',
       actionIcon: Icons.warehouse_rounded,
       icon: Icons.warehouse_rounded,
-      imagePath: 'assets/images/hero/hero_stock.jpg',
       gradientColors: <Color>[Color(0xFF134E4A), Color(0xFF0F3D39)],
       targetSection: AppSection.stock,
     ),
@@ -192,7 +188,6 @@ class _HeroSlideData {
     required this.actionIcon,
     required this.icon,
     required this.gradientColors,
-    this.imagePath,
     this.targetSection,
     this.opensPosCart = false,
   });
@@ -203,7 +198,6 @@ class _HeroSlideData {
   final String actionLabel;
   final IconData actionIcon;
   final IconData icon;
-  final String? imagePath;
   final List<Color> gradientColors;
   final AppSection? targetSection;
   final bool opensPosCart;
@@ -241,37 +235,6 @@ class _HeroSlideCard extends StatelessWidget {
         borderRadius: AppRadius.cardBorder,
         child: Stack(
           children: <Widget>[
-            // Photographic background image (lightweight bundled asset)
-            if (slide.imagePath != null)
-              Positioned.fill(
-                child: Image.asset(
-                  slide.imagePath!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (
-                    BuildContext _,
-                    Object _,
-                    StackTrace? _,
-                  ) =>
-                      const SizedBox.shrink(),
-                ),
-              ),
-
-            // Gradient scrim overlay ensuring high contrast and brand tinting
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: <Color>[
-                      slide.gradientColors.first.withValues(alpha: 0.90),
-                      slide.gradientColors.last.withValues(alpha: 0.82),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-              ),
-            ),
-
             // Subtle watermark icon background
             Positioned(
               right: -14,
