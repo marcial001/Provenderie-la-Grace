@@ -113,10 +113,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.agriculture,
-                        size: 36,
-                        color: AppColors.accentBright,
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        'assets/images/logo/logo.png',
+                        width: 64,
+                        height: 64,
+                        fit: BoxFit.cover,
+                        errorBuilder: (
+                          BuildContext _,
+                          Object _,
+                          StackTrace? _,
+                        ) =>
+                            const Icon(
+                          Icons.agriculture,
+                          size: 36,
+                          color: AppColors.accentBright,
+                        ),
                       ),
                     ),
                   ),
