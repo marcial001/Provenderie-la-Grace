@@ -38,8 +38,9 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 1,
+        version: 2,
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       );
       return _db;
     } catch (e) {
@@ -61,10 +62,19 @@ class AppDatabase {
     if (_fallbackProducts.isEmpty) {
       _fallbackProducts.addAll(MockData.products);
     }
-    if (_fallbackAuditLogs.isEmpty) {
-      _fallbackAuditLogs.addAll(MockData.auditLog);
+    _fallbackProfile ??= MockData.operator.copyWith(salesTodayXaf: 0);
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Purge legacy mock logs and products so Supabase live data takes over seamlessly
+      await db.delete('audit_logs');
+      await db.delete('products');
+      await db.update(
+        'operator_profile',
+        <String, dynamic>{'sales_today_xaf': 0},
+      );
     }
-    _fallbackProfile ??= MockData.operator;
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -169,19 +179,11 @@ class AppDatabase {
       );
     }
 
-    for (final AuditEntry a in MockData.auditLog) {
-      await db.insert(
-        'audit_logs',
-        a.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    }
-
     await db.insert(
       'operator_profile',
       <String, dynamic>{
         'id': 1,
-        ...MockData.operator.toMap(),
+        ...MockData.operator.copyWith(salesTodayXaf: 0).toMap(),
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -306,6 +308,36 @@ class AppDatabase {
     }
 
     return sales;
+  }
+
+  /// Replaces local sales cache with cloud sales fetched from Supabase.
+  Future<void> replaceSales(List<SaleRecord> sales) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackSales
+        ..clear()
+        ..addAll(sales);
+      return;
+    }
+
+    await db.transaction((Transaction txn) async {
+      await txn.delete('sale_items');
+      await txn.delete('sales');
+      for (final SaleRecord sale in sales) {
+        await txn.insert(
+          'sales',
+          sale.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        for (final SaleItemRecord item in sale.items) {
+          await txn.insert(
+            'sale_items',
+            item.toMap(),
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+        }
+      }
+    });
   }
 
   // ---------------------------------------------------------------------------

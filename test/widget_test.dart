@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
 import 'package:provenderie_la_grace/components/avatar_circle.dart';
+import 'package:provenderie_la_grace/components/count_badge.dart';
 import 'package:provenderie_la_grace/components/feed_thumbnail.dart';
 import 'package:provenderie_la_grace/features/home/widgets/hero_carousel.dart';
 import 'package:provenderie_la_grace/models/audit_entry.dart';
+import 'package:provenderie_la_grace/models/operator_profile.dart';
 import 'package:provenderie_la_grace/state/app_state.dart';
 
 /// Simulates the target handset (390 × 844, as in the wireframe) so every test
@@ -182,7 +184,7 @@ void main() {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
 
-    expect(find.text('0'), findsNothing);
+    expect(find.byType(CountBadge), findsNothing);
 
     state.addToCart(state.products[0], 25);
     await tester.pumpAndSettle();
@@ -466,7 +468,16 @@ void main() {
   testWidgets('sales visibility toggle hides and unhides sales figures', (
     WidgetTester tester,
   ) async {
-    final AppState state = AppState();
+    final AppState state = AppState(
+      operator: const OperatorProfile(
+        name: 'M.c',
+        role: 'Manager',
+        phone: '656597174',
+        avatarIndex: 0,
+        isOnline: true,
+        salesTodayXaf: 310000,
+      ),
+    );
     await pumpApp(tester, state: state);
 
     // Initial state: sales figure visible on home dashboard (310 000 FCFA)

@@ -186,7 +186,7 @@ abstract final class MockData {
     phone: '656597174',
     avatarIndex: 0,
     isOnline: true,
-    salesTodayXaf: 310000,
+    salesTodayXaf: 0,
   );
 
   /// Opening state of the audit log, newest entry first.

@@ -49,7 +49,6 @@ class AppState extends ChangeNotifier {
 
   // Baseline figures the wireframe hard-codes on the dashboard.
   static const int _salesDeltaPercent = 12;
-  static const int _profitTodayXaf = 68200;
   static const int _averageMarginPercent = 22;
 
   final List<Product> _products;
@@ -162,10 +161,10 @@ class AppState extends ChangeNotifier {
   /// Estimated profit today based on real sales (~22% gross margin).
   int get profitTodayXaf {
     final int sales = salesTodayXaf;
-    if (sales > 0 && sales != _operator.salesTodayXaf) {
+    if (sales > 0) {
       return (sales * (_averageMarginPercent / 100)).round();
     }
-    return _profitTodayXaf;
+    return 0;
   }
 
   /// Headline figures for the dashboard cards.
@@ -419,20 +418,37 @@ class AppState extends ChangeNotifier {
           ..addAll(cloudLogs);
         unawaited(_db.replaceAuditLogs(cloudLogs));
 
-        final int todaySalesSum = _auditLog
-            .where((AuditEntry e) =>
-                e.type == AuditActionType.sale &&
-                e.timestamp.year == DateTime.now().year &&
-                e.timestamp.month == DateTime.now().month &&
-                e.timestamp.day == DateTime.now().day &&
-                e.totalXaf != null)
-            .fold<int>(0, (int sum, AuditEntry e) => sum + e.totalXaf!);
-        if (todaySalesSum > 0) {
-          _operator = _operator.copyWith(salesTodayXaf: todaySalesSum);
-          unawaited(_db.saveOperatorProfile(_operator));
-        }
-        notifyListeners();
       }
+      notifyListeners();
+
+      final List<SaleRecord> cloudSales =
+          await SupabaseService.instance.fetchSales();
+      if (cloudSales.isNotEmpty) {
+        unawaited(_db.replaceSales(cloudSales));
+      }
+
+      final DateTime now = DateTime.now();
+      int todaySalesSum = _auditLog
+          .where((AuditEntry e) =>
+              e.type == AuditActionType.sale &&
+              e.timestamp.year == now.year &&
+              e.timestamp.month == now.month &&
+              e.timestamp.day == now.day &&
+              e.totalXaf != null)
+          .fold<int>(0, (int sum, AuditEntry e) => sum + e.totalXaf!);
+
+      if (todaySalesSum == 0 && cloudSales.isNotEmpty) {
+        todaySalesSum = cloudSales
+            .where((SaleRecord s) =>
+                s.createdAt.year == now.year &&
+                s.createdAt.month == now.month &&
+                s.createdAt.day == now.day)
+            .fold<int>(0, (int sum, SaleRecord s) => sum + s.totalAmountXaf);
+      }
+
+      _operator = _operator.copyWith(salesTodayXaf: todaySalesSum);
+      unawaited(_db.saveOperatorProfile(_operator));
+      notifyListeners();
 
       // Realtime listener for cross-terminal product & stock updates
       SupabaseService.instance.subscribeToProductChanges(
@@ -450,6 +466,40 @@ class AppState extends ChangeNotifier {
             notifyListeners();
           } catch (e) {
             debugPrint('Realtime product parse error: $e');
+          }
+        },
+      );
+
+      // Realtime listener for cross-terminal new sales
+      SupabaseService.instance.subscribeToSaleChanges(
+        onSaleAdded: (Map<String, dynamic> row) {
+          try {
+            final int amount = (row['total_amount_xaf'] as num?)?.toInt() ?? 0;
+            if (amount > 0) {
+              _operator = _operator.copyWith(
+                salesTodayXaf: _operator.salesTodayXaf + amount,
+              );
+              unawaited(_db.saveOperatorProfile(_operator));
+              notifyListeners();
+            }
+          } catch (e) {
+            debugPrint('Realtime sale parse error: $e');
+          }
+        },
+      );
+
+      // Realtime listener for cross-terminal audit trail
+      SupabaseService.instance.subscribeToAuditLogChanges(
+        onLogAdded: (Map<String, dynamic> row) {
+          try {
+            final AuditEntry entry = AuditEntry.fromMap(row);
+            if (!_auditLog.any((AuditEntry e) => e.id == entry.id)) {
+              _auditLog.insert(0, entry);
+              unawaited(_db.insertAuditLog(entry));
+              notifyListeners();
+            }
+          } catch (e) {
+            debugPrint('Realtime audit log parse error: $e');
           }
         },
       );

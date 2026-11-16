@@ -221,4 +221,50 @@ class SupabaseService {
       return null;
     }
   }
+
+  /// Subscribes to realtime updates on sales.
+  RealtimeChannel? subscribeToSaleChanges({
+    required void Function(Map<String, dynamic> payload) onSaleAdded,
+  }) {
+    if (!_isInitialized) return null;
+    try {
+      return Supabase.instance.client
+          .channel('public:sales')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'sales',
+            callback: (PostgresChangePayload payload) {
+              onSaleAdded(payload.newRecord);
+            },
+          )
+          .subscribe();
+    } catch (e) {
+      debugPrint('Supabase subscribeToSaleChanges error: $e');
+      return null;
+    }
+  }
+
+  /// Subscribes to realtime updates on audit logs.
+  RealtimeChannel? subscribeToAuditLogChanges({
+    required void Function(Map<String, dynamic> payload) onLogAdded,
+  }) {
+    if (!_isInitialized) return null;
+    try {
+      return Supabase.instance.client
+          .channel('public:audit_logs')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'audit_logs',
+            callback: (PostgresChangePayload payload) {
+              onLogAdded(payload.newRecord);
+            },
+          )
+          .subscribe();
+    } catch (e) {
+      debugPrint('Supabase subscribeToAuditLogChanges error: $e');
+      return null;
+    }
+  }
 }
