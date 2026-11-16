@@ -246,6 +246,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 0);
+    // Verify visual confirmation dialog appears
+    expect(find.text('Vente confirmée avec succès !'), findsOneWidget);
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
+
     // Stock never goes negative: selling more than the shelf holds empties it.
     expect(
       state.products.first.stockKg,

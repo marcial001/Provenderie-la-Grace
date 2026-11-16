@@ -512,9 +512,9 @@ class AppState extends ChangeNotifier {
   ///
   /// Settlement is cash only — the shop trades over a local counter — so the
   /// sale is recorded without a payment method. Persists changes to SQLite.
-  void confirmSale({int? cashGivenXaf, int? changeDueXaf}) {
+  SaleRecord? confirmSale({int? cashGivenXaf, int? changeDueXaf}) {
     if (_cart.isEmpty) {
-      return;
+      return null;
     }
 
     final List<CartLine> sold = List<CartLine>.of(_cart);
@@ -595,6 +595,7 @@ class AppState extends ChangeNotifier {
     } else {
       showToast('Sale of $total XAF confirmed. Receipt sent to printer.');
     }
+    return sale;
   }
 
   /// Records a cash shift closure (clôture de caisse / Rapport Z), saves it to SQLite, and writes an audit log.
