@@ -424,4 +424,38 @@ class AppDatabase {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
+
+  /// Replaces local products cache with latest cloud catalog.
+  Future<void> replaceProducts(List<Product> products) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackProducts
+        ..clear()
+        ..addAll(products);
+      return;
+    }
+    await db.transaction((Transaction txn) async {
+      await txn.delete('products');
+      for (final Product p in products) {
+        await txn.insert('products', p.toMap());
+      }
+    });
+  }
+
+  /// Replaces local audit logs cache with latest cloud logs.
+  Future<void> replaceAuditLogs(List<AuditEntry> logs) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackAuditLogs
+        ..clear()
+        ..addAll(logs);
+      return;
+    }
+    await db.transaction((Transaction txn) async {
+      await txn.delete('audit_logs');
+      for (final AuditEntry l in logs) {
+        await txn.insert('audit_logs', l.toMap());
+      }
+    });
+  }
 }

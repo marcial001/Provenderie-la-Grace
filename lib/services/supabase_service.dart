@@ -112,6 +112,23 @@ class SupabaseService {
     }
   }
 
+  /// Fetches sales from Supabase `sales` table.
+  Future<List<SaleRecord>> fetchSales() async {
+    if (!_isInitialized) return <SaleRecord>[];
+    try {
+      final List<dynamic> response = await Supabase.instance.client
+          .from('sales')
+          .select()
+          .order('created_at', ascending: false);
+      return response
+          .map((dynamic item) => SaleRecord.fromMap(item as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Supabase fetchSales error: $e');
+      return <SaleRecord>[];
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Cash Shifts (Rapports Z)
   // ---------------------------------------------------------------------------

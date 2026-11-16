@@ -142,14 +142,40 @@ class AppState extends ChangeNotifier {
   /// Number of references at or below their minimum threshold.
   int get criticalCount => criticalProducts.length;
 
+  /// Total sales amount recorded today in XAF, dynamically computed from real sales / audit logs today.
+  int get salesTodayXaf {
+    final DateTime now = DateTime.now();
+    final int todaySalesSum = _auditLog
+        .where((AuditEntry e) =>
+            e.type == AuditActionType.sale &&
+            e.timestamp.year == now.year &&
+            e.timestamp.month == now.month &&
+            e.timestamp.day == now.day &&
+            e.totalXaf != null)
+        .fold<int>(0, (int sum, AuditEntry e) => sum + e.totalXaf!);
+    if (todaySalesSum > 0) {
+      return todaySalesSum;
+    }
+    return _operator.salesTodayXaf;
+  }
+
+  /// Estimated profit today based on real sales (~22% gross margin).
+  int get profitTodayXaf {
+    final int sales = salesTodayXaf;
+    if (sales > 0 && sales != _operator.salesTodayXaf) {
+      return (sales * (_averageMarginPercent / 100)).round();
+    }
+    return _profitTodayXaf;
+  }
+
   /// Headline figures for the dashboard cards.
   DashboardMetrics get metrics => DashboardMetrics(
-        salesTodayXaf: _operator.salesTodayXaf,
+        salesTodayXaf: salesTodayXaf,
         salesDeltaPercent: _salesDeltaPercent,
         totalStockKg: totalStockKg,
         activeReferences: _products.length,
         criticalCount: criticalCount,
-        profitTodayXaf: _profitTodayXaf,
+        profitTodayXaf: profitTodayXaf,
         averageMarginPercent: _averageMarginPercent,
       );
 
@@ -369,20 +395,18 @@ class AppState extends ChangeNotifier {
         _products
           ..clear()
           ..addAll(cloudProducts);
-        for (final Product p in cloudProducts) {
-          unawaited(_db.saveProduct(p));
-        }
+        unawaited(_db.replaceProducts(cloudProducts));
         notifyListeners();
       }
 
       final List<CashShift> cloudShifts =
           await SupabaseService.instance.fetchCashShifts();
       if (cloudShifts.isNotEmpty) {
+        _cashShifts
+          ..clear()
+          ..addAll(cloudShifts);
         for (final CashShift s in cloudShifts) {
-          if (!_cashShifts.any((CashShift cs) => cs.id == s.id)) {
-            _cashShifts.add(s);
-            unawaited(_db.insertCashShift(s));
-          }
+          unawaited(_db.insertCashShift(s));
         }
         notifyListeners();
       }
@@ -390,11 +414,22 @@ class AppState extends ChangeNotifier {
       final List<AuditEntry> cloudLogs =
           await SupabaseService.instance.fetchAuditLogs();
       if (cloudLogs.isNotEmpty) {
-        for (final AuditEntry l in cloudLogs) {
-          if (!_auditLog.any((AuditEntry al) => al.id == l.id)) {
-            _auditLog.add(l);
-            unawaited(_db.insertAuditLog(l));
-          }
+        _auditLog
+          ..clear()
+          ..addAll(cloudLogs);
+        unawaited(_db.replaceAuditLogs(cloudLogs));
+
+        final int todaySalesSum = _auditLog
+            .where((AuditEntry e) =>
+                e.type == AuditActionType.sale &&
+                e.timestamp.year == DateTime.now().year &&
+                e.timestamp.month == DateTime.now().month &&
+                e.timestamp.day == DateTime.now().day &&
+                e.totalXaf != null)
+            .fold<int>(0, (int sum, AuditEntry e) => sum + e.totalXaf!);
+        if (todaySalesSum > 0) {
+          _operator = _operator.copyWith(salesTodayXaf: todaySalesSum);
+          unawaited(_db.saveOperatorProfile(_operator));
         }
         notifyListeners();
       }
