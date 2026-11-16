@@ -13,6 +13,7 @@ import '../models/operator_profile.dart';
 import '../models/product.dart';
 import '../models/sale_record.dart';
 import '../navigation/app_section.dart';
+import '../services/supabase_service.dart';
 
 /// Screen-level application state.
 ///
@@ -349,8 +350,76 @@ class AppState extends ChangeNotifier {
           ..addAll(dbShifts);
       }
       notifyListeners();
+
+      // Background cloud sync via Supabase (if connected)
+      if (SupabaseService.instance.isInitialized) {
+        unawaited(_syncWithSupabase());
+      }
     } catch (e) {
       debugPrint('AppState initFromDatabase error: $e');
+    }
+  }
+
+  /// Synchronizes catalog, shifts, and audit logs with Supabase cloud.
+  Future<void> _syncWithSupabase() async {
+    try {
+      final List<Product> cloudProducts =
+          await SupabaseService.instance.fetchProducts();
+      if (cloudProducts.isNotEmpty) {
+        _products
+          ..clear()
+          ..addAll(cloudProducts);
+        for (final Product p in cloudProducts) {
+          unawaited(_db.saveProduct(p));
+        }
+        notifyListeners();
+      }
+
+      final List<CashShift> cloudShifts =
+          await SupabaseService.instance.fetchCashShifts();
+      if (cloudShifts.isNotEmpty) {
+        for (final CashShift s in cloudShifts) {
+          if (!_cashShifts.any((CashShift cs) => cs.id == s.id)) {
+            _cashShifts.add(s);
+            unawaited(_db.insertCashShift(s));
+          }
+        }
+        notifyListeners();
+      }
+
+      final List<AuditEntry> cloudLogs =
+          await SupabaseService.instance.fetchAuditLogs();
+      if (cloudLogs.isNotEmpty) {
+        for (final AuditEntry l in cloudLogs) {
+          if (!_auditLog.any((AuditEntry al) => al.id == l.id)) {
+            _auditLog.add(l);
+            unawaited(_db.insertAuditLog(l));
+          }
+        }
+        notifyListeners();
+      }
+
+      // Realtime listener for cross-terminal product & stock updates
+      SupabaseService.instance.subscribeToProductChanges(
+        onProductChanged: (Map<String, dynamic> row) {
+          try {
+            final Product updated = Product.fromMap(row);
+            final int idx =
+                _products.indexWhere((Product p) => p.id == updated.id);
+            if (idx >= 0) {
+              _products[idx] = updated;
+            } else {
+              _products.insert(0, updated);
+            }
+            unawaited(_db.saveProduct(updated));
+            notifyListeners();
+          } catch (e) {
+            debugPrint('Realtime product parse error: $e');
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint('Supabase _syncWithSupabase error: $e');
     }
   }
 
@@ -381,6 +450,9 @@ class AppState extends ChangeNotifier {
       final double newStock = remaining < 0 ? 0 : remaining;
       _products[index] = product.copyWith(stockKg: newStock);
       unawaited(_db.updateProductStock(product.id, newStock));
+      unawaited(
+        SupabaseService.instance.updateProductStock(product.id, newStock),
+      );
     }
 
     final String summary = sold
@@ -427,6 +499,7 @@ class AppState extends ChangeNotifier {
           .toList(),
     );
     unawaited(_db.recordSale(sale));
+    unawaited(SupabaseService.instance.recordSale(sale, sale.items));
 
     _cart.clear();
     notifyListeners();
@@ -480,6 +553,7 @@ class AppState extends ChangeNotifier {
 
     _cashShifts.insert(0, shift);
     unawaited(_db.insertCashShift(shift));
+    unawaited(SupabaseService.instance.insertCashShift(shift));
 
     _prependLog(
       action: 'Clôture Rapport $shiftNum (${_operator.name}) - Déclaré: $declaredCashXaf XAF ($status)',
@@ -515,6 +589,7 @@ class AppState extends ChangeNotifier {
     final double newStock = product.stockKg + quantityKg;
     _products[index] = product.copyWith(stockKg: newStock);
     unawaited(_db.updateProductStock(productId, newStock));
+    unawaited(SupabaseService.instance.updateProductStock(productId, newStock));
 
     _prependLog(
       action: 'Stock in on ${product.name} '
@@ -552,6 +627,7 @@ class AppState extends ChangeNotifier {
     );
     _products.insert(0, created);
     unawaited(_db.saveProduct(created));
+    unawaited(SupabaseService.instance.insertProduct(created));
     notifyListeners();
     showToast('Product "$trimmed" created');
   }
@@ -625,6 +701,7 @@ class AppState extends ChangeNotifier {
     );
     _auditLog.insert(0, entry);
     unawaited(_db.insertAuditLog(entry));
+    unawaited(SupabaseService.instance.insertAuditLog(entry));
   }
 
   /// Sequential reference code for a product created in-session.

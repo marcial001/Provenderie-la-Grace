@@ -151,10 +151,24 @@ class Product {
   factory Product.fromMap(Map<String, dynamic> map) {
     ProductCategory cat = ProductCategory.poultryFeed;
     final String catStr = map['category'] as String? ?? '';
-    for (final ProductCategory c in ProductCategory.values) {
-      if (c.name == catStr || c.label == catStr) {
-        cat = c;
-        break;
+    final String catLower = catStr.toLowerCase();
+
+    if (catLower == 'cereal' || catLower == 'céréales' || catLower == 'mais' || catLower.contains('volaille')) {
+      cat = ProductCategory.poultryFeed;
+    } else if (catLower == 'protein' || catLower == 'protéines' || catLower == 'soja' || catLower.contains('concentr')) {
+      cat = ProductCategory.concentrates;
+    } else if (catLower == 'mineral' || catLower == 'minéral' || catLower == 'additive' || catLower.contains('supplem') || catLower.contains('prémix') || catLower.contains('premix')) {
+      cat = ProductCategory.supplements;
+    } else if (catLower.contains('bovin') || catLower.contains('cattle')) {
+      cat = ProductCategory.cattleFeed;
+    } else if (catLower.contains('porc') || catLower.contains('pig')) {
+      cat = ProductCategory.pigFeed;
+    } else {
+      for (final ProductCategory c in ProductCategory.values) {
+        if (c.name.toLowerCase() == catLower || c.label.toLowerCase() == catLower) {
+          cat = c;
+          break;
+        }
       }
     }
     return Product(
