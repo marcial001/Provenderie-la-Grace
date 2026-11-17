@@ -46,13 +46,13 @@ class MetricsGrid extends StatelessWidget {
       children: <Widget>[
         _MetricRow(
           left: MetricCard(
-            label: 'Sales today',
+            label: 'Ventes du jour',
             value: isSalesVisible
                 ? formatAmount(metrics.salesTodayXaf)
                 : '••••••',
             unit: isSalesVisible ? 'FCFA' : null,
             unitColor: AppColors.primary,
-            caption: '+${metrics.salesDeltaPercent}% vs yesterday',
+            caption: '+${metrics.salesDeltaPercent}% vs hier',
             captionColor: AppColors.success,
             icon: Icons.trending_up,
             iconColor: AppColors.primary,
@@ -65,11 +65,11 @@ class MetricsGrid extends StatelessWidget {
                 : null,
           ),
           right: MetricCard(
-            label: 'Total stock',
+            label: 'Stock total',
             value: formatQuantityValue(metrics.totalStockKg),
             unit: 'KG',
             unitColor: AppColors.info,
-            caption: '${metrics.activeReferences} active references',
+            caption: '${metrics.activeReferences} références actives',
             icon: Icons.inventory_2_outlined,
             iconColor: AppColors.info,
             iconBackground: AppColors.infoTint,
@@ -78,10 +78,10 @@ class MetricsGrid extends StatelessWidget {
         const SizedBox(height: AppSpacing.s10),
         _MetricRow(
           left: MetricCard(
-            label: 'Critical stock',
+            label: 'Stock critique',
             value: '${metrics.criticalCount}',
-            badge: metrics.criticalCount == 1 ? 'item' : 'items',
-            caption: 'Minimum threshold reached',
+            badge: metrics.criticalCount <= 1 ? 'article' : 'articles',
+            caption: 'Seuil minimum atteint',
             captionColor: AppColors.alert,
             icon: Icons.warning_amber_rounded,
             iconColor: AppColors.alert,
@@ -91,21 +91,21 @@ class MetricsGrid extends StatelessWidget {
           ),
           right: isCashier
               ? MetricCard(
-                  label: 'Tickets today',
+                  label: 'Tickets du jour',
                   value: '$salesCount',
-                  badge: salesCount == 1 ? 'sale' : 'sales',
-                  caption: 'Active counter session',
+                  badge: salesCount <= 1 ? 'vente' : 'ventes',
+                  caption: 'Session comptoir active',
                   captionColor: AppColors.success,
                   icon: Icons.receipt_long_outlined,
                   iconColor: AppColors.accent,
                   iconBackground: AppColors.accentTint,
                 )
               : MetricCard(
-                  label: 'Estimated profit',
+                  label: 'Bénéfice estimé',
                   value: formatAmount(metrics.profitTodayXaf),
                   unit: 'FCFA',
                   unitColor: AppColors.accentText,
-                  caption: 'Average margin: ${metrics.averageMarginPercent}%',
+                  caption: 'Marge moyenne : ${metrics.averageMarginPercent}%',
                   captionColor: AppColors.accentText,
                   icon: Icons.payments_outlined,
                   iconColor: AppColors.accent,

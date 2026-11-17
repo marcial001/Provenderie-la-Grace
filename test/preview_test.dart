@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, greaterThan(0));
-    expect(find.text('TOTAL TO PAY'), findsOneWidget);
+    expect(find.text('TOTAL À PAYER'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Run past the toast's dismiss timer so none is left pending.
@@ -80,18 +80,18 @@ void main() {
     await goTo(tester, 'Stock');
     await tester.tap(find.text('Réapprovisionner').first);
     await tester.pumpAndSettle();
-    expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
+    expect(find.text('ENTRÉE DE STOCK (+ KG)'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
 
     // New product.
     await goTo(tester, 'Products');
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
-    expect(find.text('NEW FEED PRODUCT'), findsOneWidget);
+    expect(find.text('NOUVEAU PRODUIT ALIMENT'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
 
     // Profile dialog, opened from the header's avatar chip.
@@ -108,7 +108,7 @@ void main() {
     await pumpAtPhoneSize(tester, size: kPhoneSize);
     await goTo(tester, 'Products');
 
-    await tester.tap(find.text('Add').first);
+    await tester.tap(find.text('Ajouter').first);
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
@@ -161,7 +161,7 @@ void main() {
     await tester.tap(find.byType(FeedThumbnail).first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Product Description'), findsOneWidget);
+    expect(find.text('Description du produit'), findsOneWidget);
     expect(find.text('Related Products'), findsNothing);
     expect(tester.takeException(), isNull);
   });

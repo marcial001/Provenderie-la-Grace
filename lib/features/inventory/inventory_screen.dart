@@ -83,7 +83,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 }
 
-/// "N products found" plus the critical-stock legend.
+/// "N produit(s) trouvé(s)" plus the critical-stock legend.
 class _ResultSummary extends StatelessWidget {
   const _ResultSummary({required this.count});
 
@@ -98,7 +98,7 @@ class _ResultSummary extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Text(
-              '$count product${count == 1 ? '' : 's'} found',
+              '$count produit${count <= 1 ? '' : 's'} trouvé${count <= 1 ? '' : 's'}',
               style: AppText.caption,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -119,7 +119,7 @@ class _ResultSummary extends StatelessWidget {
           Flexible(
             flex: 3,
             child: Text(
-              'Critical: at or below minimum',
+              'Critique : sous le seuil',
               style: AppText.caption.copyWith(
                 color: AppColors.alert,
                 fontWeight: FontWeight.w700,
@@ -155,10 +155,10 @@ class _EmptyState extends StatelessWidget {
             color: AppColors.textMuted,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('No products found', style: AppText.bodyStrong),
+          Text('Aucun produit trouvé', style: AppText.bodyStrong),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Try another keyword or change the category filter.',
+            'Essayez un autre mot-clé ou modifiez le filtre de catégorie.',
             style: AppText.caption,
             textAlign: TextAlign.center,
           ),

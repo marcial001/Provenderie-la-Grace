@@ -77,13 +77,13 @@ class _AddStockDialogState extends State<AddStockDialog> {
             : products.first.id;
 
     return ModalShell(
-      title: 'Stock entry (+ KG)',
+      title: 'Entrée de stock (+ KG)',
       icon: Icons.inventory_2_outlined,
       onClose: state.closeAddStock,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const _FieldLabel('PRODUCT TO RESTOCK'),
+          const _FieldLabel('PRODUIT À RÉAPPROVISIONNER'),
           DropdownButtonFormField<String>(
             initialValue: selectedId,
             isExpanded: true,
@@ -102,12 +102,13 @@ class _AddStockDialogState extends State<AddStockDialog> {
                 .toList(),
             onChanged: (String? value) {
               if (value != null) {
+                HapticFeedback.selectionClick();
                 setState(() => _productId = value);
               }
             },
           ),
           const SizedBox(height: AppSpacing.md),
-          const _FieldLabel('QUANTITY TO ADD (KG)'),
+          const _FieldLabel('QUANTITÉ À AJOUTER (KG)'),
           TextField(
             controller: _quantityController,
             keyboardType: TextInputType.number,
@@ -129,7 +130,10 @@ class _AddStockDialogState extends State<AddStockDialog> {
                 child: Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: GestureDetector(
-                    onTap: () => _setQuantity(preset),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      _setQuantity(preset);
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.xs,
@@ -160,7 +164,7 @@ class _AddStockDialogState extends State<AddStockDialog> {
             children: <Widget>[
               Expanded(
                 child: AppButton(
-                  label: 'Cancel',
+                  label: 'Annuler',
                   variant: AppButtonVariant.secondary,
                   onPressed: state.closeAddStock,
                 ),
@@ -168,17 +172,18 @@ class _AddStockDialogState extends State<AddStockDialog> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppButton(
-                  label: 'Confirm',
+                  label: 'Confirmer',
                   onPressed: () {
                     final int kg =
                         int.tryParse(_quantityController.text) ?? 0;
                     if (kg <= 0) {
                       state.showToast(
-                        'Enter a quantity greater than zero.',
+                        'Veuillez saisir une quantité supérieure à zéro.',
                         kind: ToastKind.alert,
                       );
                       return;
                     }
+                    HapticFeedback.lightImpact();
                     state.addStock(selectedId, kg.toDouble());
                     state.closeAddStock();
                   },

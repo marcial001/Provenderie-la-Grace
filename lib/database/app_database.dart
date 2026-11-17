@@ -38,7 +38,7 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 2,
+        version: 3,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -74,6 +74,17 @@ class AppDatabase {
         'operator_profile',
         <String, dynamic>{'sales_today_xaf': 0},
       );
+    }
+    if (oldVersion < 3) {
+      // Re-seed products table with the 9 official products
+      await db.delete('products');
+      for (final Product p in MockData.products) {
+        await db.insert(
+          'products',
+          p.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
     }
   }
 

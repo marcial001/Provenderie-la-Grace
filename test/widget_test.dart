@@ -44,11 +44,11 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    expect(find.text('SALES TODAY'), findsOneWidget);
-    expect(find.text('TOTAL STOCK'), findsOneWidget);
-    expect(find.text('CRITICAL STOCK'), findsOneWidget);
-    expect(find.text('ESTIMATED PROFIT'), findsOneWidget);
-    expect(find.text('QUICK ACTIONS'), findsOneWidget);
+    expect(find.text('VENTES DU JOUR'), findsOneWidget);
+    expect(find.text('STOCK TOTAL'), findsOneWidget);
+    expect(find.text('STOCK CRITIQUE'), findsOneWidget);
+    expect(find.text('BÉNÉFICE ESTIMÉ'), findsOneWidget);
+    expect(find.text('ACTIONS RAPIDES'), findsOneWidget);
   });
 
   testWidgets('the critical banner appears when stock is at the threshold', (
@@ -67,7 +67,7 @@ void main() {
 
     await goTo(tester, 'Products');
     expect(find.text('PRODUCTS FOUND'), findsNothing);
-    expect(find.textContaining('products found'), findsOneWidget);
+    expect(find.textContaining('produits trouvés'), findsOneWidget);
 
     await goTo(tester, 'Stock');
     expect(find.text('Stock restant en magasin'), findsOneWidget);
@@ -86,7 +86,7 @@ void main() {
     expect(find.text('Manager'), findsWidgets);
 
     await goTo(tester, 'Home');
-    expect(find.text('QUICK ACTIONS'), findsOneWidget);
+    expect(find.text('ACTIONS RAPIDES'), findsOneWidget);
   });
 
   testWidgets('floating cart button opens the cart checkout page', (
@@ -98,8 +98,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Panier & Caisse'), findsOneWidget);
-    expect(find.text('Current sale'), findsOneWidget);
-    expect(find.text('Cart is empty'), findsWidgets);
+    expect(find.text('Vente en cours'), findsOneWidget);
+    expect(find.text('Votre panier est vide'), findsOneWidget);
   });
 
   testWidgets('the category filter narrows the inventory list', (
@@ -108,12 +108,12 @@ void main() {
     await pumpApp(tester);
     await goTo(tester, 'Products');
 
-    expect(find.textContaining('9 products found'), findsOneWidget);
+    expect(find.textContaining('9 produits trouvés'), findsOneWidget);
 
     await tester.tap(find.text('Volailles'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('1 product found'), findsOneWidget);
+    expect(find.textContaining('1 produit trouvé'), findsOneWidget);
     expect(find.text('Maïs'), findsOneWidget);
   });
 
@@ -126,7 +126,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Soja');
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('1 product found'), findsOneWidget);
+    expect(find.textContaining('1 produit trouvé'), findsOneWidget);
     expect(find.text('SOJA-02'), findsOneWidget);
     expect(find.text('Soja'), findsWidgets);
   });
@@ -142,11 +142,11 @@ void main() {
 
     await tester.tap(find.text('Réapprovisionner').first);
     await tester.pumpAndSettle();
-    expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
+    expect(find.text('ENTRÉE DE STOCK (+ KG)'), findsOneWidget);
 
     await tester.tap(find.text('+250kg'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm'));
+    await tester.tap(find.text('Confirmer'));
     await tester.pumpAndSettle();
 
     expect(state.products.first.stockKg, before + 250);
@@ -165,7 +165,7 @@ void main() {
     await pumpApp(tester, state: state);
     await goTo(tester, 'Products');
 
-    await tester.tap(find.text('Add').first);
+    await tester.tap(find.text('Ajouter').first);
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 1);
@@ -173,7 +173,7 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    expect(find.text('TOTAL TO PAY'), findsOneWidget);
+    expect(find.text('TOTAL À PAYER'), findsOneWidget);
 
     await flushToast(tester);
   });
@@ -198,7 +198,7 @@ void main() {
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    expect(find.text('TOTAL TO PAY'), findsOneWidget);
+    expect(find.text('TOTAL À PAYER'), findsOneWidget);
 
     await flushToast(tester);
   });
@@ -240,9 +240,9 @@ void main() {
 
     final double stockBefore = state.products.first.stockKg;
 
-    await tester.ensureVisible(find.text('Confirm sale & print receipt'));
+    await tester.ensureVisible(find.text('Valider la vente & imprimer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm sale & print receipt'));
+    await tester.tap(find.text('Valider la vente & imprimer'));
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 0);
@@ -278,7 +278,7 @@ void main() {
 
     expect(find.text('Revenue trend'), findsOneWidget);
 
-    await tester.tap(find.text('Quantity'));
+    await tester.tap(find.text('Quantité'));
     await tester.pumpAndSettle();
 
     expect(find.text('Volume trend'), findsOneWidget);
@@ -343,7 +343,7 @@ void main() {
     await pumpApp(tester);
     await goTo(tester, 'Products');
 
-    await tester.tap(find.text('Add').first);
+    await tester.tap(find.text('Ajouter').first);
     await tester.pump();
 
     expect(find.textContaining('added to the cart'), findsOneWidget);
@@ -362,12 +362,12 @@ void main() {
     await tester.tap(find.byType(FeedThumbnail).first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Product Description'), findsOneWidget);
-    expect(find.text('Nutritional Composition'), findsOneWidget);
+    expect(find.text('Description du produit'), findsOneWidget);
+    expect(find.text('Composition nutritionnelle'), findsOneWidget);
     expect(find.text('Related Products'), findsNothing);
 
     // Tap Add to sale on the product details screen
-    await tester.tap(find.textContaining('to Sale').first);
+    await tester.tap(find.textContaining('Ajouter').first);
     await tester.pumpAndSettle();
     expect(state.cartItemCount, greaterThan(0));
 
@@ -387,7 +387,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(state.isAuthenticated, isTrue);
-    expect(find.text('SALES TODAY'), findsOneWidget);
+    expect(find.text('VENTES DU JOUR'), findsOneWidget);
 
     await flushToast(tester);
   });
@@ -465,7 +465,7 @@ void main() {
     await tester.tap(find.text('Autoriser'));
     await tester.pumpAndSettle();
 
-    expect(find.text('STOCK ENTRY (+ KG)'), findsOneWidget);
+    expect(find.text('ENTRÉE DE STOCK (+ KG)'), findsOneWidget);
 
     await flushToast(tester);
   });
@@ -539,7 +539,7 @@ void main() {
     await tester.tap(find.text('Nos produits'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('products found'), findsOneWidget);
+    expect(find.textContaining('produits trouvés'), findsOneWidget);
   });
 
   testWidgets('cashier shift closure records official Z-report and tracks discrepancy', (

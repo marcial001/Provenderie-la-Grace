@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/feed_thumbnail.dart';
 import '../../components/stock_badge.dart';
@@ -13,15 +14,6 @@ import '../pos/pos_screen.dart';
 
 /// Dedicated Product Details screen following the UX flow and layout
 /// philosophy of the reference app.
-///
-/// Features:
-/// - Prominent top hero image with floating back button and overlapping circular badge.
-/// - Full product title, reference code, category tags and stock status.
-/// - In-depth agricultural feed description, nutritional composition and feeding instructions.
-/// - Quick-add kilogram quantity controls directly to the local cash cart.
-/// - "Related Products" section with thumbnail, description snippet, price, thumbs-up icon,
-///   and one-tap "Add" button.
-/// - Floating cart pill button at bottom-right displaying current item count.
 class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key, required this.product});
 
@@ -71,7 +63,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Ref: ${product.code} • Sacks of ${product.bagSizeKg} KG • Provenderie La Grâce',
+                      'Réf : ${product.code} • Sacs de ${product.bagSizeKg} KG • Provenderie La Grâce',
                       style: AppText.caption.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 13,
@@ -84,7 +76,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       runSpacing: AppSpacing.xs,
                       children: <Widget>[
                         Text(
-                          'Stock Status: ',
+                          'État du stock : ',
                           style: AppText.caption.copyWith(fontWeight: FontWeight.w600),
                         ),
                         StockBadge(
@@ -136,7 +128,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Text(
-                                    'PRICE PER KG',
+                                    'PRIX AU KG',
                                     style: AppText.metricLabel.copyWith(fontSize: 10),
                                   ),
                                   Text(
@@ -155,7 +147,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   return Padding(
                                     padding: const EdgeInsets.only(left: 4),
                                     child: InkWell(
-                                      onTap: () => setState(() => _selectedAddKg = kg),
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _selectedAddKg = kg);
+                                      },
                                       borderRadius: BorderRadius.circular(6),
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(
@@ -199,7 +194,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 color: Colors.white,
                               ),
                               label: Text(
-                                'Add $_selectedAddKg KG to Sale (${formatXaf(product.pricePerKgXaf * _selectedAddKg)})',
+                                'Ajouter $_selectedAddKg KG (${formatXaf(product.pricePerKgXaf * _selectedAddKg)})',
                                 style: AppText.button.copyWith(color: Colors.white),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -212,6 +207,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 ),
                               ),
                               onPressed: () {
+                                HapticFeedback.lightImpact();
                                 state.addToCart(
                                   product,
                                   _selectedAddKg.toDouble(),
@@ -226,7 +222,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
                     // Description Section
                     Text(
-                      'Product Description',
+                      'Description du produit',
                       style: AppText.sectionTitle.copyWith(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -264,7 +260,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 const SizedBox(width: AppSpacing.xs),
                                 Expanded(
                                   child: Text(
-                                    'Nutritional Composition',
+                                    'Composition nutritionnelle',
                                     style: AppText.bodyStrong.copyWith(fontSize: 13),
                                   ),
                                 ),
@@ -306,7 +302,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 const SizedBox(width: AppSpacing.xs),
                                 Expanded(
                                   child: Text(
-                                    'Feeding Instructions & Dosage',
+                                    'Mode d\'emploi & Posologie',
                                     style: AppText.bodyStrong.copyWith(fontSize: 13),
                                   ),
                                 ),
@@ -342,6 +338,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
               borderRadius: BorderRadius.circular(AppRadius.pill),
               child: InkWell(
                 onTap: () {
+                  HapticFeedback.lightImpact();
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const PosScreen(),
@@ -375,7 +372,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        '$cartCount ${cartCount == 1 ? 'Item' : 'Items'} in cart',
+                        '$cartCount article${cartCount <= 1 ? '' : 's'} au panier',
                         style: AppText.button.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,

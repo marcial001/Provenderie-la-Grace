@@ -44,25 +44,25 @@ class _NewProductDialogState extends State<NewProductDialog> {
     final AppState state = AppStateScope.of(context);
 
     return ModalShell(
-      title: 'New feed product',
+      title: 'Nouveau produit aliment',
       icon: Icons.add_circle_outline,
       iconColor: AppColors.accent,
       onClose: state.closeNewProduct,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const _DialogFieldLabel('FEED NAME'),
+          const _DialogFieldLabel('NOM DU PRODUIT'),
           TextField(
             controller: _nameController,
             style: AppText.bodyStrong,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
-              hintText: 'e.g. Aliment Porcelet Starter',
+              hintText: 'Ex: Aliment Porcelet Starter',
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          const _DialogFieldLabel('CATEGORY'),
+          const _DialogFieldLabel('CATÉGORIE'),
           DropdownButtonFormField<ProductCategory>(
             initialValue: _category,
             isExpanded: true,
@@ -77,6 +77,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
                 .toList(),
             onChanged: (ProductCategory? value) {
               if (value != null) {
+                HapticFeedback.selectionClick();
                 setState(() => _category = value);
               }
             },
@@ -89,7 +90,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const _DialogFieldLabel('UNIT PRICE (XAF/KG)'),
+                    const _DialogFieldLabel('PRIX UNITAIRE (FCFA/KG)'),
                     TextField(
                       controller: _priceController,
                       keyboardType: TextInputType.number,
@@ -106,7 +107,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    const _DialogFieldLabel('OPENING STOCK (KG)'),
+                    const _DialogFieldLabel('STOCK INITIAL (KG)'),
                     TextField(
                       controller: _stockController,
                       keyboardType: TextInputType.number,
@@ -125,7 +126,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
             children: <Widget>[
               Expanded(
                 child: AppButton(
-                  label: 'Cancel',
+                  label: 'Annuler',
                   variant: AppButtonVariant.secondary,
                   onPressed: state.closeNewProduct,
                 ),
@@ -133,16 +134,17 @@ class _NewProductDialogState extends State<NewProductDialog> {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppButton(
-                  label: 'Create',
+                  label: 'Créer le produit',
                   onPressed: () {
                     final String name = _nameController.text.trim();
                     if (name.isEmpty) {
                       state.showToast(
-                        'Enter a name for the new product.',
+                        'Veuillez saisir un nom pour le nouveau produit.',
                         kind: ToastKind.alert,
                       );
                       return;
                     }
+                    HapticFeedback.lightImpact();
                     state.createProduct(
                       name: name,
                       category: _category,

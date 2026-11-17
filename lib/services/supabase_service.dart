@@ -54,6 +54,7 @@ class SupabaseService {
       final List<dynamic> response = await Supabase.instance.client
           .from('products')
           .select()
+          .not('description', 'like', '%[ARCHIVED%')
           .order('name');
       return response
           .map((dynamic item) => Product.fromMap(item as Map<String, dynamic>))

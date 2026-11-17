@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
@@ -55,6 +56,7 @@ class _ChangeCalculatorDialogState extends State<ChangeCalculatorDialog> {
   }
 
   void _selectPreset(int amount) {
+    HapticFeedback.selectionClick();
     setState(() {
       _cashGiven = amount;
       _controller.text = amount.toString();
@@ -413,6 +415,7 @@ class _ChangeCalculatorDialogState extends State<ChangeCalculatorDialog> {
                             ),
                             onPressed: isSufficient
                                 ? () {
+                                    HapticFeedback.lightImpact();
                                     widget.onApply(_cashGiven);
                                     Navigator.of(context).pop();
                                   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
@@ -55,40 +56,53 @@ class _InventorySearchBarState extends State<InventorySearchBar> {
             },
             style: AppText.bodyStrong,
             decoration: InputDecoration(
-              hintText: 'Search feed, code...',
+              hintText: 'Rechercher (ex: Maïs, Soja, Conc...)',
               prefixIcon: const Icon(
                 Icons.search,
                 size: 18,
                 color: AppColors.textMuted,
               ),
               prefixIconConstraints: const BoxConstraints(
-                minWidth: 38,
-                minHeight: 38,
+                minWidth: 44,
+                minHeight: 44,
               ),
               suffixIcon: _controller.text.isEmpty
                   ? null
                   : GestureDetector(
-                      onTap: _clear,
-                      child: const Icon(
-                        Icons.close,
-                        size: 16,
-                        color: AppColors.textMuted,
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        _clear();
+                      },
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.close,
+                          size: 18,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ),
               suffixIconConstraints: const BoxConstraints(
-                minWidth: 36,
-                minHeight: 36,
+                minWidth: 44,
+                minHeight: 44,
               ),
             ),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Tooltip(
-          message: 'Add new product',
+          message: 'Nouveau produit',
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: widget.onCreateProduct,
+              onTap: () {
+                HapticFeedback.lightImpact();
+                widget.onCreateProduct();
+              },
               borderRadius: AppRadius.controlBorder,
               child: Ink(
                 padding: const EdgeInsets.all(AppSpacing.s10),
@@ -99,7 +113,7 @@ class _InventorySearchBarState extends State<InventorySearchBar> {
                 ),
                 child: const Icon(
                   Icons.add,
-                  size: 18,
+                  size: 20,
                   color: AppColors.accentBright,
                 ),
               ),

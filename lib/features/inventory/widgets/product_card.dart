@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../components/feed_thumbnail.dart';
 import '../../../components/stock_badge.dart';
@@ -46,6 +47,7 @@ class _ProductCardState extends State<ProductCard> {
 
   void _updateQuantity(double newQty) {
     if (newQty <= 0) return;
+    HapticFeedback.selectionClick();
     setState(() {
       _quantity = newQty;
       _qtyController.text = _quantity == _quantity.roundToDouble()
@@ -95,7 +97,7 @@ class _ProductCardState extends State<ProductCard> {
                   const SizedBox(width: AppSpacing.xs),
                   Flexible(
                     child: Text(
-                      'CRITICAL STOCK - AT OR BELOW '
+                      'STOCK CRITIQUE - SEUIL : '
                       '${product.minThresholdKg.toInt()} KG',
                       style: AppText.codeChip.copyWith(color: Colors.white),
                       maxLines: 1,
@@ -158,7 +160,7 @@ class _ProductCardState extends State<ProductCard> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      'PRICE / KG',
+                                      'PRIX / KG',
                                       style: AppText.metricLabel.copyWith(
                                         fontSize: 10,
                                       ),
@@ -187,7 +189,7 @@ class _ProductCardState extends State<ProductCard> {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: <Widget>[
                                   Text(
-                                    'AVAILABLE',
+                                    'DISPONIBLE',
                                     style: AppText.metricLabel.copyWith(
                                       fontSize: 10,
                                     ),
@@ -210,12 +212,12 @@ class _ProductCardState extends State<ProductCard> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                // Updated Card Controls: Quantity Selector + Single "Add" Button
+                // Updated Card Controls: Quantity Selector + Single "Ajouter" Button
                 Row(
                   children: <Widget>[
                     // Quantity Input / Stepper Field
                     Container(
-                      height: 38,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: AppColors.chipBackground,
                         borderRadius: AppRadius.controlBorder,
@@ -229,8 +231,8 @@ class _ProductCardState extends State<ProductCard> {
                             color: AppColors.textPrimary,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
-                              minWidth: 32,
-                              minHeight: 38,
+                              minWidth: 40,
+                              minHeight: 44,
                             ),
                             tooltip: 'Diminuer',
                             onPressed: _quantity > 5
@@ -284,8 +286,8 @@ class _ProductCardState extends State<ProductCard> {
                             color: AppColors.primary,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
-                              minWidth: 32,
-                              minHeight: 38,
+                              minWidth: 40,
+                              minHeight: 44,
                             ),
                             tooltip: 'Augmenter',
                             onPressed: () =>
@@ -296,22 +298,22 @@ class _ProductCardState extends State<ProductCard> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
 
-                    // Single "Add" Button
+                    // Single "Ajouter" Button
                     Expanded(
                       child: SizedBox(
-                        height: 38,
+                        height: 44,
                         child: ElevatedButton.icon(
                           icon: const Icon(
                             Icons.add_shopping_cart,
-                            size: 16,
+                            size: 18,
                             color: Colors.white,
                           ),
                           label: const Text(
-                            'Add',
+                            'Ajouter',
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
-                              fontSize: 13,
+                              fontSize: 14,
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -325,7 +327,10 @@ class _ProductCardState extends State<ProductCard> {
                               horizontal: AppSpacing.sm,
                             ),
                           ),
-                          onPressed: () => widget.onAddToCart(_quantity),
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            widget.onAddToCart(_quantity);
+                          },
                         ),
                       ),
                     ),

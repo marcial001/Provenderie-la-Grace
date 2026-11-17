@@ -51,7 +51,7 @@ abstract final class MockData {
     ),
     Product(
       id: 'p3',
-      name: 'Concentré',
+      name: 'Conc',
       category: ProductCategory.concentrates,
       stockKg: 450,
       minThresholdKg: 100,
@@ -69,17 +69,17 @@ abstract final class MockData {
     ),
     Product(
       id: 'p4',
-      name: 'Arachide',
+      name: 'Arrachide',
       category: ProductCategory.concentrates,
       stockKg: 600,
       minThresholdKg: 100,
       pricePerKgXaf: 350,
       bagSizeKg: 50,
-      code: 'ARAC-04',
+      code: 'ARRA-04',
       imageUrl:
           'https://images.unsplash.com/photo-1567894340315-735d7c361db0?w=400&h=400&fit=crop&auto=format',
       description:
-          'Tourteau d\'arachide pressé riche en protéines végétales et en énergie résiduelle. Très appétant pour les porcs et les pondeuses.',
+          'Tourteau d\'arrachide pressé riche en protéines végétales et en énergie résiduelle. Très appétant pour les porcs et les pondeuses.',
       composition:
           'Protéines brutes : 45.0% • Matières grasses : 6.5% • Fibres brutes : 5.5% • Énergie Métabolisable : 2800 kcal/kg',
       instructions:
@@ -123,7 +123,7 @@ abstract final class MockData {
     ),
     Product(
       id: 'p7',
-      name: 'Coquille',
+      name: 'Coquelle',
       category: ProductCategory.supplements,
       stockKg: 700,
       minThresholdKg: 100,
@@ -133,7 +133,7 @@ abstract final class MockData {
       imageUrl:
           'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=400&fit=crop&auto=format',
       description:
-          'Coquilles marines broyées et calibrées. Source de calcium naturel hautement assimilable pour la calcification osseuse et la coquille des œufs.',
+          'Coquelles marines broyées et calibrées. Source de calcium naturel hautement assimilable pour la calcification osseuse et la coquille des œufs.',
       composition:
           'Calcium élémentaire : 38.0% • Carbonate de Calcium (CaCO3) : 95.0% • Humidité < 1.5%',
       instructions:
@@ -159,7 +159,7 @@ abstract final class MockData {
     ),
     Product(
       id: 'p9',
-      name: 'Prémix',
+      name: 'Premix',
       category: ProductCategory.supplements,
       stockKg: 15,
       minThresholdKg: 25,
@@ -169,7 +169,7 @@ abstract final class MockData {
       imageUrl:
           'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',
       description:
-          'Prémélange minéral et vitaminique complet (CMV). Couvre 100% des besoins en oligo-éléments, vitamines et stimulateurs enzymatiques.',
+          'Prémix minéral et vitaminique complet (CMV). Couvre 100% des besoins en oligo-éléments, vitamines et stimulateurs enzymatiques.',
       composition:
           'Vitamines A, D3, E, K3, complexe B • Fer, Cuivre, Zinc, Manganèse, Iode, Sélénium • Phytase 500 FTU/g',
       instructions:

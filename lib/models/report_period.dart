@@ -1,9 +1,9 @@
 /// Date-range tabs available on the Reports screen.
 enum ReportPeriod {
-  daily('Daily'),
-  weekly('Weekly'),
-  monthly('Monthly'),
-  yearly('Yearly');
+  daily('Jour'),
+  weekly('Semaine'),
+  monthly('Mois'),
+  yearly('Année');
 
   const ReportPeriod(this.label);
 

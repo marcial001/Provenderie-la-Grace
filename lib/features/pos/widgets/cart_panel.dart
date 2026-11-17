@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../components/app_button.dart';
 import '../../../models/cart_line.dart';
@@ -76,6 +77,7 @@ class _CartPanelState extends State<CartPanel> {
   }
 
   void _handleConfirm() {
+    HapticFeedback.lightImpact();
     if (_cashGiven != null &&
         _cashGiven! >= widget.totalXaf &&
         widget.onConfirmWithCash != null) {
@@ -112,16 +114,17 @@ class _CartPanelState extends State<CartPanel> {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text('Current sale', style: AppText.itemTitle),
+                child: Text('Vente en cours', style: AppText.itemTitle),
               ),
               if (!isEmpty)
                 GestureDetector(
                   onTap: () {
+                    HapticFeedback.lightImpact();
                     setState(() => _cashGiven = null);
                     widget.onClear();
                   },
                   child: Text(
-                    'Clear',
+                    'Vider le panier',
                     style: AppText.caption.copyWith(
                       color: AppColors.alert,
                       fontWeight: FontWeight.w700,
@@ -151,7 +154,7 @@ class _CartPanelState extends State<CartPanel> {
               ),
             const SizedBox(height: AppSpacing.xxs),
             _TotalsRow(
-              label: 'Total weight',
+              label: 'Poids total',
               value: '${formatQuantityValue(widget.totalKg)} KG',
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -168,7 +171,7 @@ class _CartPanelState extends State<CartPanel> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      'TOTAL TO PAY',
+                      'TOTAL À PAYER',
                       style: AppText.sectionLabel.copyWith(
                         color: AppColors.primary,
                       ),
@@ -327,10 +330,10 @@ class _CartPanelState extends State<CartPanel> {
           const SizedBox(height: AppSpacing.md),
           AppButton(
             label: isEmpty
-                ? 'Cart is empty'
+                ? 'Panier vide'
                 : (hasValidCashGiven
                     ? 'Valider vente (${formatXaf(widget.totalXaf)})'
-                    : 'Confirm sale & print receipt'),
+                    : 'Valider la vente & imprimer'),
             icon: Icons.print_outlined,
             trailingIcon: isEmpty ? null : Icons.arrow_forward,
             emphasised: true,
@@ -365,10 +368,10 @@ class _EmptyCart extends StatelessWidget {
             color: AppColors.textMuted,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('Cart is empty', style: AppText.bodyStrong.copyWith(fontSize: 16)),
+          Text('Votre panier est vide', style: AppText.bodyStrong.copyWith(fontSize: 16)),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Select animal feeds from the Inventory or tap a product image to view details and add items to this sale.',
+            'Sélectionnez des aliments dans le catalogue ou appuyez sur un produit pour l\'ajouter à cette vente.',
             style: AppText.caption,
             textAlign: TextAlign.center,
           ),

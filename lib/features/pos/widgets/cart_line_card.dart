@@ -102,13 +102,20 @@ class _CartLineCardState extends State<CartLineCard> {
                 ),
               ),
               InkWell(
-                onTap: widget.onRemove,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  widget.onRemove();
+                },
                 borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: const Padding(
-                  padding: EdgeInsets.all(AppSpacing.xs),
-                  child: Icon(
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
                     Icons.delete_outline,
-                    size: 16,
+                    size: 20,
                     color: AppColors.textMuted,
                   ),
                 ),
@@ -122,7 +129,10 @@ class _CartLineCardState extends State<CartLineCard> {
             children: <Widget>[
               _Stepper(
                 quantityKg: line.quantityKg,
-                onDelta: widget.onQuantityDelta,
+                onDelta: (double delta) {
+                  HapticFeedback.selectionClick();
+                  widget.onQuantityDelta(delta);
+                },
               ),
               const Spacer(),
               if (_isEditingPrice)
@@ -143,7 +153,7 @@ class _CartLineCardState extends State<CartLineCard> {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Subtotal (${formatQuantityValue(line.quantityKg)} KG x '
+                  'Sous-total (${formatQuantityValue(line.quantityKg)} KG x '
                   '${line.unitPriceXaf} XAF)',
                   style: AppText.captionSmall,
                   maxLines: 1,
@@ -222,9 +232,14 @@ class _StepButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
+        child: Container(
+          constraints: const BoxConstraints(
+            minWidth: 44,
+            minHeight: 44,
+          ),
+          alignment: Alignment.center,
           padding: const EdgeInsets.all(AppSpacing.xs),
-          child: Icon(icon, size: 15, color: AppColors.textStrong),
+          child: Icon(icon, size: 16, color: AppColors.textStrong),
         ),
       ),
     );
@@ -246,7 +261,7 @@ class _PriceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Edit unit price',
+      message: 'Modifier le prix unitaire',
       child: Material(
         color: Colors.transparent,
         child: InkWell(

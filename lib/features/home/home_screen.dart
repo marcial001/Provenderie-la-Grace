@@ -63,7 +63,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        const SectionHeading(title: 'Quick actions'),
+        const SectionHeading(title: 'Actions rapides'),
         const SizedBox(height: AppSpacing.sm),
         QuickActionsRow(
           onNewSale: () => state.selectSection(AppSection.inventory),

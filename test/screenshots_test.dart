@@ -154,14 +154,14 @@ void main() {
     await tester.tap(find.text('Réapprovisionner').first);
     await tester.pumpAndSettle();
     await _capture(tester, '08_dialog_add_stock');
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
 
     await _goTo(tester, 'Products');
     await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
     await _capture(tester, '09_dialog_new_product');
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
 
     await _goTo(tester, 'Home');

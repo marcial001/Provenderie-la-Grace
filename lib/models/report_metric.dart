@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 /// ("Ventes" / "Quantite"), so both totals stay readable without needing a
 /// second chart underneath.
 enum ReportMetric {
-  revenue('Sales', 'XAF', Icons.payments_outlined),
-  volume('Quantity', 'KG', Icons.scale_outlined);
+  revenue('Ventes', 'FCFA', Icons.payments_outlined),
+  volume('Quantité', 'KG', Icons.scale_outlined);
 
   const ReportMetric(this.label, this.unit, this.icon);
 
