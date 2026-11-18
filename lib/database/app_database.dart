@@ -38,7 +38,7 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 3,
+        version: 4,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -85,6 +85,14 @@ class AppDatabase {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
+    }
+    if (oldVersion < 4) {
+      // Standardize bag size to 50 KG for all feed products
+      await db.update(
+        'products',
+        <String, dynamic>{'bag_size_kg': 50},
+        where: 'bag_size_kg != 50',
+      );
     }
   }
 

@@ -201,6 +201,50 @@ class _SaleSuccessDialogState extends State<SaleSuccessDialog>
                     ),
                     const SizedBox(height: AppSpacing.sm),
 
+                    // Boutique details header
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: AppRadius.controlBorder,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          Text(
+                            'PROVENDERIE LA GRÂCE',
+                            style: AppText.brand.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.primary,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'Aliments de bétail, volailles & porcs',
+                            style: AppText.captionSmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 11,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            'Tél : (+237) 656 59 71 74 • Vente au détail (KG) & sacs (50 KG)',
+                            style: AppText.captionSmall.copyWith(
+                              fontSize: 9.5,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+
                     // Receipt Number pill
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -297,8 +341,14 @@ class _SaleSuccessDialogState extends State<SaleSuccessDialog>
                           const SizedBox(height: 6),
                           _DetailRow(
                             label: 'Volume vendu',
-                            value:
-                                '${sale.itemsCount} art. (${sale.totalKg.toStringAsFixed(1)} KG)',
+                            value: () {
+                              final int bags = sale.totalKg ~/ 50;
+                              final double rem = sale.totalKg % 50;
+                              final String bagStr = bags > 0
+                                  ? ' • $bags sac${bags > 1 ? 's' : ''}${rem > 0 ? ' + ${rem.toStringAsFixed(0)}kg' : ''}'
+                                  : '';
+                              return '${sale.itemsCount} art. (${sale.totalKg.toStringAsFixed(1)} KG$bagStr)';
+                            }(),
                           ),
                         ],
                       ),

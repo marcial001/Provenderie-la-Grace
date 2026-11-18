@@ -118,73 +118,106 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: <Widget>[
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    'PRIX AU KG',
-                                    style: AppText.metricLabel.copyWith(fontSize: 10),
-                                  ),
-                                  Text(
-                                    '${formatXaf(product.pricePerKgXaf)} / KG',
-                                    style: AppText.money.copyWith(
-                                      color: AppColors.primary,
-                                      fontSize: 20,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'PRIX AU KG',
+                                      style: AppText.metricLabel.copyWith(fontSize: 10),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <int>[10, 25, 50, 100].map((int kg) {
-                                  final bool isSelected = _selectedAddKg == kg;
-                                  return Padding(
-                                    padding: const EdgeInsets.only(left: 4),
-                                    child: InkWell(
-                                      onTap: () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _selectedAddKg = kg);
-                                      },
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: isSelected
-                                              ? AppColors.primary
-                                              : AppColors.chipBackground,
-                                          borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(
-                                            color: isSelected
-                                                ? AppColors.primary
-                                                : AppColors.border,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${kg}kg',
-                                          style: AppText.codeChip.copyWith(
-                                            color: isSelected
-                                                ? Colors.white
-                                                : AppColors.textStrong,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
+                                    Text(
+                                      '${formatXaf(product.pricePerKgXaf)} / KG',
+                                      style: AppText.money.copyWith(
+                                        color: AppColors.primary,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                  );
-                                }).toList(),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'PRIX DU SAC (50 KG)',
+                                      style: AppText.metricLabel.copyWith(fontSize: 10),
+                                    ),
+                                    Text(
+                                      formatXaf(product.pricePerKgXaf * 50),
+                                      style: AppText.money.copyWith(
+                                        color: const Color(0xFFB45309),
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.sm),
+                          const Divider(height: 1),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            'CHOIX RAPIDE DE QUANTITÉ :',
+                            style: AppText.metricLabel.copyWith(fontSize: 10),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: <Map<String, dynamic>>[
+                              <String, dynamic>{'label': '10 kg', 'kg': 10},
+                              <String, dynamic>{'label': '25 kg', 'kg': 25},
+                              <String, dynamic>{'label': '1 Sac (50 kg)', 'kg': 50},
+                              <String, dynamic>{'label': '2 Sacs (100 kg)', 'kg': 100},
+                              <String, dynamic>{'label': '5 Sacs (250 kg)', 'kg': 250},
+                            ].map((Map<String, dynamic> item) {
+                              final int kg = item['kg'] as int;
+                              final String label = item['label'] as String;
+                              final bool isSelected = _selectedAddKg == kg;
+                              return InkWell(
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => _selectedAddKg = kg);
+                                },
+                                borderRadius: BorderRadius.circular(6),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.chipBackground,
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? AppColors.primary
+                                          : AppColors.border,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    label,
+                                    style: AppText.captionSmall.copyWith(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppColors.textStrong,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
@@ -194,7 +227,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 color: Colors.white,
                               ),
                               label: Text(
-                                'Ajouter $_selectedAddKg KG (${formatXaf(product.pricePerKgXaf * _selectedAddKg)})',
+                                _selectedAddKg % 50 == 0
+                                    ? 'Ajouter ${_selectedAddKg ~/ 50} Sac${_selectedAddKg ~/ 50 > 1 ? 's' : ''} ($_selectedAddKg KG) - ${formatXaf(product.pricePerKgXaf * _selectedAddKg)}'
+                                    : 'Ajouter $_selectedAddKg KG (${formatXaf(product.pricePerKgXaf * _selectedAddKg)})',
                                 style: AppText.button.copyWith(color: Colors.white),
                               ),
                               style: ElevatedButton.styleFrom(
