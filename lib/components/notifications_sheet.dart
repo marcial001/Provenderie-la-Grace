@@ -274,8 +274,8 @@ class NotificationsSheet extends StatelessWidget {
                                   ),
                                   Text(
                                     isCloudConnected
-                                        ? 'Synchronisation des ventes et du stock en temps réel'
-                                        : 'Les transactions sont stockées localement et synchronisées dès connexion.',
+                                        ? 'Synchronisation automatique active en arrière-plan'
+                                        : 'Stockage local SQLite actif. Synchronisation automatique dès reconnexion.',
                                     style: AppText.captionSmall.copyWith(
                                       color: isCloudConnected
                                           ? const Color(0xFF166534)

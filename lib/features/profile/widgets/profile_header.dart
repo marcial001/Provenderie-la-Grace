@@ -37,7 +37,7 @@ class ProfileHeader extends StatelessWidget {
           AvatarCircle(
             presetIndex: operator.avatarIndex,
             size: 88,
-            isOnline: true,
+            isOnline: operator.isOnline,
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -58,9 +58,15 @@ class ProfileHeader extends StatelessWidget {
               vertical: AppSpacing.xxs,
             ),
             decoration: BoxDecoration(
-              color: AppColors.successTint,
+              color: operator.isOnline
+                  ? AppColors.successTint
+                  : const Color(0xFFFEF2F2),
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(color: AppColors.successBorder),
+              border: Border.all(
+                color: operator.isOnline
+                    ? AppColors.successBorder
+                    : const Color(0xFFFECACA),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -68,16 +74,20 @@ class ProfileHeader extends StatelessWidget {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.successText,
+                  decoration: BoxDecoration(
+                    color: operator.isOnline
+                        ? AppColors.successText
+                        : const Color(0xFFDC2626),
                     shape: BoxShape.circle,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  'En ligne',
+                  operator.isOnline ? 'En ligne' : 'Hors-ligne',
                   style: AppText.captionSmall.copyWith(
-                    color: AppColors.successText,
+                    color: operator.isOnline
+                        ? AppColors.successText
+                        : const Color(0xFFDC2626),
                     fontWeight: FontWeight.w700,
                   ),
                 ),

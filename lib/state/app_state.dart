@@ -13,6 +13,7 @@ import '../models/operator_profile.dart';
 import '../models/product.dart';
 import '../models/sale_record.dart';
 import '../navigation/app_section.dart';
+import '../services/connectivity_service.dart';
 import '../services/supabase_service.dart';
 
 /// Screen-level application state.
@@ -410,6 +411,24 @@ class AppState extends ChangeNotifier {
           ..addAll(dbShifts);
       }
       notifyListeners();
+
+      // Automatic connectivity detection and automatic synchronization
+      unawaited(
+        ConnectivityService.instance.initialize(
+          onStatusChanged: (bool isOnline) {
+            if (_operator.isOnline != isOnline) {
+              _operator = _operator.copyWith(isOnline: isOnline);
+              unawaited(_db.saveOperatorProfile(_operator));
+              notifyListeners();
+            }
+          },
+          onAutoSyncTriggered: () async {
+            if (SupabaseService.instance.isInitialized) {
+              await _syncWithSupabase();
+            }
+          },
+        ),
+      );
 
       // Background cloud sync via Supabase (if connected)
       if (SupabaseService.instance.isInitialized) {
@@ -832,9 +851,18 @@ class AppState extends ChangeNotifier {
     return 'FED-$number';
   }
 
+  /// Allows tests to simulate phone connectivity changes (online / offline).
+  @visibleForTesting
+  void setOnlineStatusForTesting(bool isOnline) {
+    _operator = _operator.copyWith(isOnline: isOnline);
+    ConnectivityService.instance.setOnlineForTesting(isOnline);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _toastTimer?.cancel();
+    ConnectivityService.instance.dispose();
     super.dispose();
   }
 }

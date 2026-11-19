@@ -326,17 +326,32 @@ void main() {
     expect(state.operator.avatarIndex, 1);
   });
 
-  testWidgets('the profile page only allows the green LED "En ligne" status', (
+  testWidgets('the profile avatar LED and status switch automatically between En ligne and Hors-ligne', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
     await goTo(tester, 'Profile');
 
+    // 1. Initial online status: green LED & En ligne
     expect(state.operator.isOnline, isTrue);
     expect(find.text('En ligne'), findsOneWidget);
     expect(find.text('Set status to offline'), findsNothing);
-    expect(find.text('Offline'), findsNothing);
+
+    // 2. When network disconnects, automatically switches to Hors-ligne
+    state.setOnlineStatusForTesting(false);
+    await tester.pumpAndSettle();
+
+    expect(state.operator.isOnline, isFalse);
+    expect(find.text('Hors-ligne'), findsOneWidget);
+    expect(find.text('En ligne'), findsNothing);
+
+    // 3. When network reconnects, automatically restores En ligne
+    state.setOnlineStatusForTesting(true);
+    await tester.pumpAndSettle();
+
+    expect(state.operator.isOnline, isTrue);
+    expect(find.text('En ligne'), findsOneWidget);
   });
 
   testWidgets('tapping notifications button shows notifications and alerts', (

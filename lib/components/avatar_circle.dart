@@ -68,9 +68,11 @@ class AvatarCircle extends StatelessWidget {
             width: size * 0.28,
             height: size * 0.28,
             decoration: BoxDecoration(
-              color: isOnline! ? AppColors.success : AppColors.textMuted,
+              color: isOnline!
+                  ? const Color(0xFF10B981)
+                  : const Color(0xFFEF4444),
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.surface, width: 1.5),
+              border: Border.all(color: AppColors.surface, width: 2),
             ),
           ),
         ),
