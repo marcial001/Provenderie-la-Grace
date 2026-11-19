@@ -71,15 +71,6 @@ class _CartLineCardState extends State<CartLineCard> {
     final CartLine line = widget.line;
     final bool isOverridden = line.hasCustomPrice;
 
-    final int wholeBags = (line.quantityKg / 50).floor();
-    final double remainderKg = line.quantityKg % 50;
-    String? bagDescription;
-    if (remainderKg == 0 && wholeBags > 0) {
-      bagDescription = '$wholeBags sac${wholeBags > 1 ? 's' : ''} (50 KG)';
-    } else if (wholeBags > 0) {
-      bagDescription = '$wholeBags sac${wholeBags > 1 ? 's' : ''} + ${formatQuantityValue(remainderKg)} KG';
-    }
-
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s10),
       decoration: BoxDecoration(
@@ -103,64 +94,9 @@ class _CartLineCardState extends State<CartLineCard> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Wrap(
-                      spacing: 4,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        Text(
-                          'Code: ${line.product.code}',
-                          style: AppText.metaMono,
-                        ),
-                        if (bagDescription != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: const Color(0xFFFDE68A),
-                              ),
-                            ),
-                            child: Text(
-                              bagDescription,
-                              style: AppText.captionSmall.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFFB45309),
-                              ),
-                            ),
-                          ),
-                        InkWell(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            widget.onQuantityDelta(50);
-                          },
-                          borderRadius: BorderRadius.circular(4),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Text(
-                              '+50kg',
-                              style: AppText.captionSmall.copyWith(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'Code: ${line.product.code}',
+                      style: AppText.metaMono,
                     ),
                   ],
                 ),
@@ -217,9 +153,8 @@ class _CartLineCardState extends State<CartLineCard> {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  bagDescription != null
-                      ? 'Sous-total (${formatQuantityValue(line.quantityKg)} KG [$bagDescription] x ${line.unitPriceXaf} XAF)'
-                      : 'Sous-total (${formatQuantityValue(line.quantityKg)} KG x ${line.unitPriceXaf} XAF)',
+                  'Sous-total (${formatQuantityValue(line.quantityKg)} KG x '
+                  '${line.unitPriceXaf} XAF)',
                   style: AppText.captionSmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

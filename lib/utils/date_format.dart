@@ -3,16 +3,6 @@
 /// The wireframe renders dates with `toLocaleDateString('fr-FR', …)`. The app
 /// keeps English copy, so these helpers produce the same *shape* of output —
 /// short weekday, day, short month, year — in English, without adding `intl`.
-const List<String> _weekdayShort = <String>[
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-  'Sun',
-];
-
 const List<String> _monthShort = <String>[
   'Jan',
   'Feb',
@@ -28,11 +18,10 @@ const List<String> _monthShort = <String>[
   'Dec',
 ];
 
-/// Formats the header date, e.g. `"Sat, 3 Oct 2026"`.
+/// Formats the header date, e.g. `"18 Nov 2026"`.
 String formatHeaderDate(DateTime date) {
-  final String weekday = _weekdayShort[date.weekday - 1];
   final String month = _monthShort[date.month - 1];
-  return '$weekday, ${date.day} $month ${date.year}';
+  return '${date.day} $month ${date.year}';
 }
 
 /// Formats a log timestamp, e.g. `"14:28:10"`.

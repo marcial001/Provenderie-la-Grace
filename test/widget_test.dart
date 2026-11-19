@@ -240,14 +240,21 @@ void main() {
 
     final double stockBefore = state.products.first.stockKg;
 
-    await tester.ensureVisible(find.text('Valider la vente & imprimer'));
+    await tester.ensureVisible(find.text('Valider la vente'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Valider la vente & imprimer'));
+    await tester.tap(find.text('Valider la vente'));
     await tester.pumpAndSettle();
 
     expect(state.cartItemCount, 0);
     // Verify visual confirmation dialog appears
     expect(find.text('Vente confirmée avec succès !'), findsOneWidget);
+
+    // Test strictly manual receipt printing trigger
+    expect(find.text('Imprimer'), findsOneWidget);
+    await tester.tap(find.text('Imprimer'));
+    await tester.pump(const Duration(milliseconds: 1100));
+    expect(find.text('Réimprimer'), findsOneWidget);
+
     await tester.tap(find.text('Fermer'));
     await tester.pumpAndSettle();
 
@@ -319,7 +326,7 @@ void main() {
     expect(state.operator.avatarIndex, 1);
   });
 
-  testWidgets('the online toggle flips the operator status', (
+  testWidgets('the profile page only allows the green LED "En ligne" status', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
@@ -327,14 +334,29 @@ void main() {
     await goTo(tester, 'Profile');
 
     expect(state.operator.isOnline, isTrue);
+    expect(find.text('En ligne'), findsOneWidget);
+    expect(find.text('Set status to offline'), findsNothing);
+    expect(find.text('Offline'), findsNothing);
+  });
 
-    await tester.drag(find.byType(ListView), const Offset(0, -2000));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Set status to offline'));
+  testWidgets('tapping notifications button shows notifications and alerts', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+
+    // Tap the notifications bell icon
+    await tester.tap(find.byIcon(Icons.notifications_none));
     await tester.pumpAndSettle();
 
-    expect(state.operator.isOnline, isFalse);
-    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('Notifications & Alertes'), findsOneWidget);
+    expect(find.text('Alerte Stock Critique'), findsOneWidget);
+    expect(find.text('Synchronisation Cloud Supabase'), findsOneWidget);
+    expect(find.text('Rappel de Connexion (3 Jours)'), findsOneWidget);
+
+    // Close the sheet
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('dispatches a toast after a cart change', (
@@ -401,7 +423,7 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Log out'));
+    await tester.tap(find.text('Se déconnecter'));
     await tester.pumpAndSettle();
 
     expect(state.isAuthenticated, isFalse);

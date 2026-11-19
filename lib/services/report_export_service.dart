@@ -101,9 +101,8 @@ class ReportExportService {
     final StringBuffer buffer = StringBuffer();
     buffer.writeln('========================================');
     buffer.writeln('         PROVENDERIE LA GRÂCE          ');
-    buffer.writeln('  Aliments de bétail, volailles & porcs ');
-    buffer.writeln('        Tél : (+237) 656 59 71 74       ');
-    buffer.writeln('  Vente au détail (KG) & sacs (50 KG)   ');
+    buffer.writeln('    Aliments d\'Élevage & Nutrition     ');
+    buffer.writeln('        100% Espèces Liquides          ');
     buffer.writeln('========================================');
     buffer.writeln('RAPPORT Z DE CLÔTURE DE CAISSE');
     buffer.writeln('Date : ${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}');

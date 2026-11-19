@@ -25,8 +25,6 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isOnline = operator.isOnline;
-
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -39,7 +37,7 @@ class ProfileHeader extends StatelessWidget {
           AvatarCircle(
             presetIndex: operator.avatarIndex,
             size: 88,
-            isOnline: isOnline,
+            isOnline: true,
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -60,30 +58,26 @@ class ProfileHeader extends StatelessWidget {
               vertical: AppSpacing.xxs,
             ),
             decoration: BoxDecoration(
-              color: isOnline ? AppColors.successTint : AppColors.chipBackground,
+              color: AppColors.successTint,
               borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(
-                color: isOnline ? AppColors.successBorder : AppColors.border,
-              ),
+              border: Border.all(color: AppColors.successBorder),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
-                  isOnline
-                      ? Icons.cloud_done_outlined
-                      : Icons.cloud_off_outlined,
-                  size: 12,
-                  color:
-                      isOnline ? AppColors.successText : AppColors.textSubtle,
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.successText,
+                    shape: BoxShape.circle,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  isOnline ? 'Online' : 'Offline',
+                  'En ligne',
                   style: AppText.captionSmall.copyWith(
-                    color: isOnline
-                        ? AppColors.successText
-                        : AppColors.textSubtle,
+                    color: AppColors.successText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

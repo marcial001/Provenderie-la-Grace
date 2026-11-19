@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../navigation/app_section.dart';
-import '../services/supabase_service.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
@@ -9,6 +7,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../utils/date_format.dart';
 import 'avatar_circle.dart';
+import 'notifications_sheet.dart';
 
 /// The green application header shown above every screen.
 ///
@@ -16,17 +15,15 @@ import 'avatar_circle.dart';
 /// and today's date on the left, and on the right a bell carrying the live
 /// low-stock count plus the operator chip that opens the profile dialog.
 ///
-/// Features a live Cloud / Local synchronization indicator showing whether
-/// Supabase Realtime is connected or local SQLite fallback is active.
+/// The wireframe uses a 🌾 emoji for the brand mark; this app draws Material's
+/// wheat glyph instead so the whole interface stays icon-based.
 class AppHeader extends StatelessWidget {
   const AppHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     final AppState state = AppStateScope.of(context);
-    final int criticalCount = state.criticalCount;
-    final bool isCloudOnline =
-        SupabaseService.instance.isInitialized && state.operator.isOnline;
+    final int notificationCount = state.notificationCount;
 
     return Container(
       decoration: const BoxDecoration(
@@ -71,50 +68,15 @@ class AppHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Flexible(
-                      child: Text(
-                        'Provenderie La Grâce',
-                        style: AppText.brand.copyWith(color: Colors.white),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Tooltip(
-                      message: isCloudOnline
-                          ? 'Cloud Supabase connecté'
-                          : 'Mode hors-ligne (SQLite)',
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: isCloudOnline
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFF59E0B),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            isCloudOnline ? 'En ligne' : 'Hors-ligne',
-                            style: AppText.captionSmall.copyWith(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              color: isCloudOnline
-                                  ? const Color(0xFF86EFAC)
-                                  : const Color(0xFFFDE68A),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Provenderie La Grâce',
+                  style: AppText.brand.copyWith(
+                    color: Colors.white,
+                    fontSize: 14,
+                    letterSpacing: -0.2,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 1),
                 Row(
@@ -143,9 +105,9 @@ class AppHeader extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           _HeaderIconButton(
             icon: Icons.notifications_none,
-            badgeCount: criticalCount,
-            onTap: () => state.selectSection(AppSection.inventory),
-            tooltip: 'Stock alerts',
+            badgeCount: notificationCount,
+            onTap: () => NotificationsSheet.show(context, state),
+            tooltip: 'Notifications et alertes',
           ),
           const SizedBox(width: AppSpacing.sm),
           _OperatorChip(

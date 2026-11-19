@@ -333,8 +333,8 @@ class _CartPanelState extends State<CartPanel> {
                 ? 'Panier vide'
                 : (hasValidCashGiven
                     ? 'Valider vente (${formatXaf(widget.totalXaf)})'
-                    : 'Valider la vente & imprimer'),
-            icon: Icons.print_outlined,
+                    : 'Valider la vente'),
+            icon: Icons.check_circle_outline,
             trailingIcon: isEmpty ? null : Icons.arrow_forward,
             emphasised: true,
             enabled: !isEmpty,

@@ -119,16 +119,7 @@ class ProfileScreen extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: operator.isOnline ? 'Set status to offline' : 'Set status to online',
-          variant: AppButtonVariant.secondary,
-          icon: operator.isOnline
-              ? Icons.cloud_off_outlined
-              : Icons.cloud_done_outlined,
-          onPressed: state.toggleOnline,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: 'Log out',
+          label: 'Se déconnecter',
           variant: AppButtonVariant.dark,
           icon: Icons.logout,
           onPressed: state.requestLogOut,

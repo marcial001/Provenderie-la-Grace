@@ -7,7 +7,6 @@ import '../../../models/product.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
-import '../../../utils/currency.dart';
 import '../../product_details/product_details_screen.dart';
 
 /// A single product row on the Products / Catalog screen.
@@ -152,7 +151,7 @@ class _ProductCardState extends State<ProductCard> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
 
-                          // Price per KG, Bag price (50 KG) & Available Stock Row
+                          // Price per KG & Available Stock Row
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: <Widget>[
@@ -175,38 +174,8 @@ class _ProductCardState extends State<ProductCard> {
                                       child: Text(
                                         '${product.pricePerKgXaf} FCFA',
                                         style: AppText.money.copyWith(
-                                          fontSize: 14,
+                                          fontSize: 15,
                                           color: AppColors.primary,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                        maxLines: 1,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      'SAC (50 KG)',
-                                      style: AppText.metricLabel.copyWith(
-                                        fontSize: 10,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 1),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        formatXaf(product.pricePerKgXaf * 50),
-                                        style: AppText.money.copyWith(
-                                          fontSize: 14,
-                                          color: const Color(0xFFB45309),
                                           fontWeight: FontWeight.w800,
                                         ),
                                         maxLines: 1,
@@ -241,137 +210,7 @@ class _ProductCardState extends State<ProductCard> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
-
-                // Quick Bag Selection Bar (50 KG presets)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      InkWell(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          _updateQuantity(50);
-                        },
-                        borderRadius: BorderRadius.circular(6),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _quantity == 50
-                                ? AppColors.primary.withValues(alpha: 0.12)
-                                : AppColors.chipBackground,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: _quantity == 50
-                                  ? AppColors.primary
-                                  : AppColors.border,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Icon(
-                                Icons.inventory_2_outlined,
-                                size: 12,
-                                color: _quantity == 50
-                                    ? AppColors.primary
-                                    : AppColors.textMuted,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '1 Sac (50kg)',
-                                style: AppText.captionSmall.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: _quantity == 50
-                                      ? AppColors.primary
-                                      : AppColors.textStrong,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          _updateQuantity(100);
-                        },
-                        borderRadius: BorderRadius.circular(6),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _quantity == 100
-                                ? AppColors.primary.withValues(alpha: 0.12)
-                                : AppColors.chipBackground,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: _quantity == 100
-                                  ? AppColors.primary
-                                  : AppColors.border,
-                            ),
-                          ),
-                          child: Text(
-                            '2 Sacs (100kg)',
-                            style: AppText.captionSmall.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: _quantity == 100
-                                  ? AppColors.primary
-                                  : AppColors.textStrong,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          widget.onAddToCart(50);
-                        },
-                        borderRadius: BorderRadius.circular(6),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFF59E0B)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const Icon(
-                                Icons.add_shopping_cart,
-                                size: 12,
-                                color: Color(0xFFB45309),
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '+1 Sac direct',
-                                style: AppText.captionSmall.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: const Color(0xFFB45309),
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(height: AppSpacing.md),
 
                 // Updated Card Controls: Quantity Selector + Single "Ajouter" Button
                 Row(

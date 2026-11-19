@@ -164,7 +164,7 @@ abstract final class MockData {
       stockKg: 15,
       minThresholdKg: 25,
       pricePerKgXaf: 2000,
-      bagSizeKg: 50,
+      bagSizeKg: 25,
       code: 'PREM-09',
       imageUrl:
           'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',

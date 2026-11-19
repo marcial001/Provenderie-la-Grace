@@ -32,7 +32,8 @@ class _SaleSuccessDialogState extends State<SaleSuccessDialog>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
   late final Animation<double> _scaleAnimation;
-  bool _isReprinting = false;
+  bool _isPrinted = false;
+  bool _isPrinting = false;
 
   @override
   void initState() {
@@ -54,12 +55,15 @@ class _SaleSuccessDialogState extends State<SaleSuccessDialog>
     super.dispose();
   }
 
-  void _triggerReprint() {
-    setState(() => _isReprinting = true);
+  void _triggerPrint() {
+    setState(() => _isPrinting = true);
     widget.onPrintAgain?.call();
-    Future<void>.delayed(const Duration(milliseconds: 1200), () {
+    Future<void>.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) {
-        setState(() => _isReprinting = false);
+        setState(() {
+          _isPrinting = false;
+          _isPrinted = true;
+        });
       }
     });
   }
@@ -201,50 +205,6 @@ class _SaleSuccessDialogState extends State<SaleSuccessDialog>
                     ),
                     const SizedBox(height: AppSpacing.sm),
 
-                    // Boutique details header
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.background,
-                        borderRadius: AppRadius.controlBorder,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          Text(
-                            'PROVENDERIE LA GRÂCE',
-                            style: AppText.brand.copyWith(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.primary,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            'Aliments de bétail, volailles & porcs',
-                            style: AppText.captionSmall.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 11,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Tél : (+237) 656 59 71 74 • Vente au détail (KG) & sacs (50 KG)',
-                            style: AppText.captionSmall.copyWith(
-                              fontSize: 9.5,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-
                     // Receipt Number pill
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -341,72 +301,122 @@ class _SaleSuccessDialogState extends State<SaleSuccessDialog>
                           const SizedBox(height: 6),
                           _DetailRow(
                             label: 'Volume vendu',
-                            value: () {
-                              final int bags = sale.totalKg ~/ 50;
-                              final double rem = sale.totalKg % 50;
-                              final String bagStr = bags > 0
-                                  ? ' • $bags sac${bags > 1 ? 's' : ''}${rem > 0 ? ' + ${rem.toStringAsFixed(0)}kg' : ''}'
-                                  : '';
-                              return '${sale.itemsCount} art. (${sale.totalKg.toStringAsFixed(1)} KG$bagStr)';
-                            }(),
+                            value:
+                                '${sale.itemsCount} art. (${sale.totalKg.toStringAsFixed(1)} KG)',
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
 
-                    // Thermal Print status indicator banner
+                    // Thermal Print manual trigger & status banner
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.sm,
-                        vertical: 6,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0FDF4),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFBBF7D0)),
+                        color: _isPrinted
+                            ? const Color(0xFFF0FDF4)
+                            : const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _isPrinted
+                              ? const Color(0xFFBBF7D0)
+                              : AppColors.border,
+                        ),
                       ),
                       child: Row(
                         children: <Widget>[
                           Icon(
-                            _isReprinting
-                                ? Icons.sync
-                                : Icons.print_outlined,
-                            size: 16,
-                            color: const Color(0xFF15803D),
+                            _isPrinted
+                                ? Icons.check_circle
+                                : (_isPrinting
+                                    ? Icons.sync
+                                    : Icons.print_outlined),
+                            size: 18,
+                            color: _isPrinted
+                                ? const Color(0xFF15803D)
+                                : (_isPrinting
+                                    ? AppColors.primary
+                                    : AppColors.textPrimary),
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           Expanded(
-                            child: Text(
-                              _isReprinting
-                                  ? 'Réimpression en cours (ESC/POS)...'
-                                  : 'Ticket imprimé sur l\'imprimante thermique',
-                              style: AppText.caption.copyWith(
-                                fontSize: 11,
-                                color: const Color(0xFF15803D),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (!_isReprinting)
-                            InkWell(
-                              onTap: _triggerReprint,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  'Réimprimer',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  _isPrinted
+                                      ? 'Reçu thermique imprimé'
+                                      : (_isPrinting
+                                          ? 'Impression en cours...'
+                                          : 'Reçu non imprimé'),
                                   style: AppText.caption.copyWith(
                                     fontSize: 11,
-                                    color: AppColors.primary,
+                                    color: _isPrinted
+                                        ? const Color(0xFF15803D)
+                                        : AppColors.textPrimary,
                                     fontWeight: FontWeight.w700,
-                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
+                                Text(
+                                  _isPrinted
+                                      ? 'Format ESC/POS 58mm délivré'
+                                      : 'Impression manuelle requise',
+                                  style: AppText.captionSmall.copyWith(
+                                    fontSize: 10,
+                                    color: _isPrinted
+                                        ? const Color(0xFF166534)
+                                        : AppColors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          ElevatedButton.icon(
+                            icon: _isPrinting
+                                ? const SizedBox(
+                                    width: 12,
+                                    height: 12,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor:
+                                          AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  )
+                                : Icon(
+                                    _isPrinted ? Icons.refresh : Icons.print,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
+                            label: Text(
+                              _isPrinted ? 'Réimprimer' : 'Imprimer',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
                               ),
                             ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _isPrinted
+                                  ? const Color(0xFF15803D)
+                                  : AppColors.primary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              minimumSize: const Size(0, 32),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              elevation: 0,
+                            ),
+                            onPressed: _isPrinting ? null : _triggerPrint,
+                          ),
                         ],
                       ),
                     ),

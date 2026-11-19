@@ -57,6 +57,7 @@ class AppState extends ChangeNotifier {
   CashShift? _activeShift;
   OperatorProfile _operator;
   bool _isAuthenticated;
+  DateTime? _lastOnlineTime;
 
   final List<CartLine> _cart = <CartLine>[];
 
@@ -140,6 +141,40 @@ class AppState extends ChangeNotifier {
 
   /// Number of references at or below their minimum threshold.
   int get criticalCount => criticalProducts.length;
+
+  /// Timestamp of the last successful online sync.
+  DateTime get lastOnlineTime => _lastOnlineTime ?? DateTime.now();
+
+  /// Number of days elapsed since the last online connection/sync.
+  int get daysSinceLastOnline {
+    if (_lastOnlineTime == null) return 0;
+    return DateTime.now().difference(_lastOnlineTime!).inDays;
+  }
+
+  /// True if 3 or more days have elapsed without going online.
+  bool get hasInactivityWarning => daysSinceLastOnline >= 3;
+
+  /// Total count of notifications: critical stock products + inactivity warning.
+  int get notificationCount => criticalCount + (hasInactivityWarning ? 1 : 0);
+
+  /// Allows unit tests to simulate elapsed days without going online.
+  @visibleForTesting
+  void setLastOnlineTimeForTesting(DateTime time) {
+    _lastOnlineTime = time;
+    notifyListeners();
+  }
+
+  /// Triggers a manual cloud sync with Supabase and updates last online timestamp.
+  Future<void> forceCloudSync() async {
+    if (SupabaseService.instance.isInitialized) {
+      await _syncWithSupabase();
+      _lastOnlineTime = DateTime.now();
+      showToast('Synchronisation avec Supabase Cloud réussie.');
+    } else {
+      showToast('Connexion réseau indisponible. Mode local SQLite actif.');
+    }
+    notifyListeners();
+  }
 
   /// Total sales amount recorded today in XAF, dynamically computed from real sales / audit logs today.
   int get salesTodayXaf {
@@ -388,6 +423,7 @@ class AppState extends ChangeNotifier {
   /// Synchronizes catalog, shifts, and audit logs with Supabase cloud.
   Future<void> _syncWithSupabase() async {
     try {
+      _lastOnlineTime = DateTime.now();
       final List<Product> cloudProducts =
           await SupabaseService.instance.fetchProducts();
       if (cloudProducts.isNotEmpty) {
@@ -593,7 +629,7 @@ class AppState extends ChangeNotifier {
         'Vente de $total XAF validée (Reçu: $cashGivenXaf XAF, Monnaie: $changeDueXaf XAF).',
       );
     } else {
-      showToast('Sale of $total XAF confirmed. Receipt sent to printer.');
+      showToast('Vente de $total XAF validée avec succès.');
     }
     return sale;
   }
