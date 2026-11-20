@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/operator_profile.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
 
 /// The settings list under the Profile identity card.
-///
-/// Rows cover the operator's own facts (telephone, role) and the shop's
-/// operating settings the wireframe also lists (currency, stock unit, receipt
-/// printer). Values are read-only text until the settings layer is connected.
 class ProfileDetailsCard extends StatelessWidget {
   const ProfileDetailsCard({super.key, required this.operator});
 
@@ -17,6 +14,9 @@ class ProfileDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool isFr = Localizations.localeOf(context).languageCode == 'fr';
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s14),
       decoration: BoxDecoration(
@@ -29,34 +29,34 @@ class ProfileDetailsCard extends StatelessWidget {
         children: <Widget>[
           _DetailRow(
             icon: Icons.phone_outlined,
-            label: 'Telephone',
+            label: l10n.phoneLabel,
             value: operator.phone,
             isMono: true,
           ),
           const Divider(height: 1),
           _DetailRow(
             icon: Icons.badge_outlined,
-            label: 'Role',
+            label: l10n.roleLabel,
             value: operator.role,
           ),
           const Divider(height: 1),
-          const _DetailRow(
+          _DetailRow(
             icon: Icons.payments_outlined,
-            label: 'Currency',
+            label: isFr ? 'Devise' : 'Currency',
             value: 'XAF (FCFA)',
             isMono: true,
           ),
           const Divider(height: 1),
-          const _DetailRow(
+          _DetailRow(
             icon: Icons.scale_outlined,
-            label: 'Stock unit',
-            value: 'Kilogram (KG)',
+            label: isFr ? 'Unité de stock' : 'Stock unit',
+            value: isFr ? 'Kilogramme (KG)' : 'Kilogram (KG)',
           ),
           const Divider(height: 1),
-          const _DetailRow(
+          _DetailRow(
             icon: Icons.print_outlined,
-            label: 'Receipt printer',
-            value: 'Default till printer',
+            label: isFr ? 'Imprimante reçus' : 'Receipt printer',
+            value: isFr ? 'Imprimante par défaut' : 'Default till printer',
           ),
         ],
       ),

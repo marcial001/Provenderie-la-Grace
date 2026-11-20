@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../components/app_button.dart';
 import '../../components/section_heading.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../models/audit_entry.dart';
 import '../../models/operator_profile.dart';
 import '../../state/app_state.dart';
@@ -9,6 +10,7 @@ import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../modals/manager_pin_dialog.dart';
+import 'widgets/app_settings_card.dart';
 import 'widgets/avatar_picker_sheet.dart';
 import 'widgets/cash_shift_closure_dialog.dart';
 import 'widgets/profile_details_card.dart';
@@ -57,6 +59,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppState state = AppStateScope.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final OperatorProfile operator = state.operator;
     final (int salesCount, double soldKg) = salesToday(state.auditLog);
 
@@ -81,13 +84,17 @@ class ProfileScreen extends StatelessWidget {
           onToggleSalesVisibility: state.toggleSalesVisibility,
         ),
         const SizedBox(height: AppSpacing.lg),
-        const SectionHeading(title: 'Account', padding: EdgeInsets.zero),
+        SectionHeading(title: l10n.accountSection, padding: EdgeInsets.zero),
         const SizedBox(height: AppSpacing.sm),
         ProfileDetailsCard(operator: operator),
+        const SizedBox(height: AppSpacing.lg),
+        SectionHeading(title: l10n.settingsSection, padding: EdgeInsets.zero),
+        const SizedBox(height: AppSpacing.sm),
+        const AppSettingsCard(),
         if (state.isCashier) ...<Widget>[
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Clôture de Caisse (Fin de shift)',
+            label: l10n.shiftClosure,
             variant: AppButtonVariant.primary,
             icon: Icons.point_of_sale,
             onPressed: () => CashShiftClosureDialog.show(
@@ -97,21 +104,20 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Passer en mode Gérant',
+            label: l10n.switchToManager,
             variant: AppButtonVariant.secondary,
             icon: Icons.admin_panel_settings_outlined,
             onPressed: () => ManagerPinDialog.show(
               context: context,
-              title: 'Basculer vers Gérant',
-              reason:
-                  'Entrez le code PIN Gérant (1234) pour activer les fonctions administrateur.',
+              title: l10n.switchToManager,
+              reason: l10n.managerPinPrompt,
               onAuthorized: () => state.setRole('Manager'),
             ),
           ),
         ] else ...<Widget>[
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Basculer en mode Caissier',
+            label: l10n.switchToCashier,
             variant: AppButtonVariant.secondary,
             icon: Icons.badge_outlined,
             onPressed: () => state.setRole('Cashier'),
@@ -119,7 +125,7 @@ class ProfileScreen extends StatelessWidget {
         ],
         const SizedBox(height: AppSpacing.md),
         AppButton(
-          label: 'Se déconnecter',
+          label: l10n.logOut,
           variant: AppButtonVariant.dark,
           icon: Icons.logout,
           onPressed: state.requestLogOut,

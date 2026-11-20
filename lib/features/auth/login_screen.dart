@@ -100,23 +100,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   // Brand Header
                   Center(
                     child: Container(
-                      width: 64,
-                      height: 64,
+                      width: 80,
+                      height: 80,
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(AppRadius.lg),
                         boxShadow: <BoxShadow>[
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.agriculture,
-                        size: 36,
-                        color: AppColors.accentBright,
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        'assets/images/logo/logo_3d.png',
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provenderie_la_grace/app.dart';
 import 'package:provenderie_la_grace/components/avatar_circle.dart';
+import 'package:provenderie_la_grace/components/bottom_nav_bar.dart';
 import 'package:provenderie_la_grace/components/count_badge.dart';
 import 'package:provenderie_la_grace/components/feed_thumbnail.dart';
 import 'package:provenderie_la_grace/features/home/widgets/hero_carousel.dart';
@@ -18,13 +19,41 @@ Future<void> pumpApp(WidgetTester tester, {AppState? state}) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(ProvenderieApp(state: state ?? AppState()));
+  final AppState effectiveState =
+      state ?? AppState(initialLocale: const Locale('fr'));
+  if (state != null && state.locale.languageCode != 'fr') {
+    state.setLocale(const Locale('fr'));
+  }
+
+  await tester.pumpWidget(ProvenderieApp(
+    state: effectiveState,
+    skipSplash: true,
+  ));
   await tester.pumpAndSettle();
 }
 
 /// Taps one of the five bottom-navigation destinations.
 Future<void> goTo(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label));
+  const Map<String, String> translation = <String, String>{
+    'Home': 'Accueil',
+    'Products': 'Produits',
+    'Stock': 'Stocks',
+    'Reports': 'Rapports',
+    'Profile': 'Profil',
+  };
+  final String localized = translation[label] ?? label;
+
+  Finder target = find.descendant(
+    of: find.byType(BottomNavBar),
+    matching: find.text(localized),
+  );
+  if (target.evaluate().isEmpty) {
+    target = find.descendant(
+      of: find.byType(BottomNavBar),
+      matching: find.text(label),
+    );
+  }
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
@@ -436,7 +465,7 @@ void main() {
     await pumpApp(tester, state: state);
     await goTo(tester, 'Profile');
 
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.drag(find.byType(ListView), const Offset(0, -1200));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Se déconnecter'));
     await tester.pumpAndSettle();

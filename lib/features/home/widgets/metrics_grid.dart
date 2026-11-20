@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../components/metric_card.dart';
 import '../../../components/sales_eye_toggle.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/dashboard_metrics.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../utils/currency.dart';
 
 /// The dashboard's 2 × 2 grid of headline measures.
-///
-/// Four cards, two per row, exactly as the wireframe lays them out: sales and
-/// stock on the first row, critical stock and profit on the second. The
-/// critical card is outlined in red and taps through to Inventory.
 class MetricsGrid extends StatelessWidget {
   const MetricsGrid({
     super.key,
@@ -42,17 +39,22 @@ class MetricsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool isFr = Localizations.localeOf(context).languageCode == 'fr';
+
     return Column(
       children: <Widget>[
         _MetricRow(
           left: MetricCard(
-            label: 'Ventes du jour',
+            label: l10n.salesToday,
             value: isSalesVisible
                 ? formatAmount(metrics.salesTodayXaf)
                 : '••••••',
             unit: isSalesVisible ? 'FCFA' : null,
             unitColor: AppColors.primary,
-            caption: '+${metrics.salesDeltaPercent}% vs hier',
+            caption: isFr
+                ? '+${metrics.salesDeltaPercent}% vs hier'
+                : '+${metrics.salesDeltaPercent}% vs yesterday',
             captionColor: AppColors.success,
             icon: Icons.trending_up,
             iconColor: AppColors.primary,
@@ -65,11 +67,13 @@ class MetricsGrid extends StatelessWidget {
                 : null,
           ),
           right: MetricCard(
-            label: 'Stock total',
+            label: isFr ? 'Stock total' : 'Total Stock',
             value: formatQuantityValue(metrics.totalStockKg),
             unit: 'KG',
             unitColor: AppColors.info,
-            caption: '${metrics.activeReferences} références actives',
+            caption: isFr
+                ? '${metrics.activeReferences} références actives'
+                : '${metrics.activeReferences} active products',
             icon: Icons.inventory_2_outlined,
             iconColor: AppColors.info,
             iconBackground: AppColors.infoTint,
@@ -78,10 +82,12 @@ class MetricsGrid extends StatelessWidget {
         const SizedBox(height: AppSpacing.s10),
         _MetricRow(
           left: MetricCard(
-            label: 'Stock critique',
+            label: isFr ? 'Stock critique' : 'Critical Stock',
             value: '${metrics.criticalCount}',
-            badge: metrics.criticalCount <= 1 ? 'article' : 'articles',
-            caption: 'Seuil minimum atteint',
+            badge: metrics.criticalCount <= 1
+                ? (isFr ? 'article' : 'item')
+                : (isFr ? 'articles' : 'items'),
+            caption: isFr ? 'Seuil minimum atteint' : 'Minimum threshold reached',
             captionColor: AppColors.alert,
             icon: Icons.warning_amber_rounded,
             iconColor: AppColors.alert,
@@ -91,21 +97,27 @@ class MetricsGrid extends StatelessWidget {
           ),
           right: isCashier
               ? MetricCard(
-                  label: 'Tickets du jour',
+                  label: isFr ? 'Tickets du jour' : 'Receipts today',
                   value: '$salesCount',
-                  badge: salesCount <= 1 ? 'vente' : 'ventes',
-                  caption: 'Session comptoir active',
+                  badge: salesCount <= 1
+                      ? (isFr ? 'vente' : 'sale')
+                      : (isFr ? 'ventes' : 'sales'),
+                  caption: isFr
+                      ? 'Session comptoir active'
+                      : 'Active register session',
                   captionColor: AppColors.success,
                   icon: Icons.receipt_long_outlined,
                   iconColor: AppColors.accent,
                   iconBackground: AppColors.accentTint,
                 )
               : MetricCard(
-                  label: 'Bénéfice estimé',
+                  label: l10n.estimatedProfit,
                   value: formatAmount(metrics.profitTodayXaf),
                   unit: 'FCFA',
                   unitColor: AppColors.accentText,
-                  caption: 'Marge moyenne : ${metrics.averageMarginPercent}%',
+                  caption: isFr
+                      ? 'Marge moyenne : ${metrics.averageMarginPercent}%'
+                      : 'Average margin: ${metrics.averageMarginPercent}%',
                   captionColor: AppColors.accentText,
                   icon: Icons.payments_outlined,
                   iconColor: AppColors.accent,

@@ -1,0 +1,190 @@
+{
+  "@@locale": "fr",
+  "appName": "Provenderie La Grâce",
+  "headerDate": "{day} {month} {year}",
+  "@headerDate": {
+    "placeholders": {
+      "day": {"type": "int"},
+      "month": {"type": "String"},
+      "year": {"type": "int"}
+    }
+  },
+
+  "navHome": "Accueil",
+  "navProducts": "Produits",
+  "navStock": "Stocks",
+  "navReports": "Rapports",
+  "navProfile": "Profil",
+
+  "dashboardTitle": "Tableau de Bord",
+  "salesToday": "Ventes du jour",
+  "availableStock": "Stock disponible",
+  "activeProducts": "Références actives",
+  "criticalStockAlerts": "Alertes stock critique",
+  "estimatedProfit": "Bénéfice estimé",
+  "quickSale": "Vente rapide au comptoir",
+  "restockAction": "Entrée de stock",
+  "viewReportsAction": "Consulter les rapports",
+  "lowStockBanner": "Attention : {count, plural, =1{1 produit sous le seuil critique} other{{count} produits sous le seuil critique}}",
+  "@lowStockBanner": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "cartTitle": "Panier & Caisse",
+  "cartEmptyTitle": "Votre panier est vide",
+  "cartEmptySubtitle": "Sélectionnez des aliments dans le catalogue pour démarrer une vente.",
+  "totalToPay": "TOTAL À PAYER",
+  "confirmSale": "Valider la vente",
+  "confirmSaleWithAmount": "Valider vente ({amount})",
+  "@confirmSaleWithAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "clearCart": "Vider le panier",
+  "totalWeight": "Poids total",
+  "subtotal": "Sous-total",
+  "cashTendered": "Espèces reçues",
+  "changeDue": "Monnaie à rendre",
+  "cashPaymentCounter": "Paiement : Espèces au comptoir",
+  "calculateChange": "Calculer monnaie",
+  "recalculate": "Re-calculer",
+  "addMoreProducts": "Ajouter d'autres produits du catalogue",
+  "saleSuccessTitle": "Vente confirmée avec succès !",
+  "saleSuccessSubtitle": "Stock déduit & transaction enregistrée",
+  "printReceipt": "Imprimer",
+  "reprint": "Réimprimer",
+  "receiptPrinted": "Reçu thermique imprimé",
+  "receiptNotPrinted": "Reçu non imprimé",
+  "printingProgress": "Impression en cours...",
+  "receiptFormat58mm": "Format ESC/POS 58mm délivré",
+  "manualPrintRequired": "Impression manuelle requise",
+  "newSale": "Nouvelle vente",
+  "close": "Fermer",
+  "receivedLabel": "Reçu",
+  "itemsSummary": "{count} art. ({weight} KG)",
+  "@itemsSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "weight": {"type": "String"}
+    }
+  },
+
+  "stockTitle": "Entrée de stock",
+  "selectFeed": "Aliment sélectionné",
+  "quantityKg": "Quantité en KG",
+  "thresholdKg": "Seuil d'alerte min (KG)",
+  "currentStockLabel": "Stock actuel",
+  "addToStockButton": "Ajouter au stock",
+  "newProductButton": "Nouveau produit",
+  "feedName": "Nom de l'aliment",
+  "unitPriceXaf": "Prix unitaire (XAF/KG)",
+  "category": "Catégorie",
+  "filterAll": "Tous",
+  "filterPoultry": "Volaille",
+  "filterPig": "Porc",
+  "filterRaw": "Matières Premières",
+  "filterPremix": "Prémix & Concentrés",
+  "restockSuccess": "+{quantity} KG ajoutés au stock",
+  "@restockSuccess": {
+    "placeholders": {
+      "quantity": {"type": "String"}
+    }
+  },
+
+  "reportsTitle": "Rapports & Clôtures",
+  "exportZTicket": "Exporter Ticket Z (Imprimable)",
+  "exportCsv": "Exporter CSV (Excel)",
+  "shiftHistory": "Historique des clôtures de caisse (Rapports Z)",
+  "shiftReportNum": "Rapport N° {number}",
+  "@shiftReportNum": {
+    "placeholders": {
+      "number": {"type": "String"}
+    }
+  },
+  "expectedCash": "Espèces théoriques",
+  "countedCash": "Espèces comptées",
+  "cashDiscrepancy": "Écart de caisse",
+  "balancedRegister": "Caisse équilibrée",
+  "surplus": "Excédent",
+  "shortage": "Déficit",
+  "auditTrail": "Journal d'audit des opérations",
+
+  "accountSection": "Compte & Opérateur",
+  "settingsSection": "Paramètres de l'application",
+  "appLanguage": "Langue de l'application",
+  "french": "Français",
+  "english": "English",
+  "languageChangedToast": "Langue mise à jour : {lang}",
+  "@languageChangedToast": {
+    "placeholders": {
+      "lang": {"type": "String"}
+    }
+  },
+  "shiftClosure": "Clôture de Caisse (Fin de shift)",
+  "switchToManager": "Passer en mode Gérant",
+  "switchToCashier": "Basculer en mode Caissier",
+  "logOut": "Se déconnecter",
+  "changeAvatar": "Changer d'avatar",
+  "statusOnline": "En ligne",
+  "statusOffline": "Hors-ligne",
+  "roleLabel": "Rôle",
+  "phoneLabel": "Téléphone",
+  "managerPinPrompt": "Entrez le code PIN Gérant (1234) pour activer les fonctions administrateur.",
+
+  "notificationsTitle": "Notifications & Alertes",
+  "notificationsSubtitle": "Stocks, Cloud & Rappels de connexion",
+  "stockAlertHeader": "Alerte Stock Critique",
+  "allStockNormal": "Tous les stocks sont normaux. Aucun seuil critique atteint.",
+  "cloudSyncHeader": "Synchronisation Cloud Supabase",
+  "cloudConnected": "Connecté à Supabase Cloud",
+  "cloudDisconnected": "Mode local SQLite (Hors-ligne)",
+  "cloudAutoSyncActive": "Synchronisation automatique active en arrière-plan",
+  "cloudOfflineNotice": "Stockage local SQLite actif. Synchronisation automatique dès reconnexion.",
+  "lastSyncTime": "Dernière synchro : {time}",
+  "@lastSyncTime": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "syncNow": "Synchroniser",
+  "inactivityHeader": "Rappel de Connexion (3 Jours)",
+  "inactivityWarning": "Alerte : Plus de 3 jours sans connexion ({days} jours) !",
+  "@inactivityWarning": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "inactivityHealthy": "Connexion régulière : {days} jour(s) sans connexion",
+  "@inactivityHealthy": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "inactivityWarningBody": "Veuillez connecter votre téléphone à Internet afin de téléverser les données de ventes locales SQLite vers Supabase Cloud pour éviter toute perte.",
+  "inactivityHealthyBody": "Le système vous alertera automatiquement si votre terminal passe 3 jours complets sans se connecter à Internet.",
+  "manageAction": "Gérer",
+
+  "pricePerKg": "PRIX AU KG",
+  "addToCartButton": "Ajouter {kg} KG ({price})",
+  "@addToCartButton": {
+    "placeholders": {
+      "kg": {"type": "int"},
+      "price": {"type": "String"}
+    }
+  },
+  "cartPillButton": "{count, plural, =1{1 article au panier} other{{count} articles au panier}}",
+  "@cartPillButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "productDescription": "Description du produit",
+  "nutritionalComposition": "Composition nutritionnelle",
+  "usageInstructions": "Mode d'emploi & Posologie",
+  "unitKgSuffix": "/ KG",
+  "appVersion": "Version",
+  "aboutApp": "À propos de l'application"
+}

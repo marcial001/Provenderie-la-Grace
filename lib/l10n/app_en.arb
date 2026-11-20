@@ -1,0 +1,190 @@
+{
+  "@@locale": "en",
+  "appName": "Provenderie La Grace",
+  "headerDate": "{day} {month} {year}",
+  "@headerDate": {
+    "placeholders": {
+      "day": {"type": "int"},
+      "month": {"type": "String"},
+      "year": {"type": "int"}
+    }
+  },
+
+  "navHome": "Home",
+  "navProducts": "Products",
+  "navStock": "Stock",
+  "navReports": "Reports",
+  "navProfile": "Profile",
+
+  "dashboardTitle": "Dashboard",
+  "salesToday": "Today's Sales",
+  "availableStock": "Available Stock",
+  "activeProducts": "Active References",
+  "criticalStockAlerts": "Critical Stock Alerts",
+  "estimatedProfit": "Estimated Profit",
+  "quickSale": "Quick Counter Sale",
+  "restockAction": "Restock Feed",
+  "viewReportsAction": "View Reports",
+  "lowStockBanner": "Warning: {count, plural, =1{1 product below critical threshold} other{{count} products below critical threshold}}",
+  "@lowStockBanner": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "cartTitle": "Cart & Checkout",
+  "cartEmptyTitle": "Your cart is empty",
+  "cartEmptySubtitle": "Select feeds from the catalog to start a sale.",
+  "totalToPay": "TOTAL TO PAY",
+  "confirmSale": "Confirm Sale",
+  "confirmSaleWithAmount": "Confirm sale ({amount})",
+  "@confirmSaleWithAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "clearCart": "Clear Cart",
+  "totalWeight": "Total Weight",
+  "subtotal": "Subtotal",
+  "cashTendered": "Cash Tendered",
+  "changeDue": "Change Due",
+  "cashPaymentCounter": "Payment: Cash at counter",
+  "calculateChange": "Calculate Change",
+  "recalculate": "Recalculate",
+  "addMoreProducts": "Add more products from catalog",
+  "saleSuccessTitle": "Sale confirmed successfully!",
+  "saleSuccessSubtitle": "Stock deducted & transaction recorded",
+  "printReceipt": "Print",
+  "reprint": "Reprint",
+  "receiptPrinted": "Thermal receipt printed",
+  "receiptNotPrinted": "Receipt not printed",
+  "printingProgress": "Printing in progress...",
+  "receiptFormat58mm": "ESC/POS 58mm format delivered",
+  "manualPrintRequired": "Manual printing required",
+  "newSale": "New Sale",
+  "close": "Close",
+  "receivedLabel": "Received",
+  "itemsSummary": "{count} items ({weight} KG)",
+  "@itemsSummary": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "weight": {"type": "String"}
+    }
+  },
+
+  "stockTitle": "Stock In",
+  "selectFeed": "Selected Feed",
+  "quantityKg": "Quantity in KG",
+  "thresholdKg": "Min Alert Threshold (KG)",
+  "currentStockLabel": "Current Stock",
+  "addToStockButton": "Add to Stock",
+  "newProductButton": "New Product",
+  "feedName": "Feed Name",
+  "unitPriceXaf": "Unit Price (XAF/KG)",
+  "category": "Category",
+  "filterAll": "All",
+  "filterPoultry": "Poultry",
+  "filterPig": "Pig",
+  "filterRaw": "Raw Materials",
+  "filterPremix": "Premix & Concentrates",
+  "restockSuccess": "+{quantity} KG added to inventory",
+  "@restockSuccess": {
+    "placeholders": {
+      "quantity": {"type": "String"}
+    }
+  },
+
+  "reportsTitle": "Reports & Shifts",
+  "exportZTicket": "Export Z-Ticket (Printable)",
+  "exportCsv": "Export CSV (Excel)",
+  "shiftHistory": "Cash Shifts History (Z-Reports)",
+  "shiftReportNum": "Report #{number}",
+  "@shiftReportNum": {
+    "placeholders": {
+      "number": {"type": "String"}
+    }
+  },
+  "expectedCash": "Theoretical Cash",
+  "countedCash": "Counted Cash",
+  "cashDiscrepancy": "Cash Discrepancy",
+  "balancedRegister": "Balanced Register",
+  "surplus": "Surplus",
+  "shortage": "Shortage",
+  "auditTrail": "Operations Audit Trail",
+
+  "accountSection": "Account & Operator",
+  "settingsSection": "Application Settings",
+  "appLanguage": "Application Language",
+  "french": "Français",
+  "english": "English",
+  "languageChangedToast": "Language updated: {lang}",
+  "@languageChangedToast": {
+    "placeholders": {
+      "lang": {"type": "String"}
+    }
+  },
+  "shiftClosure": "Close Register (End of shift)",
+  "switchToManager": "Switch to Manager mode",
+  "switchToCashier": "Switch to Cashier mode",
+  "logOut": "Log out",
+  "changeAvatar": "Change Avatar",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "roleLabel": "Role",
+  "phoneLabel": "Phone",
+  "managerPinPrompt": "Enter the Manager PIN (1234) to unlock administrator functions.",
+
+  "notificationsTitle": "Notifications & Alerts",
+  "notificationsSubtitle": "Stock, Cloud & Connection Reminders",
+  "stockAlertHeader": "Critical Stock Alert",
+  "allStockNormal": "All stock levels are normal. No critical threshold reached.",
+  "cloudSyncHeader": "Supabase Cloud Sync",
+  "cloudConnected": "Connected to Supabase Cloud",
+  "cloudDisconnected": "Local SQLite Mode (Offline)",
+  "cloudAutoSyncActive": "Automatic background sync active",
+  "cloudOfflineNotice": "Local SQLite storage active. Automatic sync on reconnect.",
+  "lastSyncTime": "Last sync: {time}",
+  "@lastSyncTime": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "syncNow": "Sync Now",
+  "inactivityHeader": "Connection Reminder (3 Days)",
+  "inactivityWarning": "Alert: More than 3 days without connection ({days} days)!",
+  "@inactivityWarning": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "inactivityHealthy": "Regular connection: {days} day(s) without connection",
+  "@inactivityHealthy": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "inactivityWarningBody": "Please connect your phone to the Internet to upload local SQLite sales data to Supabase Cloud and prevent data loss.",
+  "inactivityHealthyBody": "The system will automatically alert you if your device goes 3 full days without connecting to the Internet.",
+  "manageAction": "Manage",
+
+  "pricePerKg": "PRICE PER KG",
+  "addToCartButton": "Add {kg} KG ({price})",
+  "@addToCartButton": {
+    "placeholders": {
+      "kg": {"type": "int"},
+      "price": {"type": "String"}
+    }
+  },
+  "cartPillButton": "{count, plural, =1{1 item in cart} other{{count} items in cart}}",
+  "@cartPillButton": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "productDescription": "Product Description",
+  "nutritionalComposition": "Nutritional Composition",
+  "usageInstructions": "Directions & Dosage",
+  "unitKgSuffix": "/ KG",
+  "appVersion": "Version",
+  "aboutApp": "About the application"
+}

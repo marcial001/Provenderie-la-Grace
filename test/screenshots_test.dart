@@ -61,13 +61,30 @@ Future<void> _pumpApp(WidgetTester tester, {AppState? state}) async {
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    ProvenderieApp(state: state ?? AppState(isAuthenticated: true)),
+    ProvenderieApp(
+      state: state ?? AppState(isAuthenticated: true),
+      skipSplash: true,
+    ),
   );
   await tester.pumpAndSettle();
 }
 
 Future<void> _goTo(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label));
+  Finder target = find.text(label);
+  if (target.evaluate().isEmpty) {
+    const Map<String, String> translation = <String, String>{
+      'Home': 'Accueil',
+      'Products': 'Produits',
+      'Stock': 'Stocks',
+      'Reports': 'Rapports',
+      'Profile': 'Profil',
+    };
+    final String? alt = translation[label];
+    if (alt != null) {
+      target = find.text(alt);
+    }
+  }
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../models/product.dart';
 import '../navigation/app_section.dart';
 import '../services/supabase_service.dart';
@@ -32,6 +33,8 @@ class NotificationsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool isFr = Localizations.localeOf(context).languageCode == 'fr';
     final List<Product> critical = state.criticalProducts;
     final bool isCloudConnected = SupabaseService.instance.isInitialized;
     final int daysSinceOnline = state.daysSinceLastOnline;
@@ -91,11 +94,11 @@ class NotificationsSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Notifications & Alertes',
+                          l10n.notificationsTitle,
                           style: AppText.sectionTitle.copyWith(fontSize: 16),
                         ),
                         Text(
-                          'Stocks, Cloud & Rappels de connexion',
+                          l10n.notificationsSubtitle,
                           style: AppText.caption,
                         ),
                       ],
@@ -103,7 +106,7 @@ class NotificationsSheet extends StatelessWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Fermer',
+                    tooltip: l10n.close,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -119,7 +122,7 @@ class NotificationsSheet extends StatelessWidget {
                   // 1. Stock warnings
                   _SectionHeader(
                     icon: Icons.warning_amber_rounded,
-                    title: 'Alerte Stock Critique',
+                    title: l10n.stockAlertHeader,
                     badgeCount: critical.length,
                     badgeColor: critical.isNotEmpty
                         ? AppColors.alert
@@ -144,7 +147,7 @@ class NotificationsSheet extends StatelessWidget {
                           const SizedBox(width: AppSpacing.xs),
                           Expanded(
                             child: Text(
-                              'Tous les stocks sont normaux. Aucun seuil critique atteint.',
+                              l10n.allStockNormal,
                               style: AppText.caption.copyWith(
                                 color: const Color(0xFF15803D),
                                 fontWeight: FontWeight.w600,
@@ -184,7 +187,9 @@ class NotificationsSheet extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      'Stock restant : ${p.stockKg.toStringAsFixed(1)} KG (Seuil min : ${p.minThresholdKg.toStringAsFixed(1)} KG)',
+                                      isFr
+                                          ? 'Stock restant : ${p.stockKg.toStringAsFixed(1)} KG (Seuil min : ${p.minThresholdKg.toStringAsFixed(1)} KG)'
+                                          : 'Remaining stock: ${p.stockKg.toStringAsFixed(1)} KG (Min threshold: ${p.minThresholdKg.toStringAsFixed(1)} KG)',
                                       style: AppText.captionSmall.copyWith(
                                         color: const Color(0xFFB91C1C),
                                       ),
@@ -205,7 +210,7 @@ class NotificationsSheet extends StatelessWidget {
                                   state.selectSection(AppSection.inventory);
                                 },
                                 child: Text(
-                                  'Gérer',
+                                  l10n.manageAction,
                                   style: AppText.caption.copyWith(
                                     color: AppColors.primary,
                                     fontWeight: FontWeight.w700,
@@ -223,8 +228,10 @@ class NotificationsSheet extends StatelessWidget {
                   // 2. Online sync status
                   _SectionHeader(
                     icon: Icons.sync,
-                    title: 'Synchronisation Cloud Supabase',
-                    badgeText: isCloudConnected ? 'Actif' : 'Hors-ligne',
+                    title: l10n.cloudSyncHeader,
+                    badgeText: isCloudConnected
+                        ? (isFr ? 'Actif' : 'Active')
+                        : l10n.statusOffline,
                     badgeColor: isCloudConnected
                         ? const Color(0xFF10B981)
                         : const Color(0xFF64748B),
@@ -263,8 +270,8 @@ class NotificationsSheet extends StatelessWidget {
                                 children: <Widget>[
                                   Text(
                                     isCloudConnected
-                                        ? 'Connecté à Supabase Cloud'
-                                        : 'Mode local SQLite (Hors-ligne)',
+                                        ? l10n.cloudConnected
+                                        : l10n.cloudDisconnected,
                                     style: AppText.itemTitle.copyWith(
                                       fontSize: 12,
                                       color: isCloudConnected
@@ -274,8 +281,8 @@ class NotificationsSheet extends StatelessWidget {
                                   ),
                                   Text(
                                     isCloudConnected
-                                        ? 'Synchronisation automatique active en arrière-plan'
-                                        : 'Stockage local SQLite actif. Synchronisation automatique dès reconnexion.',
+                                        ? l10n.cloudAutoSyncActive
+                                        : l10n.cloudOfflineNotice,
                                     style: AppText.captionSmall.copyWith(
                                       color: isCloudConnected
                                           ? const Color(0xFF166534)
@@ -295,7 +302,7 @@ class NotificationsSheet extends StatelessWidget {
                           runSpacing: AppSpacing.xs,
                           children: <Widget>[
                             Text(
-                              'Dernière synchro : ${formatClockTime(state.lastOnlineTime)}',
+                              l10n.lastSyncTime(formatClockTime(state.lastOnlineTime)),
                               style: AppText.metaMono.copyWith(fontSize: 10),
                             ),
                             InkWell(
@@ -317,7 +324,7 @@ class NotificationsSheet extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'Synchroniser',
+                                      l10n.syncNow,
                                       style: AppText.caption.copyWith(
                                         color: AppColors.primary,
                                         fontWeight: FontWeight.w700,
@@ -339,8 +346,10 @@ class NotificationsSheet extends StatelessWidget {
                   // 3. Inactivity reminder (3 days without online sync)
                   _SectionHeader(
                     icon: Icons.alarm_outlined,
-                    title: 'Rappel de Connexion (3 Jours)',
-                    badgeText: hasInactivityAlert ? 'Attention' : 'OK',
+                    title: l10n.inactivityHeader,
+                    badgeText: hasInactivityAlert
+                        ? (isFr ? 'Attention' : 'Warning')
+                        : 'OK',
                     badgeColor: hasInactivityAlert
                         ? const Color(0xFFF59E0B)
                         : const Color(0xFF10B981),
@@ -378,8 +387,8 @@ class NotificationsSheet extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 hasInactivityAlert
-                                    ? 'Alerte : Plus de 3 jours sans connexion ($daysSinceOnline jours) !'
-                                    : 'Connexion régulière : $daysSinceOnline jour(s) sans connexion',
+                                    ? l10n.inactivityWarning(daysSinceOnline)
+                                    : l10n.inactivityHealthy(daysSinceOnline),
                                 style: AppText.itemTitle.copyWith(
                                   fontSize: 12,
                                   color: hasInactivityAlert
@@ -390,8 +399,8 @@ class NotificationsSheet extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 hasInactivityAlert
-                                    ? 'Veuillez connecter votre téléphone à Internet afin de téléverser les données de ventes locales SQLite vers Supabase Cloud pour éviter toute perte.'
-                                    : 'Le système vous alertera automatiquement si votre terminal passe 3 jours complets sans se connecter à Internet.',
+                                    ? l10n.inactivityWarningBody
+                                    : l10n.inactivityHealthyBody,
                                 style: AppText.captionSmall.copyWith(
                                   color: hasInactivityAlert
                                       ? const Color(0xFF92400E)

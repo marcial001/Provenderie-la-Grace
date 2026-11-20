@@ -22,6 +22,8 @@ class QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isFr = Localizations.localeOf(context).languageCode == 'fr';
+
     // IntrinsicHeight matches the three tiles to the tallest of them. A
     // stretched Row on its own would be handed an unbounded height by the
     // dashboard's ListView and fail to lay out.
@@ -32,8 +34,8 @@ class QuickActionsRow extends StatelessWidget {
           Expanded(
             child: ActionTileButton(
               icon: Icons.shopping_bag_outlined,
-              label: 'New Sale',
-              caption: '(POS +)',
+              label: isFr ? 'Nouvelle vente' : 'New Sale',
+              caption: isFr ? '(Caisse +)' : '(POS +)',
               style: ActionTileStyle.filled,
               onTap: onNewSale,
             ),
@@ -42,8 +44,8 @@ class QuickActionsRow extends StatelessWidget {
           Expanded(
             child: ActionTileButton(
               icon: Icons.add,
-              label: 'Add Stock',
-              caption: '(Stock in)',
+              label: isFr ? 'Entrée stock' : 'Add Stock',
+              caption: isFr ? '(Arrivage)' : '(Restock)',
               iconBackground: AppColors.primaryTint,
               iconColor: AppColors.primary,
               onTap: onAddStock,
@@ -53,8 +55,8 @@ class QuickActionsRow extends StatelessWidget {
           Expanded(
             child: ActionTileButton(
               icon: Icons.description_outlined,
-              label: 'Report',
-              caption: '(Export PDF)',
+              label: isFr ? 'Rapports' : 'Reports',
+              caption: isFr ? '(Clôture Z)' : '(Z Report)',
               iconBackground: AppColors.accentTint,
               iconColor: AppColors.accentText,
               onTap: onGenerateReport,

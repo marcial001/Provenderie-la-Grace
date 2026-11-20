@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../navigation/app_section.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
@@ -96,7 +97,7 @@ class _NavItem extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
-            section.label,
+            section.localizedLabel(AppLocalizations.of(context)!),
             style: AppText.navLabel.copyWith(
               color: color,
               fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,

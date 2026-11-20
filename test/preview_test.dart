@@ -22,12 +22,29 @@ Future<void> pumpAtPhoneSize(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(ProvenderieApp(state: state ?? AppState()));
+  await tester.pumpWidget(ProvenderieApp(
+    state: state ?? AppState(),
+    skipSplash: true,
+  ));
   await tester.pumpAndSettle();
 }
 
 Future<void> goTo(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label));
+  Finder target = find.text(label);
+  if (target.evaluate().isEmpty) {
+    const Map<String, String> translation = <String, String>{
+      'Home': 'Accueil',
+      'Products': 'Produits',
+      'Stock': 'Stocks',
+      'Reports': 'Rapports',
+      'Profile': 'Profil',
+    };
+    final String? alt = translation[label];
+    if (alt != null) {
+      target = find.text(alt);
+    }
+  }
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 

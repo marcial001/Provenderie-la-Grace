@@ -37,7 +37,8 @@ class HomeScreen extends StatelessWidget {
         .where((AuditEntry e) => e.type == AuditActionType.sale)
         .length;
 
-    return ListView(
+        final bool isFr = Localizations.localeOf(context).languageCode == 'fr';
+        return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.lg,
@@ -63,7 +64,7 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.xl),
-        const SectionHeading(title: 'Actions rapides'),
+        SectionHeading(title: isFr ? 'Actions rapides' : 'Quick Actions'),
         const SizedBox(height: AppSpacing.sm),
         QuickActionsRow(
           onNewSale: () => state.selectSection(AppSection.inventory),
@@ -71,9 +72,10 @@ class HomeScreen extends StatelessWidget {
             if (state.isCashier) {
               ManagerPinDialog.show(
                 context: context,
-                title: 'Autorisation Gérant',
-                reason:
-                    'Le réapprovisionnement de stock nécessite le code PIN Gérant.',
+                title: isFr ? 'Autorisation Gérant' : 'Manager Authorization',
+                reason: isFr
+                    ? 'Le réapprovisionnement de stock nécessite le code PIN Gérant.'
+                    : 'Restocking requires Manager PIN.',
                 onAuthorized: state.openAddStock,
               );
             } else {

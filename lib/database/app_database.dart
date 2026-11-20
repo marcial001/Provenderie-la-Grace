@@ -25,6 +25,7 @@ class AppDatabase {
   final List<AuditEntry> _fallbackAuditLogs = <AuditEntry>[];
   final List<SaleRecord> _fallbackSales = <SaleRecord>[];
   final List<CashShift> _fallbackShifts = <CashShift>[];
+  final Map<String, String> _fallbackSettings = <String, String>{};
   OperatorProfile? _fallbackProfile;
 
   /// Returns the active SQLite database instance, opening it if not already opened.
@@ -38,7 +39,7 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 3,
+        version: 4,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -85,6 +86,14 @@ class AppDatabase {
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
+    }
+    if (oldVersion < 4) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS app_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL
+        )
+      ''');
     }
   }
 
@@ -190,12 +199,53 @@ class AppDatabase {
       );
     }
 
+    // 7. App Settings table
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      )
+    ''');
+
     await db.insert(
       'operator_profile',
       <String, dynamic>{
         'id': 1,
         ...MockData.operator.copyWith(salesTodayXaf: 0).toMap(),
       },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Settings & Preferences Persistence
+  // ---------------------------------------------------------------------------
+
+  Future<String?> getSetting(String key) async {
+    final Database? db = await database;
+    if (db == null) {
+      return _fallbackSettings[key];
+    }
+    final List<Map<String, dynamic>> rows = await db.query(
+      'app_settings',
+      where: 'key = ?',
+      whereArgs: <dynamic>[key],
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return rows.first['value'] as String?;
+  }
+
+  Future<void> setSetting(String key, String value) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackSettings[key] = value;
+      return;
+    }
+    await db.insert(
+      'app_settings',
+      <String, dynamic>{'key': key, 'value': value},
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }

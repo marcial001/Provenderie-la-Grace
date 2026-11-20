@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../data/mock_data.dart';
 import '../database/app_database.dart';
@@ -27,6 +28,16 @@ import '../services/supabase_service.dart';
 /// Integrates offline-first SQLite persistence via [AppDatabase], mirroring the
 /// relational schema designed for Supabase.
 class AppState extends ChangeNotifier {
+  /// Detects phone language on launch: English -> en, French or any other -> fr.
+  static Locale detectDeviceLocale() {
+    final String code =
+        ui.PlatformDispatcher.instance.locale.languageCode.toLowerCase();
+    if (code.startsWith('en')) {
+      return const Locale('en');
+    }
+    return const Locale('fr');
+  }
+
   AppState({
     List<Product>? products,
     List<AuditEntry>? auditLog,
@@ -34,10 +45,12 @@ class AppState extends ChangeNotifier {
     List<CashShift>? cashShifts,
     AppDatabase? database,
     this._isAuthenticated = true,
+    Locale? initialLocale,
   })  : _products = List<Product>.of(products ?? MockData.products),
         _auditLog = List<AuditEntry>.of(auditLog ?? MockData.auditLog),
         _operator = operator ?? MockData.operator,
-        _db = database ?? AppDatabase.instance {
+        _db = database ?? AppDatabase.instance,
+        _locale = initialLocale ?? detectDeviceLocale() {
     if (cashShifts != null) {
       _cashShifts.addAll(cashShifts);
     }
@@ -59,6 +72,18 @@ class AppState extends ChangeNotifier {
   OperatorProfile _operator;
   bool _isAuthenticated;
   DateTime? _lastOnlineTime;
+  Locale _locale;
+
+  /// Active user locale (French or English).
+  Locale get locale => _locale;
+
+  /// Sets the application locale immediately without restart and persists it in SQLite.
+  void setLocale(Locale newLocale) {
+    if (_locale == newLocale) return;
+    _locale = newLocale;
+    notifyListeners();
+    unawaited(_db.setSetting('app_language', newLocale.languageCode));
+  }
 
   final List<CartLine> _cart = <CartLine>[];
 
@@ -410,6 +435,12 @@ class AppState extends ChangeNotifier {
           ..clear()
           ..addAll(dbShifts);
       }
+
+      final String? savedLang = await _db.getSetting('app_language');
+      if (savedLang != null && (savedLang == 'fr' || savedLang == 'en')) {
+        _locale = Locale(savedLang);
+      }
+
       notifyListeners();
 
       // Automatic connectivity detection and automatic synchronization

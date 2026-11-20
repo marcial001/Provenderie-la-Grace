@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'components/app_scaffold.dart';
 import 'features/auth/login_screen.dart';
+import 'features/splash/splash_screen.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'state/app_state.dart';
 import 'state/app_state_scope.dart';
 import 'theme/app_colors.dart';
@@ -38,6 +40,7 @@ class ProvenderieApp extends StatefulWidget {
     super.key,
     this.state,
     this.initialLoggedIn,
+    this.skipSplash = false,
   });
 
   /// Injected state, useful in tests; a fresh [AppState] is created otherwise.
@@ -45,6 +48,9 @@ class ProvenderieApp extends StatefulWidget {
 
   /// Whether the app boots directly into authenticated mode.
   final bool? initialLoggedIn;
+
+  /// Whether to skip the animated splash screen (useful for automated tests).
+  final bool skipSplash;
 
   /// Width of the centred phone column on wide viewports.
   static const double phoneWidth = 420;
@@ -62,6 +68,7 @@ class _ProvenderieAppState extends State<ProvenderieApp> {
         isAuthenticated: widget.initialLoggedIn ?? false,
       );
   late final bool _ownsState = widget.state == null;
+  late bool _splashFinished = widget.skipSplash;
 
   @override
   void initState() {
@@ -83,37 +90,55 @@ class _ProvenderieAppState extends State<ProvenderieApp> {
   Widget build(BuildContext context) {
     return AppStateScope(
       state: _state,
-      child: MaterialApp(
-        title: 'Provenderie La Grâce',
-        debugShowCheckedModeBanner: false,
-        scrollBehavior: const NoStretchScrollBehavior(),
-        theme: AppTheme.light(),
-        builder: (BuildContext context, Widget? child) {
-          if (child == null) {
-            return const SizedBox.shrink();
-          }
-          return ColoredBox(
-            color: AppColors.chipBackground,
-            child: Center(
-              child: LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  if (constraints.maxWidth <=
-                      ProvenderieApp.wideViewportBreakpoint) {
-                    return child;
-                  }
-                  return ClipRect(
-                    child: SizedBox(
-                      width: ProvenderieApp.phoneWidth,
-                      height: constraints.maxHeight,
-                      child: child,
-                    ),
-                  );
-                },
-              ),
-            ),
+      child: ListenableBuilder(
+        listenable: _state,
+        builder: (BuildContext context, _) {
+          return MaterialApp(
+            title: 'Provenderie La Grâce',
+            locale: _state.locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            debugShowCheckedModeBanner: false,
+            scrollBehavior: const NoStretchScrollBehavior(),
+            theme: AppTheme.light(),
+            builder: (BuildContext context, Widget? child) {
+              if (child == null) {
+                return const SizedBox.shrink();
+              }
+              return ColoredBox(
+                color: AppColors.chipBackground,
+                child: Center(
+                  child: LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                      if (constraints.maxWidth <=
+                          ProvenderieApp.wideViewportBreakpoint) {
+                        return child;
+                      }
+                      return ClipRect(
+                        child: SizedBox(
+                          width: ProvenderieApp.phoneWidth,
+                          height: constraints.maxHeight,
+                          child: child,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+            home: _splashFinished
+                ? const _AppRootView()
+                : SplashScreen(
+                    skipAnimation: widget.skipSplash,
+                    onFinish: () {
+                      if (mounted) {
+                        setState(() => _splashFinished = true);
+                      }
+                    },
+                  ),
           );
         },
-        home: const _AppRootView(),
       ),
     );
   }
