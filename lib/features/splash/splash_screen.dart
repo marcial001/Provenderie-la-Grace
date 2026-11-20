@@ -60,6 +60,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _initializeVideo() async {
     try {
+      debugPrint('[SplashScreen] Loading assets/video/splash.mp4...');
       final VideoPlayerController controller =
           VideoPlayerController.asset('assets/video/splash.mp4');
 
@@ -77,6 +78,10 @@ class _SplashScreenState extends State<SplashScreen>
       final double videoMs = videoDuration.inMilliseconds.toDouble();
       final double calculatedSpeed = (videoMs / targetMs).clamp(1.0, 4.0);
 
+      debugPrint(
+        '[SplashScreen] Video loaded successfully (${videoDuration.inSeconds}s). Playing at ${calculatedSpeed.toStringAsFixed(2)}x speed.',
+      );
+
       await controller.setPlaybackSpeed(calculatedSpeed);
       await controller.setVolume(1.0);
       await controller.play();
@@ -89,7 +94,8 @@ class _SplashScreenState extends State<SplashScreen>
       _playbackTimer = Timer(widget.targetDuration, () {
         _startExitTransition();
       });
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('[SplashScreen] Video playback error: $e\n$st');
       // In headless test environments or if codec unsupported, fallback gracefully
       if (mounted) {
         setState(() {
