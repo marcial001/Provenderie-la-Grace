@@ -42,6 +42,7 @@ dependencies:
   supabase_flutter: ^2.18.3
   connectivity_plus: ^7.3.2
   intl: 0.20.2
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +73,7 @@ flutter:
     - assets/images/logo/
     - assets/images/hero/
     - assets/images/products/
+    - assets/video/
 
   fonts:
     - family: PlusJakartaSans
