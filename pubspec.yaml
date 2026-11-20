@@ -73,7 +73,6 @@ flutter:
     - assets/images/logo/
     - assets/images/hero/
     - assets/images/products/
-    - assets/video/
 
   fonts:
     - family: PlusJakartaSans
