@@ -6,12 +6,15 @@ import 'package:flutter/widgets.dart';
 import '../data/mock_data.dart';
 import '../database/app_database.dart';
 import '../models/app_toast.dart';
+import '../models/app_user.dart';
 import '../models/audit_entry.dart';
 import '../models/cart_line.dart';
 import '../models/cash_shift.dart';
 import '../models/dashboard_metrics.dart';
 import '../models/operator_profile.dart';
 import '../models/product.dart';
+import '../models/report_period.dart';
+import '../models/revenue_point.dart';
 import '../models/sale_record.dart';
 import '../navigation/app_section.dart';
 import '../services/connectivity_service.dart';
@@ -43,6 +46,7 @@ class AppState extends ChangeNotifier {
     List<AuditEntry>? auditLog,
     OperatorProfile? operator,
     List<CashShift>? cashShifts,
+    List<AppUser>? users,
     AppDatabase? database,
     this._isAuthenticated = true,
     Locale? initialLocale,
@@ -53,6 +57,33 @@ class AppState extends ChangeNotifier {
         _locale = initialLocale ?? detectDeviceLocale() {
     if (cashShifts != null) {
       _cashShifts.addAll(cashShifts);
+    }
+    if (users != null) {
+      _users.addAll(users);
+    } else {
+      final DateTime now = DateTime.now();
+      _users.addAll(<AppUser>[
+        AppUser(
+          id: 'usr-admin-1',
+          name: 'M.c',
+          role: 'Manager',
+          phone: '+237 670 000 001',
+          pin: '1234',
+          isActive: true,
+          avatarIndex: 0,
+          createdAt: now,
+        ),
+        AppUser(
+          id: 'usr-cashier-1',
+          name: 'Caissier 1',
+          role: 'Cashier',
+          phone: '+237 670 000 002',
+          pin: '0000',
+          isActive: true,
+          avatarIndex: 1,
+          createdAt: now,
+        ),
+      ]);
     }
   }
 
@@ -68,6 +99,7 @@ class AppState extends ChangeNotifier {
   final List<Product> _products;
   final List<AuditEntry> _auditLog;
   final List<CashShift> _cashShifts = <CashShift>[];
+  final List<AppUser> _users = <AppUser>[];
   CashShift? _activeShift;
   OperatorProfile _operator;
   bool _isAuthenticated;
@@ -100,6 +132,9 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   // Reads
   // ---------------------------------------------------------------------------
+
+  /// Registered users (Managers and Cashiers) for user management.
+  List<AppUser> get users => List<AppUser>.unmodifiable(_users);
 
   /// Historical cash shift closures (Rapports Z).
   List<CashShift> get cashShifts => List<CashShift>.unmodifiable(_cashShifts);
@@ -418,6 +453,7 @@ class AppState extends ChangeNotifier {
       final List<AuditEntry> dbLogs = await _db.loadAuditLogs();
       final OperatorProfile dbProfile = await _db.loadOperatorProfile();
       final List<CashShift> dbShifts = await _db.loadCashShifts();
+      final List<AppUser> dbUsers = await _db.loadUsers();
 
       if (dbProducts.isNotEmpty) {
         _products
@@ -434,6 +470,11 @@ class AppState extends ChangeNotifier {
         _cashShifts
           ..clear()
           ..addAll(dbShifts);
+      }
+      if (dbUsers.isNotEmpty) {
+        _users
+          ..clear()
+          ..addAll(dbUsers);
       }
 
       final String? savedLang = await _db.getSetting('app_language');
@@ -850,6 +891,268 @@ class AppState extends ChangeNotifier {
     _isProfileOpen = false;
     notifyListeners();
     showToast('Operator ${_operator.name} signed out');
+  }
+
+  // ---------------------------------------------------------------------------
+  // User Management (Admin / Manager CRUD)
+  // ---------------------------------------------------------------------------
+
+  /// Adds a new application operator (Manager or Cashier).
+  Future<void> addUser(AppUser user) async {
+    _users.add(user);
+    unawaited(_db.saveUser(user));
+    notifyListeners();
+    showToast('Utilisateur "${user.name}" ajouté avec succès');
+  }
+
+  /// Updates existing operator credentials, role, status or PIN.
+  Future<void> updateUser(AppUser user) async {
+    final int idx = _users.indexWhere((AppUser u) => u.id == user.id);
+    if (idx >= 0) {
+      _users[idx] = user;
+      unawaited(_db.saveUser(user));
+      // If updating active operator's own profile, keep in sync
+      if (_operator.name == user.name || user.id == 'usr-admin-1') {
+        _operator = _operator.copyWith(
+          name: user.name,
+          phone: user.phone,
+          role: user.role,
+        );
+        unawaited(_db.saveOperatorProfile(_operator));
+      }
+      notifyListeners();
+      showToast('Utilisateur "${user.name}" mis à jour');
+    }
+  }
+
+  /// Deletes an operator from the system.
+  Future<void> deleteUser(String userId) async {
+    final int idx = _users.indexWhere((AppUser u) => u.id == userId);
+    if (idx >= 0) {
+      final String name = _users[idx].name;
+      _users.removeAt(idx);
+      unawaited(_db.deleteUser(userId));
+      notifyListeners();
+      showToast('Utilisateur "$name" supprimé');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic Reports & Analytics
+  // ---------------------------------------------------------------------------
+
+  /// Dynamically computes revenue points from real sales recorded in [_auditLog].
+  ///
+  /// Groups sales by time bucket according to the chosen [ReportPeriod].
+  /// Falls back to baseline series if no sales have been recorded for the period.
+  List<RevenuePoint> getRevenuePoints(ReportPeriod period) {
+    final DateTime now = DateTime.now();
+
+    switch (period) {
+      case ReportPeriod.daily:
+        final List<String> slots = <String>[
+          '08:00',
+          '10:00',
+          '12:00',
+          '14:00',
+          '16:00',
+          '18:00',
+        ];
+        final Map<String, int> revenueMap = <String, int>{
+          for (final String s in slots) s: 0,
+        };
+        final Map<String, double> qtyMap = <String, double>{
+          for (final String s in slots) s: 0.0,
+        };
+
+        final List<AuditEntry> todaySales = _auditLog
+            .where((AuditEntry e) =>
+                e.type == AuditActionType.sale &&
+                e.timestamp.year == now.year &&
+                e.timestamp.month == now.month &&
+                e.timestamp.day == now.day)
+            .toList();
+
+        if (todaySales.isEmpty) {
+          return MockData.revenue[ReportPeriod.daily] ?? const <RevenuePoint>[];
+        }
+
+        for (final AuditEntry entry in todaySales) {
+          final int hour = entry.timestamp.hour;
+          String targetSlot;
+          if (hour < 9) {
+            targetSlot = '08:00';
+          } else if (hour < 11) {
+            targetSlot = '10:00';
+          } else if (hour < 13) {
+            targetSlot = '12:00';
+          } else if (hour < 15) {
+            targetSlot = '14:00';
+          } else if (hour < 17) {
+            targetSlot = '16:00';
+          } else {
+            targetSlot = '18:00';
+          }
+          revenueMap[targetSlot] =
+              (revenueMap[targetSlot] ?? 0) + (entry.totalXaf ?? 0);
+          qtyMap[targetSlot] =
+              (qtyMap[targetSlot] ?? 0.0) + (entry.quantityKg ?? 0.0);
+        }
+
+        return slots
+            .map((String slot) => RevenuePoint(
+                  label: slot,
+                  revenueXaf: revenueMap[slot] ?? 0,
+                  quantityKg: qtyMap[slot] ?? 0.0,
+                ))
+            .toList();
+
+      case ReportPeriod.weekly:
+        final List<String> weekdays = <String>[
+          'Mon',
+          'Tue',
+          'Wed',
+          'Thu',
+          'Fri',
+          'Sat',
+          'Sun',
+        ];
+        final Map<int, int> revenueMap = <int, int>{
+          for (int i = 1; i <= 7; i++) i: 0,
+        };
+        final Map<int, double> qtyMap = <int, double>{
+          for (int i = 1; i <= 7; i++) i: 0.0,
+        };
+
+        final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+        final DateTime weekStart =
+            DateTime(monday.year, monday.month, monday.day);
+        final DateTime weekEnd = weekStart.add(const Duration(days: 7));
+
+        final List<AuditEntry> weekSales = _auditLog
+            .where((AuditEntry e) =>
+                e.type == AuditActionType.sale &&
+                !e.timestamp.isBefore(weekStart) &&
+                e.timestamp.isBefore(weekEnd))
+            .toList();
+
+        if (weekSales.isEmpty) {
+          return MockData.revenue[ReportPeriod.weekly] ??
+              const <RevenuePoint>[];
+        }
+
+        for (final AuditEntry entry in weekSales) {
+          final int day = entry.timestamp.weekday; // 1 = Mon, 7 = Sun
+          revenueMap[day] =
+              (revenueMap[day] ?? 0) + (entry.totalXaf ?? 0);
+          qtyMap[day] = (qtyMap[day] ?? 0.0) + (entry.quantityKg ?? 0.0);
+        }
+
+        return List<RevenuePoint>.generate(
+          7,
+          (int i) => RevenuePoint(
+            label: weekdays[i],
+            revenueXaf: revenueMap[i + 1] ?? 0,
+            quantityKg: qtyMap[i + 1] ?? 0.0,
+          ),
+        );
+
+      case ReportPeriod.monthly:
+        final List<String> weekLabels = <String>[
+          'Week 1',
+          'Week 2',
+          'Week 3',
+          'Week 4',
+        ];
+        final Map<int, int> revenueMap = <int, int>{1: 0, 2: 0, 3: 0, 4: 0};
+        final Map<int, double> qtyMap = <int, double>{
+          1: 0.0,
+          2: 0.0,
+          3: 0.0,
+          4: 0.0,
+        };
+
+        final List<AuditEntry> monthSales = _auditLog
+            .where((AuditEntry e) =>
+                e.type == AuditActionType.sale &&
+                e.timestamp.year == now.year &&
+                e.timestamp.month == now.month)
+            .toList();
+
+        if (monthSales.isEmpty) {
+          return MockData.revenue[ReportPeriod.monthly] ??
+              const <RevenuePoint>[];
+        }
+
+        for (final AuditEntry entry in monthSales) {
+          final int day = entry.timestamp.day;
+          int weekIndex = ((day - 1) ~/ 7) + 1;
+          if (weekIndex > 4) weekIndex = 4;
+          revenueMap[weekIndex] =
+              (revenueMap[weekIndex] ?? 0) + (entry.totalXaf ?? 0);
+          qtyMap[weekIndex] =
+              (qtyMap[weekIndex] ?? 0.0) + (entry.quantityKg ?? 0.0);
+        }
+
+        return List<RevenuePoint>.generate(
+          4,
+          (int i) => RevenuePoint(
+            label: weekLabels[i],
+            revenueXaf: revenueMap[i + 1] ?? 0,
+            quantityKg: qtyMap[i + 1] ?? 0.0,
+          ),
+        );
+
+      case ReportPeriod.yearly:
+        final List<String> months = <String>[
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ];
+        final Map<int, int> revenueMap = <int, int>{
+          for (int m = 1; m <= 12; m++) m: 0,
+        };
+        final Map<int, double> qtyMap = <int, double>{
+          for (int m = 1; m <= 12; m++) m: 0.0,
+        };
+
+        final List<AuditEntry> yearSales = _auditLog
+            .where((AuditEntry e) =>
+                e.type == AuditActionType.sale &&
+                e.timestamp.year == now.year)
+            .toList();
+
+        if (yearSales.isEmpty) {
+          return MockData.revenue[ReportPeriod.yearly] ??
+              const <RevenuePoint>[];
+        }
+
+        final int currentMonth = now.month;
+        for (final AuditEntry entry in yearSales) {
+          final int m = entry.timestamp.month;
+          revenueMap[m] = (revenueMap[m] ?? 0) + (entry.totalXaf ?? 0);
+          qtyMap[m] = (qtyMap[m] ?? 0.0) + (entry.quantityKg ?? 0.0);
+        }
+
+        final int displayCount = currentMonth < 6 ? 6 : currentMonth;
+        return List<RevenuePoint>.generate(
+          displayCount,
+          (int i) => RevenuePoint(
+            label: months[i],
+            revenueXaf: revenueMap[i + 1] ?? 0,
+            quantityKg: qtyMap[i + 1] ?? 0.0,
+          ),
+        );
+    }
   }
 
   // ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../data/mock_data.dart';
+import '../models/app_user.dart';
 import '../models/audit_entry.dart';
 import '../models/cash_shift.dart';
 import '../models/operator_profile.dart';
@@ -25,6 +26,7 @@ class AppDatabase {
   final List<AuditEntry> _fallbackAuditLogs = <AuditEntry>[];
   final List<SaleRecord> _fallbackSales = <SaleRecord>[];
   final List<CashShift> _fallbackShifts = <CashShift>[];
+  final List<AppUser> _fallbackUsers = <AppUser>[];
   final Map<String, String> _fallbackSettings = <String, String>{};
   OperatorProfile? _fallbackProfile;
 
@@ -39,7 +41,7 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 4,
+        version: 5,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -64,6 +66,31 @@ class AppDatabase {
       _fallbackProducts.addAll(MockData.products);
     }
     _fallbackProfile ??= MockData.operator.copyWith(salesTodayXaf: 0);
+    if (_fallbackUsers.isEmpty) {
+      final DateTime now = DateTime.now();
+      _fallbackUsers.addAll(<AppUser>[
+        AppUser(
+          id: 'usr-admin-1',
+          name: 'M.c',
+          role: 'Manager',
+          phone: '+237 670 000 001',
+          pin: '1234',
+          isActive: true,
+          avatarIndex: 0,
+          createdAt: now,
+        ),
+        AppUser(
+          id: 'usr-cashier-1',
+          name: 'Caissier 1',
+          role: 'Cashier',
+          phone: '+237 670 000 002',
+          pin: '0000',
+          isActive: true,
+          avatarIndex: 1,
+          createdAt: now,
+        ),
+      ]);
+    }
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -94,6 +121,52 @@ class AppDatabase {
           value TEXT NOT NULL
         )
       ''');
+    }
+    if (oldVersion < 5) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS app_users (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          role TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          pin TEXT NOT NULL,
+          is_active INTEGER NOT NULL DEFAULT 1,
+          avatar_index INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL
+        )
+      ''');
+      final List<Map<String, dynamic>> existing = await db.query('app_users');
+      if (existing.isEmpty) {
+        final DateTime now = DateTime.now();
+        await db.insert(
+          'app_users',
+          AppUser(
+            id: 'usr-admin-1',
+            name: 'M.c',
+            role: 'Manager',
+            phone: '+237 670 000 001',
+            pin: '1234',
+            isActive: true,
+            avatarIndex: 0,
+            createdAt: now,
+          ).toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        await db.insert(
+          'app_users',
+          AppUser(
+            id: 'usr-cashier-1',
+            name: 'Caissier 1',
+            role: 'Cashier',
+            phone: '+237 670 000 002',
+            pin: '0000',
+            isActive: true,
+            avatarIndex: 1,
+            createdAt: now,
+          ).toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
     }
   }
 
@@ -213,6 +286,50 @@ class AppDatabase {
         'id': 1,
         ...MockData.operator.copyWith(salesTodayXaf: 0).toMap(),
       },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+
+    // 8. App Users table (Manager/Cashier CRUD)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        role TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        pin TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        avatar_index INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+
+    final DateTime now = DateTime.now();
+    await db.insert(
+      'app_users',
+      AppUser(
+        id: 'usr-admin-1',
+        name: 'M.c',
+        role: 'Manager',
+        phone: '+237 670 000 001',
+        pin: '1234',
+        isActive: true,
+        avatarIndex: 0,
+        createdAt: now,
+      ).toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    await db.insert(
+      'app_users',
+      AppUser(
+        id: 'usr-cashier-1',
+        name: 'Caissier 1',
+        role: 'Cashier',
+        phone: '+237 670 000 002',
+        pin: '0000',
+        isActive: true,
+        avatarIndex: 1,
+        createdAt: now,
+      ).toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
@@ -550,5 +667,60 @@ class AppDatabase {
         await txn.insert('audit_logs', l.toMap());
       }
     });
+  }
+
+  // ---------------------------------------------------------------------------
+  // App Users Persistence (Manager/Cashier CRUD)
+  // ---------------------------------------------------------------------------
+
+  Future<List<AppUser>> loadUsers() async {
+    final Database? db = await database;
+    if (db == null) {
+      return List<AppUser>.of(_fallbackUsers);
+    }
+    final List<Map<String, dynamic>> rows = await db.query(
+      'app_users',
+      orderBy: 'created_at ASC',
+    );
+    if (rows.isEmpty) {
+      _seedFallbackData();
+      for (final AppUser u in _fallbackUsers) {
+        await db.insert('app_users', u.toMap(),
+            conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      return List<AppUser>.of(_fallbackUsers);
+    }
+    return rows.map((Map<String, dynamic> m) => AppUser.fromMap(m)).toList();
+  }
+
+  Future<void> saveUser(AppUser user) async {
+    final Database? db = await database;
+    if (db == null) {
+      final int idx = _fallbackUsers.indexWhere((AppUser u) => u.id == user.id);
+      if (idx >= 0) {
+        _fallbackUsers[idx] = user;
+      } else {
+        _fallbackUsers.add(user);
+      }
+      return;
+    }
+    await db.insert(
+      'app_users',
+      user.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteUser(String userId) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackUsers.removeWhere((AppUser u) => u.id == userId);
+      return;
+    }
+    await db.delete(
+      'app_users',
+      where: 'id = ?',
+      whereArgs: <dynamic>[userId],
+    );
   }
 }

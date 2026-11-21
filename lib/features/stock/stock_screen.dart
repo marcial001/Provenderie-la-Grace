@@ -9,7 +9,6 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../../utils/currency.dart';
-import '../modals/manager_pin_dialog.dart';
 import '../product_details/product_details_screen.dart';
 
 /// Stock Management Screen — Stock restant en magasin.
@@ -221,19 +220,9 @@ class _StockScreenState extends State<StockScreen> {
               child: _StockProductCard(
                 product: product,
                 isCashier: state.isCashier,
-                onAddStock: () {
-                  if (state.isCashier) {
-                    ManagerPinDialog.show(
-                      context: context,
-                      title: 'Autorisation Gérant',
-                      reason:
-                          'Le réapprovisionnement de ${product.name} nécessite le code PIN Gérant.',
-                      onAuthorized: () => state.openAddStock(product.id),
-                    );
-                  } else {
-                    state.openAddStock(product.id);
-                  }
-                },
+                onAddStock: state.isCashier
+                    ? null
+                    : () => state.openAddStock(product.id),
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -298,11 +287,16 @@ class _StoreSummaryGrid extends StatelessWidget {
             ),
             _MetricBox(
               width: width,
-              title: 'ALERTES CRITIQUES',
-              value: '$criticalCount référence${criticalCount > 1 ? 's' : ''}',
-              subtitle: criticalCount > 0 ? 'Réapprovisionner vite' : 'Stock suffisant',
-              icon: Icons.warning_amber_rounded,
-              color: criticalCount > 0 ? AppColors.alert : AppColors.textMuted,
+              title: criticalCount > 0 ? 'ALERTES CRITIQUES' : 'STOCK OPTIMAL',
+              value: criticalCount > 0
+                  ? '$criticalCount référence${criticalCount > 1 ? 's' : ''}'
+                  : '0 rupture',
+              subtitle:
+                  criticalCount > 0 ? 'Réapprovisionner vite' : 'Aucun épuisement',
+              icon: criticalCount > 0
+                  ? Icons.warning_amber_rounded
+                  : Icons.check_circle_outline,
+              color: criticalCount > 0 ? AppColors.alert : const Color(0xFF059669),
             ),
           ],
         );
@@ -429,13 +423,13 @@ class _FilterTabChip extends StatelessWidget {
 class _StockProductCard extends StatelessWidget {
   const _StockProductCard({
     required this.product,
-    required this.onAddStock,
+    this.onAddStock,
     required this.onTap,
     this.isCashier = false,
   });
 
   final Product product;
-  final VoidCallback onAddStock;
+  final VoidCallback? onAddStock;
   final VoidCallback onTap;
   final bool isCashier;
 
@@ -609,31 +603,33 @@ class _StockProductCard extends StatelessWidget {
             // Card Bottom Actions
             Row(
               children: <Widget>[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    icon: Icon(
-                      isCashier ? Icons.lock_outline : Icons.add,
-                      size: 16,
-                    ),
-                    label: Text(
-                      isCashier
-                          ? 'Réapprovisionner (Gérant)'
-                          : 'Réapprovisionner',
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: AppRadius.controlBorder,
+                if (!isCashier && onAddStock != null) ...<Widget>[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(
+                        Icons.add,
+                        size: 16,
                       ),
+                      label: const Text('Réapprovisionner'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.xs),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: AppRadius.controlBorder,
+                        ),
+                      ),
+                      onPressed: onAddStock,
                     ),
-                    onPressed: onAddStock,
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
+                  const SizedBox(width: AppSpacing.sm),
+                ] else ...<Widget>[
+                  const Spacer(),
+                ],
                 IconButton(
-                  icon: const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  icon: const Icon(Icons.chevron_right,
+                      color: AppColors.textMuted),
                   tooltip: 'Voir la fiche produit',
                   onPressed: onTap,
                 ),

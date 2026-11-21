@@ -82,17 +82,33 @@ class MetricsGrid extends StatelessWidget {
         const SizedBox(height: AppSpacing.s10),
         _MetricRow(
           left: MetricCard(
-            label: isFr ? 'Stock critique' : 'Critical Stock',
+            label: metrics.criticalCount > 0
+                ? (isFr ? 'Stock critique' : 'Critical Stock')
+                : (isFr ? 'Stock optimal' : 'Stock status'),
             value: '${metrics.criticalCount}',
-            badge: metrics.criticalCount <= 1
-                ? (isFr ? 'article' : 'item')
-                : (isFr ? 'articles' : 'items'),
-            caption: isFr ? 'Seuil minimum atteint' : 'Minimum threshold reached',
-            captionColor: AppColors.alert,
-            icon: Icons.warning_amber_rounded,
-            iconColor: AppColors.alert,
-            iconBackground: AppColors.alertTint,
-            borderColor: AppColors.alertBorder,
+            badge: metrics.criticalCount > 0
+                ? (metrics.criticalCount <= 1
+                    ? (isFr ? 'article' : 'item')
+                    : (isFr ? 'articles' : 'items'))
+                : (isFr ? 'alerte' : 'alert'),
+            caption: metrics.criticalCount > 0
+                ? (isFr ? 'Seuil minimum atteint' : 'Minimum threshold reached')
+                : (isFr ? 'Aucun épuisement' : 'All levels optimal'),
+            captionColor: metrics.criticalCount > 0
+                ? AppColors.alert
+                : const Color(0xFF059669),
+            icon: metrics.criticalCount > 0
+                ? Icons.warning_amber_rounded
+                : Icons.check_circle_outline,
+            iconColor: metrics.criticalCount > 0
+                ? AppColors.alert
+                : const Color(0xFF059669),
+            iconBackground: metrics.criticalCount > 0
+                ? AppColors.alertTint
+                : const Color(0xFFECFDF5),
+            borderColor: metrics.criticalCount > 0
+                ? AppColors.alertBorder
+                : const Color(0xFFA7F3D0),
             onTap: onCriticalTap,
           ),
           right: isCashier

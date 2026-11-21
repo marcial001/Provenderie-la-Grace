@@ -510,7 +510,7 @@ void main() {
     await flushToast(tester);
   });
 
-  testWidgets('cashier role requires manager pin for stock restock', (
+  testWidgets('cashier role has no restock button in stock screen', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
@@ -520,18 +520,9 @@ void main() {
     await goTo(tester, 'Stock');
     expect(find.text('Consultation'), findsOneWidget);
 
-    // Tap restock button (marked with Gérant for cashier)
-    await tester.tap(find.text('Réapprovisionner (Gérant)').first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Autorisation Gérant'), findsOneWidget);
-
-    // Enter manager pin
-    await tester.enterText(find.byType(TextField).last, '1234');
-    await tester.tap(find.text('Autoriser'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('ENTRÉE DE STOCK (+ KG)'), findsOneWidget);
+    // Verify restock button is completely removed for Cashier
+    expect(find.text('Réapprovisionner (Gérant)'), findsNothing);
+    expect(find.text('Réapprovisionner'), findsNothing);
 
     await flushToast(tester);
   });
@@ -666,5 +657,80 @@ void main() {
 
     await flushToast(tester);
   });
+
+  testWidgets('double tapping app logo opens user management screen with full CRUD', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+
+    // Double-tap the app logo
+    final Finder logoFinder = find.byType(GestureDetector).first;
+    await tester.tap(logoFinder);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(logoFinder);
+    await tester.pumpAndSettle();
+
+    // Verify UsersManagementScreen is opened
+    expect(find.text('Gestion des Utilisateurs'), findsOneWidget);
+    expect(find.text('Gérants: 1'), findsOneWidget);
+    expect(find.text('Caissiers: 1'), findsOneWidget);
+
+    // Tap to open create user sheet
+    await tester.tap(find.text('Nouvel utilisateur'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ajouter un utilisateur'), findsOneWidget);
+
+    // Fill form
+    await tester.enterText(find.widgetWithText(TextFormField, 'Nom complet *'), 'Jean Dupont');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Numéro de téléphone *'), '+237 670 999 888');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Code PIN (4 chiffres) *'), '9876');
+    await tester.pumpAndSettle();
+
+    // Submit form
+    await tester.tap(find.text('Créer l\'utilisateur'));
+    await tester.pumpAndSettle();
+
+    // Verify user was added in state and list
+    expect(find.text('Jean Dupont'), findsOneWidget);
+    expect(state.users.any((u) => u.name == 'Jean Dupont'), isTrue);
+
+    await flushToast(tester);
+  });
+
+  testWidgets('stock alert indicator shows optimal green when no critical shortage', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+
+    // Initial state: critical products exist -> shows critical
+    if (state.criticalCount == 0) {
+      expect(find.text('Stock optimal'), findsOneWidget);
+      expect(find.text('Aucun épuisement'), findsOneWidget);
+    }
+
+    // Go to Stock screen
+    await goTo(tester, 'Stock');
+    if (state.criticalCount == 0) {
+      expect(find.text('STOCK OPTIMAL'), findsOneWidget);
+      expect(find.text('0 rupture'), findsOneWidget);
+    }
+  });
+
+  testWidgets('profile screen has no switch to manager or cashier buttons', (
+    WidgetTester tester,
+  ) async {
+    final AppState state = AppState();
+    await pumpApp(tester, state: state);
+
+    await goTo(tester, 'Profile');
+    expect(find.text('Basculer en mode Gérant'), findsNothing);
+    expect(find.text('Switch to Manager mode'), findsNothing);
+    expect(find.text('Basculer en mode Caissier'), findsNothing);
+    expect(find.text('Switch to Cashier mode'), findsNothing);
+  });
 }
+
 

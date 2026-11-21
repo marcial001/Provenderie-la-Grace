@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../components/section_heading.dart';
-import '../../data/mock_data.dart';
 import '../../models/app_toast.dart';
 import '../../models/audit_entry.dart';
 import '../../models/cash_shift.dart';
@@ -255,8 +254,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       return _buildCashierJournal(context, state);
     }
 
-    final List<RevenuePoint> points =
-        MockData.revenue[_period] ?? const <RevenuePoint>[];
+    final List<RevenuePoint> points = state.getRevenuePoints(_period);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
