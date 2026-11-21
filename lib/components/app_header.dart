@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../features/modals/manager_pin_dialog.dart';
-import '../features/users/users_management_screen.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
@@ -49,41 +47,13 @@ class AppHeader extends StatelessWidget {
           ),
           child: Row(
         children: <Widget>[
-          GestureDetector(
-            onDoubleTap: () {
-              if (state.isAdmin) {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const UsersManagementScreen(),
-                  ),
-                );
-              } else {
-                ManagerPinDialog.show(
-                  context: context,
-                  title: 'Accès Administration',
-                  reason:
-                      'Veuillez saisir le code PIN Gérant pour accéder à la gestion des utilisateurs.',
-                  onAuthorized: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const UsersManagementScreen(),
-                      ),
-                    );
-                  },
-                );
-              }
-            },
-            child: Tooltip(
-              message: 'Double-cliquez pour gérer les utilisateurs',
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: Image.asset(
-                  'assets/images/logo/logo_2d.png',
-                  width: 36,
-                  height: 36,
-                  fit: BoxFit.cover,
-                ),
-              ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: Image.asset(
+              'assets/images/logo/logo_2d.png',
+              width: 36,
+              height: 36,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(width: AppSpacing.s10),

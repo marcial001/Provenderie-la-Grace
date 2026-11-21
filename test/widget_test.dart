@@ -510,7 +510,7 @@ void main() {
     await flushToast(tester);
   });
 
-  testWidgets('cashier role has no restock button in stock screen', (
+  testWidgets('cashier role has no restock button or chevron arrow in stock screen', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
@@ -520,9 +520,10 @@ void main() {
     await goTo(tester, 'Stock');
     expect(find.text('Consultation'), findsOneWidget);
 
-    // Verify restock button is completely removed for Cashier
+    // Verify restock button and chevron arrow are completely removed for Cashier
     expect(find.text('Réapprovisionner (Gérant)'), findsNothing);
     expect(find.text('Réapprovisionner'), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
 
     await flushToast(tester);
   });
@@ -658,17 +659,20 @@ void main() {
     await flushToast(tester);
   });
 
-  testWidgets('double tapping app logo opens user management screen with full CRUD', (
+  testWidgets('manager profile opens user management screen with full CRUD and cashier is blocked', (
     WidgetTester tester,
   ) async {
     final AppState state = AppState();
     await pumpApp(tester, state: state);
 
-    // Double-tap the app logo
-    final Finder logoFinder = find.byType(GestureDetector).first;
-    await tester.tap(logoFinder);
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(logoFinder);
+    // Go to Profile as Manager
+    await goTo(tester, 'Profile');
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('Gestion des utilisateurs'), findsOneWidget);
+
+    // Open User Management screen
+    await tester.tap(find.text('Gestion des utilisateurs'));
     await tester.pumpAndSettle();
 
     // Verify UsersManagementScreen is opened
@@ -695,6 +699,15 @@ void main() {
     // Verify user was added in state and list
     expect(find.text('Jean Dupont'), findsOneWidget);
     expect(state.users.any((u) => u.name == 'Jean Dupont'), isTrue);
+
+    // Close user management screen
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    // Verify Cashier is strictly blocked from seeing Gestion des utilisateurs
+    state.setRole('Cashier');
+    await tester.pumpAndSettle();
+    expect(find.text('Gestion des utilisateurs'), findsNothing);
 
     await flushToast(tester);
   });

@@ -33,6 +33,7 @@ class _UsersManagementScreenState extends State<UsersManagementScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (BuildContext ctx) => _UserFormSheet(
         existingUser: existingUser,
@@ -84,6 +85,27 @@ class _UsersManagementScreenState extends State<UsersManagementScreen> {
   @override
   Widget build(BuildContext context) {
     final AppState state = AppStateScope.of(context);
+    if (state.isCashier) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          title: const Text('Accès Restreint'),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.xl),
+            child: Text(
+              'Accès réservé exclusivement aux administrateurs (Gérants).',
+              style: AppText.bodyStrong,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     final List<AppUser> allUsers = state.users;
     final List<AppUser> filteredUsers = allUsers.where((AppUser u) {
       if (_searchQuery.isEmpty) return true;
@@ -564,18 +586,27 @@ class _UserFormSheetState extends State<_UserFormSheet> {
   Widget build(BuildContext context) {
     final AppState state = AppStateScope.of(context);
     final bool isEdit = widget.existingUser != null;
+    final MediaQueryData mediaQuery = MediaQuery.of(context);
+    final double keyboardHeight = mediaQuery.viewInsets.bottom;
+    final double systemBottom = mediaQuery.viewPadding.bottom;
+    final double bottomPadding = keyboardHeight > 0
+        ? keyboardHeight + AppSpacing.md
+        : (systemBottom > 0 ? systemBottom + AppSpacing.md : AppSpacing.xl);
 
     return Material(
       color: AppColors.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
-        ),
-        child: Form(
+      child: SafeArea(
+        top: false,
+        bottom: true,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            bottomPadding,
+          ),
+          child: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Column(
@@ -776,6 +807,7 @@ class _UserFormSheetState extends State<_UserFormSheet> {
             ],
           ),
         ),
+      ),
       ),
     ),
   );

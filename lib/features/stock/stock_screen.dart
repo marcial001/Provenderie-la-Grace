@@ -598,43 +598,41 @@ class _StockProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-
-            // Card Bottom Actions
-            Row(
-              children: <Widget>[
-                if (!isCashier && onAddStock != null) ...<Widget>[
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(
-                        Icons.add,
-                        size: 16,
-                      ),
-                      label: const Text('Réapprovisionner'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.primary),
-                        padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.xs),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppRadius.controlBorder,
+            if (!isCashier) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: <Widget>[
+                  if (onAddStock != null) ...<Widget>[
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        icon: const Icon(
+                          Icons.add,
+                          size: 16,
                         ),
+                        label: const Text('Réapprovisionner'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.xs),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: AppRadius.controlBorder,
+                          ),
+                        ),
+                        onPressed: onAddStock,
                       ),
-                      onPressed: onAddStock,
                     ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right,
+                        color: AppColors.textMuted),
+                    tooltip: 'Voir la fiche produit',
+                    onPressed: onTap,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                ] else ...<Widget>[
-                  const Spacer(),
                 ],
-                IconButton(
-                  icon: const Icon(Icons.chevron_right,
-                      color: AppColors.textMuted),
-                  tooltip: 'Voir la fiche produit',
-                  onPressed: onTap,
-                ),
-              ],
-            ),
+              ),
+            ],
           ],
         ),
       ),

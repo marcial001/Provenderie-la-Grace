@@ -9,6 +9,7 @@ import '../../state/app_state.dart';
 import '../../state/app_state_scope.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../users/users_management_screen.dart';
 import 'widgets/app_settings_card.dart';
 import 'widgets/avatar_picker_sheet.dart';
 import 'widgets/cash_shift_closure_dialog.dart';
@@ -100,6 +101,20 @@ class ProfileScreen extends StatelessWidget {
               context: context,
               theoreticalSalesXaf: operator.salesTodayXaf,
             ),
+          ),
+        ] else ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: 'Gestion des utilisateurs',
+            variant: AppButtonVariant.secondary,
+            icon: Icons.manage_accounts_outlined,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const UsersManagementScreen(),
+                ),
+              );
+            },
           ),
         ],
         const SizedBox(height: AppSpacing.md),
