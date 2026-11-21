@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../components/app_button.dart';
 import '../../components/section_heading.dart';
@@ -116,6 +117,13 @@ class ProfileScreen extends StatelessWidget {
               );
             },
           ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: 'Sauvegarde des données (JSON)',
+            variant: AppButtonVariant.secondary,
+            icon: Icons.cloud_download_outlined,
+            onPressed: () => _showBackupDialog(context, state),
+          ),
         ],
         const SizedBox(height: AppSpacing.md),
         AppButton(
@@ -125,6 +133,54 @@ class ProfileScreen extends StatelessWidget {
           onPressed: state.requestLogOut,
         ),
       ],
+    );
+  }
+
+  void _showBackupDialog(BuildContext context, AppState state) {
+    final String backupJson = state.exportDataBackup();
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Row(
+          children: <Widget>[
+            Icon(Icons.save_alt, color: AppColors.primary),
+            SizedBox(width: 8),
+            Text('Sauvegarde complète'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text('• ${state.products.length} produits en catalogue'),
+            Text('• ${state.users.length} comptes utilisateurs'),
+            Text('• ${state.cashShifts.length} rapports de clôture'),
+            Text('• ${state.auditLog.length} entrées d\'historique'),
+            const SizedBox(height: 12),
+            const Text(
+              'La sauvegarde contient toutes vos données au format standard JSON. '
+              'Vous pouvez la copier pour archivage ou restauration d\'urgence.',
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Fermer'),
+          ),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            icon: const Icon(Icons.copy, size: 16),
+            label: const Text('Copier JSON'),
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: backupJson));
+              Navigator.of(dialogContext).pop();
+              state.showToast('Sauvegarde JSON copiée dans le presse-papier !');
+            },
+          ),
+        ],
+      ),
     );
   }
 }

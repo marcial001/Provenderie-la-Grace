@@ -723,4 +723,22 @@ class AppDatabase {
       whereArgs: <dynamic>[userId],
     );
   }
+
+  /// Replaces local users cache with latest cloud users from Supabase.
+  Future<void> replaceUsers(List<AppUser> users) async {
+    final Database? db = await database;
+    if (db == null) {
+      _fallbackUsers
+        ..clear()
+        ..addAll(users);
+      return;
+    }
+    await db.transaction((Transaction txn) async {
+      await txn.delete('app_users');
+      for (final AppUser u in users) {
+        await txn.insert('app_users', u.toMap(),
+            conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
+  }
 }

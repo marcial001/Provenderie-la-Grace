@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -554,6 +555,16 @@ class AppState extends ChangeNotifier {
         unawaited(_db.replaceSales(cloudSales));
       }
 
+      final List<AppUser> cloudUsers =
+          await SupabaseService.instance.fetchUsers();
+      if (cloudUsers.isNotEmpty) {
+        _users
+          ..clear()
+          ..addAll(cloudUsers);
+        unawaited(_db.replaceUsers(cloudUsers));
+        notifyListeners();
+      }
+
       final DateTime now = DateTime.now();
       int todaySalesSum = _auditLog
           .where((AuditEntry e) =>
@@ -628,6 +639,31 @@ class AppState extends ChangeNotifier {
           } catch (e) {
             debugPrint('Realtime audit log parse error: $e');
           }
+        },
+      );
+
+      // Realtime listener for cross-terminal app operators
+      SupabaseService.instance.subscribeToUserChanges(
+        onUserChanged: (Map<String, dynamic> row) {
+          try {
+            final AppUser updated = AppUser.fromMap(row);
+            final int idx =
+                _users.indexWhere((AppUser u) => u.id == updated.id);
+            if (idx >= 0) {
+              _users[idx] = updated;
+            } else {
+              _users.add(updated);
+            }
+            unawaited(_db.saveUser(updated));
+            notifyListeners();
+          } catch (e) {
+            debugPrint('Realtime user parse error: $e');
+          }
+        },
+        onUserDeleted: (String deletedId) {
+          _users.removeWhere((AppUser u) => u.id == deletedId);
+          unawaited(_db.deleteUser(deletedId));
+          notifyListeners();
         },
       );
     } catch (e) {
@@ -901,6 +937,7 @@ class AppState extends ChangeNotifier {
   Future<void> addUser(AppUser user) async {
     _users.add(user);
     unawaited(_db.saveUser(user));
+    unawaited(SupabaseService.instance.upsertUser(user));
     notifyListeners();
     showToast('Utilisateur "${user.name}" ajouté avec succès');
   }
@@ -911,6 +948,7 @@ class AppState extends ChangeNotifier {
     if (idx >= 0) {
       _users[idx] = user;
       unawaited(_db.saveUser(user));
+      unawaited(SupabaseService.instance.upsertUser(user));
       // If updating active operator's own profile, keep in sync
       if (_operator.name == user.name || user.id == 'usr-admin-1') {
         _operator = _operator.copyWith(
@@ -932,9 +970,24 @@ class AppState extends ChangeNotifier {
       final String name = _users[idx].name;
       _users.removeAt(idx);
       unawaited(_db.deleteUser(userId));
+      unawaited(SupabaseService.instance.deleteUser(userId));
       notifyListeners();
       showToast('Utilisateur "$name" supprimé');
     }
+  }
+
+  /// Exports all business data (products, sales, shifts, users, logs) as a formatted JSON backup string.
+  String exportDataBackup() {
+    final Map<String, dynamic> backup = <String, dynamic>{
+      'app': 'Provenderie La Grâce',
+      'version': '1.0.0',
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
+      'products': _products.map((Product p) => p.toMap()).toList(),
+      'users': _users.map((AppUser u) => u.toMap()).toList(),
+      'shifts': _cashShifts.map((CashShift s) => s.toMap()).toList(),
+      'audit_logs': _auditLog.map((AuditEntry e) => e.toMap()).toList(),
+    };
+    return const JsonEncoder.withIndent('  ').convert(backup);
   }
 
   // ---------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/app_user.dart';
 import '../models/audit_entry.dart';
 import '../models/cash_shift.dart';
 import '../models/product.dart';
@@ -265,6 +266,84 @@ class SupabaseService {
           .subscribe();
     } catch (e) {
       debugPrint('Supabase subscribeToAuditLogChanges error: $e');
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // App Users (Managers & Cashiers)
+  // ---------------------------------------------------------------------------
+
+  /// Fetches application operators from the Supabase `app_users` cloud table.
+  Future<List<AppUser>> fetchUsers() async {
+    if (!_isInitialized) return <AppUser>[];
+    try {
+      final List<dynamic> response = await Supabase.instance.client
+          .from('app_users')
+          .select()
+          .order('created_at', ascending: true);
+      return response
+          .map((dynamic item) => AppUser.fromMap(item as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Supabase fetchUsers error: $e');
+      return <AppUser>[];
+    }
+  }
+
+  /// Inserts or updates an operator record in the cloud `app_users` table.
+  Future<void> upsertUser(AppUser user) async {
+    if (!_isInitialized) return;
+    try {
+      final Map<String, dynamic> payload = user.toMap();
+      // Ensure boolean is true/false for PostgreSQL
+      payload['is_active'] = user.isActive;
+      await Supabase.instance.client.from('app_users').upsert(payload);
+    } catch (e) {
+      debugPrint('Supabase upsertUser error: $e');
+    }
+  }
+
+  /// Deletes an operator record from the cloud `app_users` table.
+  Future<void> deleteUser(String userId) async {
+    if (!_isInitialized) return;
+    try {
+      await Supabase.instance.client
+          .from('app_users')
+          .delete()
+          .eq('id', userId);
+    } catch (e) {
+      debugPrint('Supabase deleteUser error: $e');
+    }
+  }
+
+  /// Subscribes to realtime updates on operators (app_users).
+  RealtimeChannel? subscribeToUserChanges({
+    required void Function(Map<String, dynamic> payload) onUserChanged,
+    required void Function(String userId) onUserDeleted,
+  }) {
+    if (!_isInitialized) return null;
+    try {
+      return Supabase.instance.client
+          .channel('public:app_users')
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'app_users',
+            callback: (PostgresChangePayload payload) {
+              if (payload.eventType == PostgresChangeEvent.delete) {
+                final dynamic oldId = payload.oldRecord['id'];
+                if (oldId is String) {
+                  onUserDeleted(oldId);
+                }
+              } else if (payload.newRecord.isNotEmpty) {
+                onUserChanged(payload.newRecord);
+              }
+            },
+          )
+          .subscribe();
+    } catch (e) {
+      debugPrint('Supabase subscribeToUserChanges error: $e');
       return null;
     }
   }

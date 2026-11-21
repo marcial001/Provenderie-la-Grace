@@ -59,14 +59,19 @@ class AppUser {
   }
 
   factory AppUser.fromMap(Map<String, dynamic> map) {
+    final dynamic activeVal = map['is_active'];
+    final bool active = activeVal is bool
+        ? activeVal
+        : (activeVal is num ? activeVal.toInt() == 1 : true);
+
     return AppUser(
       id: map['id'] as String,
       name: map['name'] as String,
       role: map['role'] as String,
       phone: map['phone'] as String? ?? '',
       pin: map['pin'] as String? ?? '1234',
-      isActive: (map['is_active'] as int? ?? 1) == 1,
-      avatarIndex: map['avatar_index'] as int? ?? 0,
+      isActive: active,
+      avatarIndex: (map['avatar_index'] as num?)?.toInt() ?? 0,
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'] as String) ?? DateTime.now()
           : DateTime.now(),
