@@ -22,8 +22,7 @@ abstract final class MockData {
       pricePerKgXaf: 200,
       bagSizeKg: 50,
       code: 'MAIS-01',
-      imageUrl:
-          'https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/mais.jpg',
       description:
           'Maïs grain jaune concassé et nettoyé de premier choix. Base énergétique indispensable pour la provende de volailles, porcs et bétail.',
       composition:
@@ -40,8 +39,7 @@ abstract final class MockData {
       pricePerKgXaf: 200,
       bagSizeKg: 50,
       code: 'SOJA-02',
-      imageUrl:
-          'https://images.unsplash.com/photo-1595855759920-8658239e7284?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/soja.jpg',
       description:
           'Tourteau de soja cuit et désactivé de haute qualité. La référence incontournable en protéines digestibles et acides aminés essentiels pour l\'élevage.',
       composition:
@@ -58,8 +56,7 @@ abstract final class MockData {
       pricePerKgXaf: 750,
       bagSizeKg: 50,
       code: 'CONC-03',
-      imageUrl:
-          'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/Concentre.jpg',
       description:
           'Concentré professionnel équilibré pour formulation à la ferme. Apporte les protéines nobles, minéraux et vitamines clés pour compléter le maïs.',
       composition:
@@ -76,8 +73,7 @@ abstract final class MockData {
       pricePerKgXaf: 350,
       bagSizeKg: 50,
       code: 'ARRA-04',
-      imageUrl:
-          'https://images.unsplash.com/photo-1567894340315-735d7c361db0?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/Arachide.jpg',
       description:
           'Tourteau d\'arrachide pressé riche en protéines végétales et en énergie résiduelle. Très appétant pour les porcs et les pondeuses.',
       composition:
@@ -94,8 +90,7 @@ abstract final class MockData {
       pricePerKgXaf: 100,
       bagSizeKg: 50,
       code: 'PALM-05',
-      imageUrl:
-          'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/palmiste.jpg',
       description:
           'Tourteau de palmiste riche en cellulose digestible et résidus d\'huile. Matière première très économique pour l\'engraissement des bovins et porcs.',
       composition:
@@ -112,8 +107,7 @@ abstract final class MockData {
       pricePerKgXaf: 100,
       bagSizeKg: 50,
       code: 'SON-06',
-      imageUrl:
-          'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/son.jpg',
       description:
           'Son de blé et de maïs fin. Améliore la digestibilité, le transit intestinal et régule l\'énergie des formulations porcines et bovines.',
       composition:
@@ -166,8 +160,7 @@ abstract final class MockData {
       pricePerKgXaf: 2000,
       bagSizeKg: 25,
       code: 'PREM-09',
-      imageUrl:
-          'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/premix.jpg',
       description:
           'Prémix minéral et vitaminique complet (CMV). Couvre 100% des besoins en oligo-éléments, vitamines et stimulateurs enzymatiques.',
       composition:

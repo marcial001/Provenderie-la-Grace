@@ -73,6 +73,20 @@ class FeedThumbnail extends StatelessWidget {
     if (product.imageUrl.isEmpty) {
       return _FeedBagFallback(product: product);
     }
+    if (product.imageUrl.startsWith('assets/')) {
+      return Image.asset(
+        product.imageUrl,
+        fit: BoxFit.cover,
+        width: size,
+        height: size,
+        errorBuilder: (
+          BuildContext context,
+          Object error,
+          StackTrace? stackTrace,
+        ) =>
+            _FeedBagFallback(product: product),
+      );
+    }
     return Image.network(
       product.imageUrl,
       fit: BoxFit.cover,
