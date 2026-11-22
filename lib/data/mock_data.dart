@@ -124,8 +124,7 @@ abstract final class MockData {
       pricePerKgXaf: 100,
       bagSizeKg: 50,
       code: 'COQ-07',
-      imageUrl:
-          'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=400&h=400&fit=crop&auto=format',
+      imageUrl: 'assets/images/products/coquelle.jpg',
       description:
           'Coquelles marines broyées et calibrées. Source de calcium naturel hautement assimilable pour la calcification osseuse et la coquille des œufs.',
       composition:

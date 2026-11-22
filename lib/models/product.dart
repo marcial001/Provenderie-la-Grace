@@ -102,6 +102,9 @@ class Product {
     if (c == 'PREM-09' || n.contains('premix') || n.contains('prémix')) {
       return 'assets/images/products/premix.jpg';
     }
+    if (c == 'COQ-07' || n.contains('coquell') || n.contains('coquill')) {
+      return 'assets/images/products/coquelle.jpg';
+    }
     return imageUrl;
   }
 
@@ -222,6 +225,8 @@ class Product {
         imgUrl = 'assets/images/products/son.jpg';
       } else if (c == 'PREM-09' || n.contains('premix') || n.contains('prémix')) {
         imgUrl = 'assets/images/products/premix.jpg';
+      } else if (c == 'COQ-07' || n.contains('coquell') || n.contains('coquill')) {
+        imgUrl = 'assets/images/products/coquelle.jpg';
       }
     }
 

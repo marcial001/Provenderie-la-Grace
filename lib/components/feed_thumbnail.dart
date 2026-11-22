@@ -17,6 +17,7 @@ class FeedThumbnail extends StatelessWidget {
     this.size = 80,
     this.borderRadius = 12,
     this.showCode = true,
+    this.fit = BoxFit.cover,
   });
 
   final Product product;
@@ -29,6 +30,9 @@ class FeedThumbnail extends StatelessWidget {
 
   /// Whether to overlay the product's reference code in the corner.
   final bool showCode;
+
+  /// How the image should be inscribed into the box. Defaults to [BoxFit.cover].
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +81,7 @@ class FeedThumbnail extends StatelessWidget {
     if (url.startsWith('assets/')) {
       return Image.asset(
         url,
-        fit: BoxFit.cover,
+        fit: fit,
         width: size,
         height: size,
         errorBuilder: (
@@ -90,7 +94,7 @@ class FeedThumbnail extends StatelessWidget {
     }
     return Image.network(
       url,
-      fit: BoxFit.cover,
+      fit: fit,
       width: size,
       height: size,
       // A frame that fails to arrive must never leave a blank square.

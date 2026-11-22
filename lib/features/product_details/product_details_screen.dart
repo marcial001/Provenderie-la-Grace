@@ -406,14 +406,18 @@ class _ProductHero extends StatelessWidget {
           borderRadius: const BorderRadius.vertical(
             bottom: Radius.circular(24),
           ),
-          child: SizedBox(
-            height: 240,
+          child: Container(
+            height: 280,
             width: double.infinity,
+            color: const Color(0xFFF1F5F9),
+            padding: const EdgeInsets.only(top: 48, bottom: 16),
+            alignment: Alignment.center,
             child: FeedThumbnail(
               product: product,
               size: double.infinity,
               borderRadius: 0,
               showCode: false,
+              fit: BoxFit.contain,
             ),
           ),
         ),
