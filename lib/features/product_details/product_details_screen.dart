@@ -407,10 +407,9 @@ class _ProductHero extends StatelessWidget {
             bottom: Radius.circular(24),
           ),
           child: Container(
-            height: 280,
+            height: 320,
             width: double.infinity,
-            color: const Color(0xFFF1F5F9),
-            padding: const EdgeInsets.only(top: 48, bottom: 16),
+            color: Colors.white,
             alignment: Alignment.center,
             child: FeedThumbnail(
               product: product,
@@ -422,16 +421,26 @@ class _ProductHero extends StatelessWidget {
           ),
         ),
 
-        // Back button in SafeArea
+        // Back button and Share button in SafeArea
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Colors.white.withValues(alpha: 0.9),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x1A000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
                   child: IconButton(
                     icon: const Icon(
                       Icons.arrow_back,
@@ -441,9 +450,19 @@ class _ProductHero extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Colors.white.withValues(alpha: 0.9),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x1A000000),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
                   child: IconButton(
                     icon: const Icon(
                       Icons.share_outlined,
