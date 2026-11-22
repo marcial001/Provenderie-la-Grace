@@ -72,6 +72,39 @@ class Product {
   /// Recommended feeding dosage and handling instructions.
   final String? instructions;
 
+  /// Effective image path or URL.
+  /// Automatically resolves bundled high-quality local assets for catalog items,
+  /// replacing legacy Unsplash links or empty fields.
+  String get effectiveImageUrl {
+    if (imageUrl.startsWith('assets/')) {
+      return imageUrl;
+    }
+    final String c = code.toUpperCase();
+    final String n = name.toLowerCase();
+    if (c == 'MAIS-01' || n.contains('maïs') || n.contains('mais')) {
+      return 'assets/images/products/mais.jpg';
+    }
+    if (c == 'SOJA-02' || n.contains('soja')) {
+      return 'assets/images/products/soja.jpg';
+    }
+    if (c == 'CONC-03' || n.contains('conc')) {
+      return 'assets/images/products/Concentre.jpg';
+    }
+    if (c == 'ARRA-04' || n.contains('arachide') || n.contains('arrachide')) {
+      return 'assets/images/products/Arachide.jpg';
+    }
+    if (c == 'PALM-05' || n.contains('palmiste')) {
+      return 'assets/images/products/palmiste.jpg';
+    }
+    if (c == 'SON-06' || n.contains('son')) {
+      return 'assets/images/products/son.jpg';
+    }
+    if (c == 'PREM-09' || n.contains('premix') || n.contains('prémix')) {
+      return 'assets/images/products/premix.jpg';
+    }
+    return imageUrl;
+  }
+
   /// Returns full description or a default based on product name and category.
   String get fullDescription =>
       description ??
@@ -171,6 +204,27 @@ class Product {
         }
       }
     }
+    String imgUrl = map['image_url'] as String? ?? '';
+    if (imgUrl.isEmpty || imgUrl.contains('unsplash.com')) {
+      final String c = (map['code'] as String? ?? '').toUpperCase();
+      final String n = (map['name'] as String? ?? '').toLowerCase();
+      if (c == 'MAIS-01' || n.contains('maïs') || n.contains('mais')) {
+        imgUrl = 'assets/images/products/mais.jpg';
+      } else if (c == 'SOJA-02' || n.contains('soja')) {
+        imgUrl = 'assets/images/products/soja.jpg';
+      } else if (c == 'CONC-03' || n.contains('conc')) {
+        imgUrl = 'assets/images/products/Concentre.jpg';
+      } else if (c == 'ARRA-04' || n.contains('arachide') || n.contains('arrachide')) {
+        imgUrl = 'assets/images/products/Arachide.jpg';
+      } else if (c == 'PALM-05' || n.contains('palmiste')) {
+        imgUrl = 'assets/images/products/palmiste.jpg';
+      } else if (c == 'SON-06' || n.contains('son')) {
+        imgUrl = 'assets/images/products/son.jpg';
+      } else if (c == 'PREM-09' || n.contains('premix') || n.contains('prémix')) {
+        imgUrl = 'assets/images/products/premix.jpg';
+      }
+    }
+
     return Product(
       id: map['id'] as String,
       name: map['name'] as String,
@@ -180,7 +234,7 @@ class Product {
       pricePerKgXaf: (map['price_per_kg_xaf'] as num).toInt(),
       bagSizeKg: (map['bag_size_kg'] as num).toInt(),
       code: map['code'] as String? ?? '',
-      imageUrl: map['image_url'] as String? ?? '',
+      imageUrl: imgUrl,
       description: map['description'] as String?,
       composition: map['composition'] as String?,
       instructions: map['instructions'] as String?,

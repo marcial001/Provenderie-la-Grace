@@ -70,12 +70,13 @@ class FeedThumbnail extends StatelessWidget {
   }
 
   Widget _image(BuildContext context) {
-    if (product.imageUrl.isEmpty) {
+    final String url = product.effectiveImageUrl;
+    if (url.isEmpty) {
       return _FeedBagFallback(product: product);
     }
-    if (product.imageUrl.startsWith('assets/')) {
+    if (url.startsWith('assets/')) {
       return Image.asset(
-        product.imageUrl,
+        url,
         fit: BoxFit.cover,
         width: size,
         height: size,
@@ -88,7 +89,7 @@ class FeedThumbnail extends StatelessWidget {
       );
     }
     return Image.network(
-      product.imageUrl,
+      url,
       fit: BoxFit.cover,
       width: size,
       height: size,

@@ -41,7 +41,7 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 5,
+        version: 6,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -165,6 +165,17 @@ class AppDatabase {
             createdAt: now,
           ).toMap(),
           conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    }
+    if (oldVersion < 6) {
+      // Re-link all products to bundled compressed local assets
+      for (final Product p in MockData.products) {
+        await db.update(
+          'products',
+          <String, dynamic>{'image_url': p.imageUrl},
+          where: 'id = ?',
+          whereArgs: <dynamic>[p.id],
         );
       }
     }
