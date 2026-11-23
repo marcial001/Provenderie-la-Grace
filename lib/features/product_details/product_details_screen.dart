@@ -410,7 +410,6 @@ class _ProductHero extends StatelessWidget {
             width: double.infinity,
             color: Colors.white,
             alignment: Alignment.center,
-            padding: const EdgeInsets.fromLTRB(16, 48, 16, 20),
             child: AspectRatio(
               aspectRatio: 1.0,
               child: FeedThumbnail(
