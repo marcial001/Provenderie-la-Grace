@@ -41,7 +41,7 @@ class AppDatabase {
 
       _db = await openDatabase(
         path,
-        version: 6,
+        version: 7,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       );
@@ -168,7 +168,7 @@ class AppDatabase {
         );
       }
     }
-    if (oldVersion < 6) {
+    if (oldVersion < 7) {
       // Re-link all products to bundled compressed local assets
       for (final Product p in MockData.products) {
         await db.update(

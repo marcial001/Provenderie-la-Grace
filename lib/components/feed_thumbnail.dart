@@ -31,7 +31,7 @@ class FeedThumbnail extends StatelessWidget {
   /// Whether to overlay the product's reference code in the corner.
   final bool showCode;
 
-  /// How the image should be inscribed into the box. Defaults to [BoxFit.cover].
+  /// How the image should be inscribed into the box.
   final BoxFit fit;
 
   @override

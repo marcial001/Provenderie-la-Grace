@@ -401,22 +401,24 @@ class _ProductHero extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
-        // Hero Image
+        // Hero Image displayed in full (1:1 AspectRatio with BoxFit.contain)
         ClipRRect(
           borderRadius: const BorderRadius.vertical(
             bottom: Radius.circular(24),
           ),
           child: Container(
-            height: 320,
             width: double.infinity,
             color: Colors.white,
             alignment: Alignment.center,
-            child: FeedThumbnail(
-              product: product,
-              size: double.infinity,
-              borderRadius: 0,
-              showCode: false,
-              fit: BoxFit.contain,
+            child: AspectRatio(
+              aspectRatio: 1.0,
+              child: FeedThumbnail(
+                product: product,
+                size: double.infinity,
+                borderRadius: 0,
+                showCode: false,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
         ),
