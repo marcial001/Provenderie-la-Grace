@@ -401,7 +401,7 @@ class _ProductHero extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
-        // Hero Image displayed in full (1:1 AspectRatio with BoxFit.contain)
+        // Hero Image displayed in full (cropped aspect ratio without excessive white gap)
         ClipRRect(
           borderRadius: const BorderRadius.vertical(
             bottom: Radius.circular(24),
@@ -411,7 +411,7 @@ class _ProductHero extends StatelessWidget {
             color: Colors.white,
             alignment: Alignment.center,
             child: AspectRatio(
-              aspectRatio: 1.0,
+              aspectRatio: 512 / 350,
               child: FeedThumbnail(
                 product: product,
                 size: double.infinity,
