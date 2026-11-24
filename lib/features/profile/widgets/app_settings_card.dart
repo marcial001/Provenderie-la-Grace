@@ -6,6 +6,7 @@ import '../../../state/app_state_scope.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_spacing.dart';
 import '../../../theme/app_typography.dart';
+import '../../users/users_management_screen.dart';
 
 /// Card hosting the application settings and preferences (Language, About).
 class AppSettingsCard extends StatelessWidget {
@@ -128,7 +129,7 @@ class AppSettingsCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'Backend Cloud (Supabase)',
+                      'Backend Cloud',
                       style: AppText.caption.copyWith(
                         color: AppColors.textMuted,
                         fontSize: 11,
@@ -181,13 +182,25 @@ class AppSettingsCard extends StatelessWidget {
           // About Row
           Row(
             children: <Widget>[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.asset(
-                  'assets/images/logo/logo_2d.png',
-                  width: 32,
-                  height: 32,
-                  fit: BoxFit.cover,
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onDoubleTap: () {
+                  if (state.isAdmin) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UsersManagementScreen(),
+                      ),
+                    );
+                  }
+                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Image.asset(
+                    'assets/images/logo/logo_2d.png',
+                    width: 32,
+                    height: 32,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

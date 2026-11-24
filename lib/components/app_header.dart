@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../features/users/users_management_screen.dart';
 import '../state/app_state.dart';
 import '../state/app_state_scope.dart';
 import '../theme/app_colors.dart';
@@ -47,13 +48,26 @@ class AppHeader extends StatelessWidget {
           ),
           child: Row(
         children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Image.asset(
-              'assets/images/logo/logo_2d.png',
-              width: 36,
-              height: 36,
-              fit: BoxFit.cover,
+          GestureDetector(
+            key: const Key('app_header_logo'),
+            behavior: HitTestBehavior.opaque,
+            onDoubleTap: () {
+              if (state.isAdmin) {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const UsersManagementScreen(),
+                  ),
+                );
+              }
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Image.asset(
+                'assets/images/logo/logo_2d.png',
+                width: 36,
+                height: 36,
+                fit: BoxFit.cover,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.s10),

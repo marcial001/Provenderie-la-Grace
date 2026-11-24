@@ -669,10 +669,15 @@ void main() {
     await goTo(tester, 'Profile');
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    expect(find.text('Gestion des utilisateurs'), findsOneWidget);
+    // Gestion des utilisateurs button is removed from Profile
+    expect(find.text('Gestion des utilisateurs'), findsNothing);
 
-    // Open User Management screen
-    await tester.tap(find.text('Gestion des utilisateurs'));
+    // Open User Management screen by double-tapping the app header logo
+    final Finder logoFinder = find.byKey(const Key('app_header_logo'));
+    expect(logoFinder, findsOneWidget);
+    await tester.tap(logoFinder);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(logoFinder);
     await tester.pumpAndSettle();
 
     // Verify UsersManagementScreen is opened
@@ -704,10 +709,15 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
-    // Verify Cashier is strictly blocked from seeing Gestion des utilisateurs
+    // Verify Cashier cannot open UsersManagementScreen via double-tap
     state.setRole('Cashier');
     await tester.pumpAndSettle();
     expect(find.text('Gestion des utilisateurs'), findsNothing);
+    await tester.tap(logoFinder);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(logoFinder);
+    await tester.pumpAndSettle();
+    expect(find.text('Gestion des Utilisateurs'), findsNothing);
 
     await flushToast(tester);
   });

@@ -231,7 +231,7 @@ class AppState extends ChangeNotifier {
     if (SupabaseService.instance.isInitialized) {
       await _syncWithSupabase();
       _lastOnlineTime = DateTime.now();
-      showToast('Synchronisation avec Supabase Cloud réussie.');
+      showToast('Synchronisation avec le Cloud réussie.');
     } else {
       showToast('Connexion réseau indisponible. Mode local SQLite actif.');
     }
